@@ -334,7 +334,31 @@
                The official QR is used because GPay/PhonePe block website "pay" links and typed IDs
                for Paytm business accounts, but always accept a scan of the official QR. -->
           <div class="rounded-2xl border-2 border-emeraldBrand/40 bg-emeraldBrand/5 p-4 sm:p-5">
-            <div class="text-sm font-extrabold text-emeraldDeep text-center md:text-left mb-4" data-ta="படி 1: QR ஸ்கேன் செய்து ₹199 செலுத்தவும்" data-en="Step 1: Scan the QR and pay ₹199">படி 1: QR ஸ்கேன் செய்து ₹199 செலுத்தவும்</div>
+            <div class="text-sm font-extrabold text-emeraldDeep text-center md:text-left mb-4" data-ta="படி 1: ₹199 செலுத்தவும்" data-en="Step 1: Pay ₹199">படி 1: ₹199 செலுத்தவும்</div>
+
+            <!-- PAY NOW: opens the UPI app with UPI ID + fixed ₹199 (shown on phones/tablets only) -->
+            <div id="payNowBox" class="hidden mb-5 space-y-3">
+              <a id="payNowBtn" href="#" class="flex items-center justify-center gap-2 w-full py-4 px-4 rounded-xl gold-gradient text-emeraldDeep font-extrabold text-base shadow-xl active:scale-[0.99] transition">
+                <span>⚡</span>
+                <span data-ta="இப்போதே ₹199 செலுத்து (Pay Now)" data-en="Pay Now ₹199">இப்போதே ₹199 செலுத்து (Pay Now)</span>
+              </a>
+              <div class="text-center text-[11px] text-gray-500" data-ta="அல்லது உங்கள் App-ஐ நேரடியாகத் தேர்வு செய்யவும்:" data-en="Or choose your app directly:">அல்லது உங்கள் App-ஐ நேரடியாகத் தேர்வு செய்யவும்:</div>
+              <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                <a id="payPaytmBtn" href="#" class="relative flex flex-col items-center justify-center gap-0.5 py-2.5 rounded-xl bg-white border-2 border-sky-400 text-sky-700 shadow-sm">
+                  <span class="text-sm font-extrabold">Paytm</span>
+                  <span class="text-[9px] font-semibold text-emerald-700" data-ta="பரிந்துரை" data-en="Recommended">பரிந்துரை</span>
+                </a>
+                <a id="payPhonePeBtn" href="#" class="flex items-center justify-center py-2.5 rounded-xl bg-white border-2 border-violet-400 text-violet-700 shadow-sm text-sm font-extrabold">PhonePe</a>
+                <a id="payGpayBtn" href="#" class="flex items-center justify-center py-2.5 rounded-xl bg-white border-2 border-blue-300 text-blue-700 shadow-sm text-sm font-extrabold">GPay</a>
+              </div>
+              <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5" data-ta="ℹ️ சில App-கள் (குறிப்பாக GPay) இந்த முறையில் பிழை காட்டலாம். அப்படியானால் Paytm-ஐ பயன்படுத்தவும் அல்லது கீழே உள்ள QR-ஐ சேமித்து ஸ்கேன் செய்யவும்." data-en="ℹ️ Some apps (especially GPay) may show an error with this method. If so, use Paytm, or save and scan the QR below.">ℹ️ சில App-கள் (குறிப்பாக GPay) இந்த முறையில் பிழை காட்டலாம். அப்படியானால் Paytm-ஐ பயன்படுத்தவும் அல்லது கீழே உள்ள QR-ஐ சேமித்து ஸ்கேன் செய்யவும்.</p>
+              <div class="flex items-center gap-3 text-[11px] font-bold text-gray-400 pt-1">
+                <span class="h-px flex-1 bg-gray-300"></span>
+                <span data-ta="அல்லது QR மூலம்" data-en="OR PAY BY QR">அல்லது QR மூலம்</span>
+                <span class="h-px flex-1 bg-gray-300"></span>
+              </div>
+            </div>
+
             <div class="grid md:grid-cols-2 gap-5 items-start">
               <!-- Official Paytm QR -->
               <div class="text-center">
@@ -622,6 +646,7 @@
       // Short, readable booking ID (kept if the patient goes back to edit details)
       if (!currentBookingId) currentBookingId = 'VH-' + randomCode(6, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
       document.getElementById('summaryBookingId').textContent = currentBookingId;
+      setupPayNow();
 
       step1Form.classList.add('hidden');
       step2Panel.classList.remove('hidden');
@@ -637,6 +662,43 @@
     });
 
     // ===== UPI PAYMENT (official Paytm QR shown in the page; money goes directly to Vignesh Hospital) =====
+    // Details copied from the hospital's official Paytm QR, plus a fixed amount
+    const UPI_ID = 'paytmqr6zgzem@ptys';
+    const UPI_NAME = 'Paytm';          // same payee name as inside the official QR
+    const CONSULT_FEE = '199.00';      // fixed amount, patient cannot change it
+
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const isMobileDevice = isIOS || isAndroid;
+
+    function upiParams() {
+      return 'pa=' + UPI_ID +
+        '&pn=' + encodeURIComponent(UPI_NAME) +
+        '&am=' + CONSULT_FEE +
+        '&cu=INR' +
+        '&tn=' + encodeURIComponent('Consultation ' + currentBookingId);
+    }
+
+    // "Pay Now" buttons open the UPI app with UPI ID + ₹199 filled in.
+    // Android: upi:// shows the list of installed UPI apps. iPhone needs each app's own link.
+    function setupPayNow() {
+      const box = document.getElementById('payNowBox');
+      if (!isMobileDevice) { box.classList.add('hidden'); return; } // computers: QR only
+      const q = upiParams();
+      const links = {
+        generic: 'upi://pay?' + q,
+        paytm: 'paytmmp://pay?' + q,
+        phonepe: 'phonepe://pay?' + q,
+        gpay: (isIOS ? 'gpay://upi/pay?' : 'tez://upi/pay?') + q
+      };
+      document.getElementById('payNowBtn').href = isIOS ? links.paytm : links.generic;
+      document.getElementById('payPaytmBtn').href = links.paytm;
+      document.getElementById('payPhonePeBtn').href = links.phonepe;
+      document.getElementById('payGpayBtn').href = links.gpay;
+      box.classList.remove('hidden');
+    }
+
     const utrInput = document.getElementById('utrInput');
     const utrError = document.getElementById('utrError');
 
