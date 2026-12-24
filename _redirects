@@ -1,0 +1,3 @@
+# Send the old Netlify address to the hospital domain (keeps the path, e.g. /policy.html)
+https://vignesh-hospitals-online-consultation.netlify.app/*  https://vigneshhospitals.in/:splat  301!
+http://vignesh-hospitals-online-consultation.netlify.app/*   https://vigneshhospitals.in/:splat  301!
