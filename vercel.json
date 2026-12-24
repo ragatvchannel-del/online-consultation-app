@@ -1,9 +1,15 @@
 {
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [{ "type": "host", "value": "online-consultation-app.vercel.app" }],
-      "destination": "https://vigneshhospitals.in/:path*",
+      "destination": "https://vigneshhospitals.in/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+",
+      "has": [{ "type": "host", "value": "online-consultation-app.vercel.app" }],
+      "destination": "https://vigneshhospitals.in/:path+",
       "permanent": true
     }
   ]
