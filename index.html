@@ -212,7 +212,18 @@
             creamBg: '#FBF9F4'
           },
           fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Tamil"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             tamil: ['"Noto Sans Tamil"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          fontSize: {
+            xs: ['0.8125rem', { lineHeight: '1.6' }],
+            sm: ['0.9375rem', { lineHeight: '1.65' }],
+            base: ['1.0625rem', { lineHeight: '1.7' }],
+            lg: ['1.1875rem', { lineHeight: '1.65' }],
+            xl: ['1.375rem', { lineHeight: '1.45' }],
+            '2xl': ['1.625rem', { lineHeight: '1.4' }],
+            '3xl': ['2rem', { lineHeight: '1.3' }],
+            '4xl': ['2.5rem', { lineHeight: '1.2' }],
           }
         }
       }
@@ -228,7 +239,6 @@
       html { scroll-behavior: auto; }
     }
     body {
-      font-family: 'Noto Sans Tamil', 'Plus Jakarta Sans', sans-serif;
       background-color: #FBF9F4;
       color: #1A2B24;
       overflow-x: clip;
@@ -270,12 +280,54 @@
     .faq-item.open .faq-icon {
       transform: rotate(180deg);
     }
+
+    /* ===== Typography: Latin text in Plus Jakarta Sans, Tamil falls back to Noto Sans Tamil ===== */
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', ui-sans-serif, system-ui, sans-serif;
+      line-height: 1.7;
+      letter-spacing: 0.006em;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    :lang(ta) { letter-spacing: 0.012em; word-spacing: 0.04em; }
+    h1, h2, h3, h4 { letter-spacing: -0.012em; text-wrap: balance; }
+    :lang(ta) h1, :lang(ta) h2, :lang(ta) h3, h1:lang(ta), h2:lang(ta), h3:lang(ta) { letter-spacing: 0; line-height: 1.45; }
+    p, li, dd { text-wrap: pretty; }
+    strong, b { font-weight: 700; }
+    ::selection { background: #F3DF9B; color: #062E22; }
+    :focus-visible { outline: 2px solid #D4AF37; outline-offset: 3px; border-radius: 6px; }
+
+    /* ===== Scrolling ===== */
+    html { scrollbar-color: #0B4F3A #F1EEE4; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #F1EEE4; }
+    ::-webkit-scrollbar-thumb { background: #0B4F3A; border-radius: 999px; border: 2px solid #F1EEE4; }
+    ::-webkit-scrollbar-thumb:hover { background: #062E22; }
+    /* Anchor links stop just below the sticky header */
+    section[id] { scroll-margin-top: 4.75rem; }
+    @media (min-width: 768px) { section[id] { scroll-margin-top: 6rem; } }
+    /* Reading-progress line under the header */
+    #scrollProgress { transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
+    /* Gentle fade-up as sections come into view (only when JS runs) */
+    .js-reveal .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+    .js-reveal .reveal.in { opacity: 1; transform: none; }
+    /* Back-to-top button: sits above the mobile bottom bar */
+    #toTop { bottom: calc(6rem + env(safe-area-inset-bottom)); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .3s ease, transform .3s ease; }
+    #toTop.show { opacity: 1; transform: none; pointer-events: auto; }
+    @media (min-width: 768px) { #toTop { bottom: 1.75rem; } }
+    @media (prefers-reduced-motion: reduce) {
+      .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
+      #toTop { transition: none; }
+    }
   </style>
 </head>
 <body>
 
   <!-- TOP HEADER -->
   <header class="sticky top-0 z-40 emerald-gradient text-white shadow-lg border-b border-goldRoyal/30">
+    <div id="scrollProgress" class="absolute left-0 right-0 bottom-0 h-[3px] gold-gradient" aria-hidden="true"></div>
     <div class="wrap py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <div class="shrink-0 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-white ring-2 ring-goldRoyal shadow-md overflow-hidden flex items-center justify-center">
@@ -283,7 +335,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base md:text-lg leading-tight text-goldSoft truncate" data-ta="விக்னேஷ் ஹாஸ்பிடல்" data-en="Vignesh Hospital">விக்னேஷ் ஹாஸ்பிடல்</div>
-          <div class="text-[10px] sm:text-xs text-emerald-100/90 truncate" data-ta="சித்த & ஹோமியோபதி சிறப்பு மருத்துவமனை • சேலம்" data-en="Siddha & Homeopathy Specialty Hospital • Salem">சித்த & ஹோமியோபதி சிறப்பு மருத்துவமனை • சேலம்</div>
+          <div class="text-[11px] sm:text-xs text-emerald-100/90 truncate" data-ta="சித்த & ஹோமியோபதி சிறப்பு மருத்துவமனை • சேலம்" data-en="Siddha & Homeopathy Specialty Hospital • Salem">சித்த & ஹோமியோபதி சிறப்பு மருத்துவமனை • சேலம்</div>
         </div>
       </div>
 
@@ -365,77 +417,77 @@
   </section>
 
   <!-- HOW VIDEO LINK WORKS STRIP -->
-  <section id="how-video-works" class="bg-white border-b border-gray-200 py-8 md:py-10 scroll-mt-16 md:scroll-mt-20">
+  <section id="how-video-works" class="bg-white border-b border-gray-200 py-10 md:py-14 scroll-mt-16 md:scroll-mt-20">
     <div class="wrap">
-      <h2 class="text-center text-lg md:text-xl font-extrabold text-emeraldDeep mb-5" data-ta="பேமெண்ட் முடிந்ததும் வீடியோ கால் எப்படி இணைக்கப்படும்?" data-en="How You Connect on Video Call After Payment">பேமெண்ட் முடிந்ததும் வீடியோ கால் எப்படி இணைக்கப்படும்?</h2>
+      <h2 class="text-center text-xl md:text-2xl font-extrabold text-emeraldDeep mb-6 md:mb-8" data-ta="பேமெண்ட் முடிந்ததும் வீடியோ கால் எப்படி இணைக்கப்படும்?" data-en="How You Connect on Video Call After Payment">பேமெண்ட் முடிந்ததும் வீடியோ கால் எப்படி இணைக்கப்படும்?</h2>
       <div class="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 text-center">
         <div class="p-3 sm:p-4 rounded-xl bg-creamBg border border-goldRoyal/30 h-full">
           <div class="w-9 h-9 mx-auto rounded-full bg-emeraldBrand text-goldSoft font-bold flex items-center justify-center mb-2">1</div>
           <h3 class="font-bold text-sm text-emeraldDeep" data-ta="₹199 பதிவு & பேமெண்ட்" data-en="₹199 Register & Pay">₹199 பதிவு & பேமெண்ட்</h3>
-          <p class="text-xs text-gray-600 mt-1" data-ta="விவரங்களை உள்ளிட்டு GPay / PhonePe / Paytm UPI மூலம் செலுத்துங்கள்" data-en="Enter details & pay via GPay / PhonePe / Paytm UPI">விவரங்களை உள்ளிட்டு GPay / PhonePe / Paytm UPI மூலம் செலுத்துங்கள்</p>
+          <p class="text-sm text-gray-600 mt-1.5" data-ta="விவரங்களை உள்ளிட்டு GPay / PhonePe / Paytm UPI மூலம் செலுத்துங்கள்" data-en="Enter details & pay via GPay / PhonePe / Paytm UPI">விவரங்களை உள்ளிட்டு GPay / PhonePe / Paytm UPI மூலம் செலுத்துங்கள்</p>
         </div>
         <div class="p-3 sm:p-4 rounded-xl bg-creamBg border border-goldRoyal/30 h-full">
           <div class="w-9 h-9 mx-auto rounded-full bg-emeraldBrand text-goldSoft font-bold flex items-center justify-center mb-2">2</div>
           <h3 class="font-bold text-sm text-emeraldDeep" data-ta="தனிப்பட்ட வீடியோ லிங்க்" data-en="Instant Video Link">தனிப்பட்ட வீடியோ லிங்க்</h3>
-          <p class="text-xs text-gray-600 mt-1" data-ta="உடனடியாக பாதுகாப்பான வீடியோ ரூம் உருவாகும்" data-en="Private browser video room generated">உடனடியாக பாதுகாப்பான வீடியோ ரூம் உருவாகும்</p>
+          <p class="text-sm text-gray-600 mt-1.5" data-ta="உடனடியாக பாதுகாப்பான வீடியோ ரூம் உருவாகும்" data-en="Private browser video room generated">உடனடியாக பாதுகாப்பான வீடியோ ரூம் உருவாகும்</p>
         </div>
         <div class="p-3 sm:p-4 rounded-xl bg-creamBg border border-goldRoyal/30 h-full">
           <div class="w-9 h-9 mx-auto rounded-full bg-emeraldBrand text-goldSoft font-bold flex items-center justify-center mb-2">3</div>
           <h3 class="font-bold text-sm text-emeraldDeep" data-ta="இருவருக்கும் WhatsApp லிங்க்" data-en="Dual WhatsApp Links">இருவருக்கும் WhatsApp லிங்க்</h3>
-          <p class="text-xs text-gray-600 mt-1" data-ta="நோயாளி & டாக்டருக்கு தனித்தனியாக லிங்க் அனுப்பப்படும்" data-en="Sent to both Patient & Doctor WhatsApp">நோயாளி & டாக்டருக்கு தனித்தனியாக லிங்க் அனுப்பப்படும்</p>
+          <p class="text-sm text-gray-600 mt-1.5" data-ta="நோயாளி & டாக்டருக்கு தனித்தனியாக லிங்க் அனுப்பப்படும்" data-en="Sent to both Patient & Doctor WhatsApp">நோயாளி & டாக்டருக்கு தனித்தனியாக லிங்க் அனுப்பப்படும்</p>
         </div>
         <div class="p-3 sm:p-4 rounded-xl bg-creamBg border border-goldRoyal/30 h-full">
           <div class="w-9 h-9 mx-auto rounded-full bg-emeraldBrand text-goldSoft font-bold flex items-center justify-center mb-2">4</div>
           <h3 class="font-bold text-sm text-emeraldDeep" data-ta="1-கிளிக் நேரடி வீடியோ கால்" data-en="1-Click Live Video Call">1-கிளிக் நேரடி வீடியோ கால்</h3>
-          <p class="text-xs text-gray-600 mt-1" data-ta="எந்த App-ம் இன்றி பிரவுசரிலேயே நேரடியாக பேசலாம்" data-en="Talk directly in browser, no app needed">எந்த App-ம் இன்றி பிரவுசரிலேயே நேரடியாக பேசலாம்</p>
+          <p class="text-sm text-gray-600 mt-1.5" data-ta="எந்த App-ம் இன்றி பிரவுசரிலேயே நேரடியாக பேசலாம்" data-en="Talk directly in browser, no app needed">எந்த App-ம் இன்றி பிரவுசரிலேயே நேரடியாக பேசலாம்</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- HEALTH CONCERNS SECTION -->
-  <section class="wrap py-10 md:py-14 2xl:py-16">
-    <div class="text-center max-w-2xl mx-auto mb-8">
+  <section id="concerns" class="wrap py-12 md:py-16 2xl:py-20">
+    <div class="text-center max-w-3xl mx-auto mb-8 md:mb-10">
       <h2 class="text-2xl md:text-3xl font-extrabold text-emeraldDeep" data-ta="இந்தப் பிரச்சனைகளில் ஏதேனும் உங்களைத் தொந்தரவு செய்கிறதா?" data-en="Are Any of These Health Issues Troubling You?">இந்தப் பிரச்சனைகளில் ஏதேனும் உங்களைத் தொந்தரவு செய்கிறதா?</h2>
-      <p class="text-sm text-gray-600 mt-2" data-ta="அவரவர் உடல்நிலைக்கு ஏற்ப சித்த மற்றும் ஹோமியோபதி முறையில் தனிப்பட்ட மருத்துவ ஆலோசனை வழங்கப்படும்." data-en="Personalized Siddha and Homeopathy consultations tailored to your health condition.">அவரவர் உடல்நிலைக்கு ஏற்ப சித்த மற்றும் ஹோமியோபதி முறையில் தனிப்பட்ட மருத்துவ ஆலோசனை வழங்கப்படும்.</p>
+      <p class="text-sm md:text-base text-gray-600 mt-3" data-ta="அவரவர் உடல்நிலைக்கு ஏற்ப சித்த மற்றும் ஹோமியோபதி முறையில் தனிப்பட்ட மருத்துவ ஆலோசனை வழங்கப்படும்." data-en="Personalized Siddha and Homeopathy consultations tailored to your health condition.">அவரவர் உடல்நிலைக்கு ஏற்ப சித்த மற்றும் ஹோமியோபதி முறையில் தனிப்பட்ட மருத்துவ ஆலோசனை வழங்கப்படும்.</p>
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 xl:gap-6">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal transition">
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
         <div class="text-2xl mb-2">🦴</div>
         <h3 class="font-bold text-emeraldDeep text-base" data-ta="மூட்டு, முதுகு, கழுத்து வலி" data-en="Joint, Back & Neck Pain">மூட்டு, முதுகு, கழுத்து வலி</h3>
-        <p class="text-xs text-gray-600 mt-1.5" data-ta="மூட்டு வலி, முதுகு வலி, கழுத்து வலி, உடல் வலி, தலைவலி தொடர்பான ஆலோசனை." data-en="Consultation for joint pain, back pain, neck pain, body aches, and headaches.">மூட்டு வலி, முதுகு வலி, கழுத்து வலி, உடல் வலி, தலைவலி தொடர்பான ஆலோசனை.</p>
+        <p class="text-sm text-gray-600 mt-2" data-ta="மூட்டு வலி, முதுகு வலி, கழுத்து வலி, உடல் வலி, தலைவலி தொடர்பான ஆலோசனை." data-en="Consultation for joint pain, back pain, neck pain, body aches, and headaches.">மூட்டு வலி, முதுகு வலி, கழுத்து வலி, உடல் வலி, தலைவலி தொடர்பான ஆலோசனை.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal transition">
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
         <div class="text-2xl mb-2">🤧</div>
         <h3 class="font-bold text-emeraldDeep text-base" data-ta="சளி, இருமல், சைனஸ்" data-en="Cold, Cough & Sinus">சளி, இருமல், சைனஸ்</h3>
-        <p class="text-xs text-gray-600 mt-1.5" data-ta="அடிக்கடி சளி, இருமல், சைனஸ், மூக்கடைப்பு, தொண்டை வலி தொடர்பான ஆலோசனை." data-en="Recurring cold, cough, sinusitis, nasal congestion, and throat discomfort.">அடிக்கடி சளி, இருமல், சைனஸ், மூக்கடைப்பு, தொண்டை வலி தொடர்பான ஆலோசனை.</p>
+        <p class="text-sm text-gray-600 mt-2" data-ta="அடிக்கடி சளி, இருமல், சைனஸ், மூக்கடைப்பு, தொண்டை வலி தொடர்பான ஆலோசனை." data-en="Recurring cold, cough, sinusitis, nasal congestion, and throat discomfort.">அடிக்கடி சளி, இருமல், சைனஸ், மூக்கடைப்பு, தொண்டை வலி தொடர்பான ஆலோசனை.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal transition">
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
         <div class="text-2xl mb-2">🌿</div>
         <h3 class="font-bold text-emeraldDeep text-base" data-ta="செரிமானம், மலச்சிக்கல், மூலநோய்" data-en="Digestion, Constipation & Piles">செரிமானம், மலச்சிக்கல், மூலநோய்</h3>
-        <p class="text-xs text-gray-600 mt-1.5" data-ta="வயிற்று உபாதைகள், செரிமானப் பிரச்சனைகள், மலச்சிக்கல், மூலநோய், தோல் பிரச்சனைகள்." data-en="Digestive issues, constipation, piles, and skin-related concerns.">வயிற்று உபாதைகள், செரிமானப் பிரச்சனைகள், மலச்சிக்கல், மூலநோய், தோல் பிரச்சனைகள்.</p>
+        <p class="text-sm text-gray-600 mt-2" data-ta="வயிற்று உபாதைகள், செரிமானப் பிரச்சனைகள், மலச்சிக்கல், மூலநோய், தோல் பிரச்சனைகள்." data-en="Digestive issues, constipation, piles, and skin-related concerns.">வயிற்று உபாதைகள், செரிமானப் பிரச்சனைகள், மலச்சிக்கல், மூலநோய், தோல் பிரச்சனைகள்.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal transition">
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
         <div class="text-2xl mb-2">🩺</div>
         <h3 class="font-bold text-emeraldDeep text-base" data-ta="சர்க்கரை நோய் & இரத்த அழுத்தம்" data-en="Diabetes & Blood Pressure">சர்க்கரை நோய் & இரத்த அழுத்தம்</h3>
-        <p class="text-xs text-gray-600 mt-1.5" data-ta="சர்க்கரை நோய் மற்றும் இரத்த அழுத்தம் மேலாண்மை தொடர்பான வழிகாட்டுதல்." data-en="Guidance and supportive consultation for diabetes and blood pressure care.">சர்க்கரை நோய் மற்றும் இரத்த அழுத்தம் மேலாண்மை தொடர்பான வழிகாட்டுதல்.</p>
+        <p class="text-sm text-gray-600 mt-2" data-ta="சர்க்கரை நோய் மற்றும் இரத்த அழுத்தம் மேலாண்மை தொடர்பான வழிகாட்டுதல்." data-en="Guidance and supportive consultation for diabetes and blood pressure care.">சர்க்கரை நோய் மற்றும் இரத்த அழுத்தம் மேலாண்மை தொடர்பான வழிகாட்டுதல்.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal transition">
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
         <div class="text-2xl mb-2">🌸</div>
         <h3 class="font-bold text-emeraldDeep text-base" data-ta="PCOD, மாதவிடாய் & பெண்கள் நலம்" data-en="PCOD, Periods & Women's Health">PCOD, மாதவிடாய் & பெண்கள் நலம்</h3>
-        <p class="text-xs text-gray-600 mt-1.5" data-ta="PCOD, மாதவிடாய் சுழற்சி மற்றும் ஹார்மோன் சமநிலையின்மை தொடர்பான ஆலோசனை." data-en="PCOD, irregular menstrual cycles, hormonal imbalance, and women's wellness.">PCOD, மாதவிடாய் சுழற்சி மற்றும் ஹார்மோன் சமநிலையின்மை தொடர்பான ஆலோசனை.</p>
+        <p class="text-sm text-gray-600 mt-2" data-ta="PCOD, மாதவிடாய் சுழற்சி மற்றும் ஹார்மோன் சமநிலையின்மை தொடர்பான ஆலோசனை." data-en="PCOD, irregular menstrual cycles, hormonal imbalance, and women's wellness.">PCOD, மாதவிடாய் சுழற்சி மற்றும் ஹார்மோன் சமநிலையின்மை தொடர்பான ஆலோசனை.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal transition">
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
         <div class="text-2xl mb-2">✨</div>
         <h3 class="font-bold text-emeraldDeep text-base" data-ta="முடி உதிர்தல் & பொது ஆரோக்கியம்" data-en="Hair Care & General Wellness">முடி உதிர்தல் & பொது ஆரோக்கியம்</h3>
-        <p class="text-xs text-gray-600 mt-1.5" data-ta="முடி உதிர்தல், தோல் பராமரிப்பு, குழந்தையின்மை மற்றும் பொது உடல்நல ஆலோசனை." data-en="Hair fall, skin care, fertility support, and holistic wellness guidance.">முடி உதிர்தல், தோல் பராமரிப்பு, குழந்தையின்மை மற்றும் பொது உடல்நல ஆலோசனை.</p>
+        <p class="text-sm text-gray-600 mt-2" data-ta="முடி உதிர்தல், தோல் பராமரிப்பு, குழந்தையின்மை மற்றும் பொது உடல்நல ஆலோசனை." data-en="Hair fall, skin care, fertility support, and holistic wellness guidance.">முடி உதிர்தல், தோல் பராமரிப்பு, குழந்தையின்மை மற்றும் பொது உடல்நல ஆலோசனை.</p>
       </div>
     </div>
   </section>
 
   <!-- PRICING & COURIER INFO -->
-  <section class="bg-emeraldDeep text-white py-10 md:py-14">
+  <section id="pricing" class="bg-emeraldDeep text-white py-12 md:py-16">
     <div class="wrap grid md:grid-cols-2 gap-6 lg:gap-12 2xl:gap-20 items-center">
       <div class="bg-white text-emeraldDeep rounded-2xl p-5 sm:p-6 shadow-2xl border-2 border-goldRoyal">
         <div class="text-xs font-bold uppercase tracking-wider text-amber-700" data-ta="ஆன்லைன் ஆலோசனைக் கட்டணம்" data-en="Online Consultation Package">ஆன்லைன் ஆலோசனைக் கட்டணம்</div>
@@ -469,7 +521,7 @@
   </section>
 
   <!-- BOOKING & PAYMENT FUNNEL (3 STEPS) -->
-  <section id="booking" class="wrap py-10 md:py-14 scroll-mt-16 md:scroll-mt-20">
+  <section id="booking" class="wrap py-12 md:py-16 scroll-mt-16 md:scroll-mt-20">
     <!-- Section heading -->
     <div class="text-center mb-6 md:mb-8">
       <span class="inline-block px-3 py-1 rounded-full bg-goldRoyal/25 border border-goldRoyal/50 text-amber-800 text-xs font-bold" data-ta="இப்போதே முன்பதிவு செய்யுங்கள்" data-en="Book Now">இப்போதே முன்பதிவு செய்யுங்கள்</span>
@@ -742,65 +794,65 @@
     </div>
   </section>
 
-  <section id="faq" class="wrap pb-12 md:pb-16">
-    <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-emeraldDeep text-center mb-6" data-ta="அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)" data-en="Frequently Asked Questions">அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)</h2>
+  <section id="faq" class="wrap pb-14 md:pb-20">
+    <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-emeraldDeep text-center mb-6 md:mb-8" data-ta="அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)" data-en="Frequently Asked Questions">அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)</h2>
     <div class="grid lg:grid-cols-2 gap-3 lg:gap-4 items-start">
       <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 text-left font-bold text-sm text-emeraldDeep flex justify-between items-center gap-3">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
           <span data-ta="ஆன்லைன் ஆலோசனைக் கட்டணம் எவ்வளவு?" data-en="How much is the online consultation fee?">ஆன்லைன் ஆலோசனைக் கட்டணம் எவ்வளவு?</span>
           <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
         </button>
-        <div class="faq-answer px-4 sm:px-5 text-xs sm:text-sm text-gray-600">
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
           <p class="pb-4" data-ta="ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான கட்டணம் ₹199 மட்டுமே." data-en="The fee for one online video consultation is ₹199 only.">ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான கட்டணம் ₹199 மட்டுமே.</p>
         </div>
       </div>
 
       <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 text-left font-bold text-sm text-emeraldDeep flex justify-between items-center gap-3">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
           <span data-ta="வீடியோ அழைப்பிற்கு ஏதேனும் App டவுன்லோட் செய்ய வேண்டுமா?" data-en="Do I need to download any app for the video call?">வீடியோ அழைப்பிற்கு ஏதேனும் App டவுன்லோட் செய்ய வேண்டுமா?</span>
           <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
         </button>
-        <div class="faq-answer px-4 sm:px-5 text-xs sm:text-sm text-gray-600">
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
           <p class="pb-4" data-ta="இல்லை. WhatsApp-ல் வரும் லிங்கை கிளிக் செய்தாலே போதும்; மொபைல் அல்லது கம்ப்யூட்டர் பிரவுசரிலேயே நேரடியாக டாக்டருடன் பேசலாம்." data-en="No. Simply click the private video link sent on WhatsApp to join directly from your browser.">இல்லை. WhatsApp-ல் வரும் லிங்கை கிளிக் செய்தாலே போதும்; மொபைல் அல்லது கம்ப்யூட்டர் பிரவுசரிலேயே நேரடியாக டாக்டருடன் பேசலாம்.</p>
         </div>
       </div>
 
       <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 text-left font-bold text-sm text-emeraldDeep flex justify-between items-center gap-3">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
           <span data-ta="மருந்துகள் ₹199-ல் சேர்க்கப்பட்டுள்ளதா?" data-en="Are medicines included in the ₹199 fee?">மருந்துகள் ₹199-ல் சேர்க்கப்பட்டுள்ளதா?</span>
           <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
         </button>
-        <div class="faq-answer px-4 sm:px-5 text-xs sm:text-sm text-gray-600">
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
           <p class="pb-4" data-ta="இல்லை. ₹199 என்பது மருத்துவரின் ஆலோசனைக் கட்டணம் மட்டுமே. மருந்துகள் மற்றும் தமிழ்நாடு முழுவதும் Courier கட்டணம் தனியாக வழங்கப்படும்." data-en="No. ₹199 is only the consultation fee. Prescribed medicines and Tamil Nadu courier charges are billed separately.">இல்லை. ₹199 என்பது மருத்துவரின் ஆலோசனைக் கட்டணம் மட்டுமே. மருந்துகள் மற்றும் தமிழ்நாடு முழுவதும் Courier கட்டணம் தனியாக வழங்கப்படும்.</p>
         </div>
       </div>
 
       <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 text-left font-bold text-sm text-emeraldDeep flex justify-between items-center gap-3">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
           <span data-ta="சேலத்திற்கு வெளியே இருந்தும் ஆலோசனை பெறலாமா?" data-en="Can I consult if I live outside Salem?">சேலத்திற்கு வெளியே இருந்தும் ஆலோசனை பெறலாமா?</span>
           <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
         </button>
-        <div class="faq-answer px-4 sm:px-5 text-xs sm:text-sm text-gray-600">
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
           <p class="pb-4" data-ta="ஆம். இது வீடியோ அழைப்பு என்பதால் தமிழ்நாட்டின் எந்த ஊரிலிருந்தும் ஆலோசனை பெறலாம்; மருந்துகள் Courier மூலம் உங்கள் முகவரிக்கு அனுப்பப்படும்." data-en="Yes. The consultation is a video call, so you can consult from anywhere in Tamil Nadu, and medicines are couriered to your address.">ஆம். இது வீடியோ அழைப்பு என்பதால் தமிழ்நாட்டின் எந்த ஊரிலிருந்தும் ஆலோசனை பெறலாம்; மருந்துகள் Courier மூலம் உங்கள் முகவரிக்கு அனுப்பப்படும்.</p>
         </div>
       </div>
 
       <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 text-left font-bold text-sm text-emeraldDeep flex justify-between items-center gap-3">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
           <span data-ta="எந்த உடல்நலப் பிரச்சனைகளுக்கு ஆலோசனை பெறலாம்?" data-en="Which health problems can I discuss?">எந்த உடல்நலப் பிரச்சனைகளுக்கு ஆலோசனை பெறலாம்?</span>
           <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
         </button>
-        <div class="faq-answer px-4 sm:px-5 text-xs sm:text-sm text-gray-600">
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
           <p class="pb-4" data-ta="மூட்டு, முதுகு, கழுத்து வலி, சளி, இருமல், சைனஸ், செரிமானம், மலச்சிக்கல், மூலநோய், சர்க்கரை நோய், இரத்த அழுத்தம், PCOD, பெண்கள் நலம், முடி உதிர்தல் போன்றவற்றுக்கு ஆலோசனை பெறலாம்." data-en="Joint, back and neck pain, cold, cough and sinus, digestion, constipation and piles, diabetes and blood pressure, PCOD and women's health, hair fall and general wellness.">மூட்டு, முதுகு, கழுத்து வலி, சளி, இருமல், சைனஸ், செரிமானம், மலச்சிக்கல், மூலநோய், சர்க்கரை நோய், இரத்த அழுத்தம், PCOD, பெண்கள் நலம், முடி உதிர்தல் போன்றவற்றுக்கு ஆலோசனை பெறலாம்.</p>
         </div>
       </div>
 
       <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 text-left font-bold text-sm text-emeraldDeep flex justify-between items-center gap-3">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
           <span data-ta="அவசர நிலைக்கு இந்த ஆலோசனையைப் பயன்படுத்தலாமா?" data-en="Is this consultation for emergencies?">அவசர நிலைக்கு இந்த ஆலோசனையைப் பயன்படுத்தலாமா?</span>
           <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
         </button>
-        <div class="faq-answer px-4 sm:px-5 text-xs sm:text-sm text-gray-600">
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
           <p class="pb-4" data-ta="இல்லை. நெஞ்சுவலி, மூச்சுத்திணறல், கடுமையான காயம் போன்ற அவசர நிலைகளில் உடனே 108-ஐ அழைக்கவும் அல்லது அருகிலுள்ள மருத்துவமனைக்குச் செல்லவும்." data-en="No. For emergencies such as chest pain, breathing difficulty or severe injury, call 108 or go to the nearest hospital immediately.">இல்லை. நெஞ்சுவலி, மூச்சுத்திணறல், கடுமையான காயம் போன்ற அவசர நிலைகளில் உடனே 108-ஐ அழைக்கவும் அல்லது அருகிலுள்ள மருத்துவமனைக்குச் செல்லவும்.</p>
         </div>
       </div>
@@ -825,6 +877,10 @@
       <a href="https://wa.me/919851234547" target="_blank" rel="noopener" class="text-goldSoft underline hover:text-white">WhatsApp: +91 98512 34547</a>
     </nav>
   </footer>
+
+  <button id="toTop" type="button" aria-label="Back to top" class="fixed right-4 md:right-6 z-40 w-11 h-11 rounded-full emerald-gradient text-goldSoft border border-goldRoyal/60 shadow-xl flex items-center justify-center hover:scale-105">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+  </button>
 
   <!-- STICKY MOBILE BOTTOM BAR -->
   <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 emerald-gradient border-t border-goldRoyal/50 px-4 pt-3 safe-bottom flex items-center justify-between gap-3 shadow-2xl">
@@ -1252,6 +1308,45 @@
     });
     document.getElementById('iosInstallClose').addEventListener('click', () => iosInstallModal.classList.add('hidden'));
     iosInstallModal.addEventListener('click', (e) => { if (e.target === iosInstallModal) iosInstallModal.classList.add('hidden'); });
+
+
+    // ===== Scrolling polish: progress line, back-to-top, fade-up on scroll =====
+    (function () {
+      const bar = document.getElementById('scrollProgress');
+      const toTop = document.getElementById('toTop');
+      let ticking = false;
+      function onScroll() {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const y = window.scrollY;
+        bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+        toTop.classList.toggle('show', y > 700);
+        ticking = false;
+      }
+      window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      onScroll();
+      toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const targets = document.querySelectorAll([
+        '#how-video-works h2', '#how-video-works .grid > div',
+        '#concerns > .text-center', '#concerns > .grid > div',
+        '#pricing .wrap > div',
+        '#booking > .text-center',
+        '#about > div', '#faq > h2', '#faq .faq-item'
+      ].join(','));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      document.documentElement.classList.add('js-reveal');
+      const set = new Set(targets);
+      targets.forEach((el) => {
+        const sibs = Array.prototype.filter.call(el.parentElement.children, (c) => set.has(c));
+        el.style.setProperty('--d', Math.min(sibs.indexOf(el), 4) * 80 + 'ms');
+        el.classList.add('reveal');
+        io.observe(el);
+      });
+    })();
 
     // Register the service worker (needed for "Install app"); only works over https / localhost
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
