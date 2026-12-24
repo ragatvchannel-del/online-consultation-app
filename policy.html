@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#062E22" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vignesh Hospital" />
   <title>Privacy, Refund & Terms | Vignesh Hospital Salem — Online Consultation</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,6 +40,15 @@
       color: #1A2B24;
       overflow-wrap: break-word;
     }
+    /* Full-width page wrapper: stretches edge to edge with padding that grows on bigger screens */
+    .wrap {
+      width: 100%;
+      max-width: 1800px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: clamp(1rem, 4vw, 5rem);
+      padding-right: clamp(1rem, 4vw, 5rem);
+    }
     .emerald-gradient { background: linear-gradient(145deg, #062E22 0%, #0B4F3A 60%, #106047 100%); }
     .policy h2 { font-size: 1.25rem; font-weight: 800; color: #062E22; margin-bottom: 0.75rem; }
     .policy h3 { font-size: 0.95rem; font-weight: 700; color: #0B4F3A; margin-top: 1.25rem; margin-bottom: 0.4rem; }
@@ -45,16 +62,17 @@
 <body data-lang="ta">
 
   <header class="sticky top-0 z-40 emerald-gradient text-white shadow-lg border-b border-goldRoyal/30">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <a href="index.html" class="flex items-center gap-2 min-w-0 text-goldSoft font-bold text-sm sm:text-base">
+    <div class="wrap py-3 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-3 min-w-0 text-goldSoft font-bold text-sm sm:text-base">
         <span class="shrink-0">←</span>
+        <span class="shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white ring-2 ring-goldRoyal overflow-hidden flex items-center justify-center"><img src="logo.png" alt="Vignesh Hospital logo" width="256" height="256" class="w-full h-full object-contain p-0.5" /></span>
         <span class="truncate"><span class="lang-ta">விக்னேஷ் ஹாஸ்பிடல் — முகப்பு</span><span class="lang-en">Vignesh Hospital — Home</span></span>
       </a>
       <button id="langToggle" type="button" class="shrink-0 px-3 py-1.5 min-h-[36px] rounded-full text-xs font-semibold border border-goldRoyal/60 bg-white/10 hover:bg-white/20 transition text-goldSoft">English</button>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 py-8 md:py-12 policy">
+  <main class="wrap py-8 md:py-12 policy">
     <h1 class="text-2xl sm:text-3xl font-extrabold text-emeraldDeep">
       <span class="lang-ta">தனியுரிமை, ரீஃபண்ட் கொள்கை & விதிமுறைகள்</span>
       <span class="lang-en">Privacy, Refund Policy & Terms</span>
@@ -299,6 +317,11 @@
       document.documentElement.lang = next;
       toggle.textContent = next === 'ta' ? 'English' : 'தமிழ்';
     });
+
+    // Register the service worker (needed for "Install app"); only works over https / localhost
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,20 @@
+{
+  "name": "Vignesh Hospital – Online Consultation",
+  "short_name": "Vignesh Hospital",
+  "description": "₹199 online Siddha & Homeopathy video consultation with Dr. R. Ragavendra Balaji, Vignesh Hospital, Salem.",
+  "lang": "ta",
+  "start_url": "./index.html?source=app",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#062E22",
+  "theme_color": "#062E22",
+  "categories": ["health", "medical"],
+  "icons": [
+    { "src": "favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
