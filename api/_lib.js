@@ -163,7 +163,7 @@ async function sendEmail({ to, subject, html, text, replyTo, idempotencyKey }) {
 function layout(title, bodyHtml, help) {
   return `<!doctype html><html><body style="margin:0;background:#FBF9F4;font-family:Arial,Helvetica,sans-serif;color:#062E22">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px">
-<div style="background:#0B4F3A;color:#F3DF9B;border-radius:14px 14px 0 0;padding:16px 20px;font-weight:bold;font-size:18px">Vignesh Hospital, Salem</div>
+<div style="background:#0B4F3A;color:#F3DF9B;border-radius:14px 14px 0 0;padding:16px 20px;font-weight:bold;font-size:18px"><img src="https://vigneshhospitals.in/logo.png" alt="" width="44" height="44" style="border-radius:22px;background:#ffffff;vertical-align:middle;margin-right:12px">Vignesh Hospital, Salem</div>
 <div style="background:#ffffff;border:1px solid #e8dcb0;border-top:0;border-radius:0 0 14px 14px;padding:20px">
 <h1 style="font-size:20px;margin:0 0 14px">${escapeHtml(title)}</h1>${bodyHtml}</div>
 <p style="font-size:12px;color:#6b7280;margin-top:14px">Vignesh Hospital, No. 220/135, 2nd Agraharam, Car Street, Salem, Tamil Nadu 636001 · Hospital: +91 96263 61797 · Online consultation WhatsApp: ${help}<br>
@@ -252,6 +252,10 @@ async function sendBookingEmails(b) {
 // the emails (sent once) and the booking record for the admin panel (saved once).
 async function recordPaidBooking(order) {
   const booking = bookingFromOrder(order);
+  if (!booking.concern && store.storeReady()) {
+    booking.concern = await store.readConcern(booking.orderId)
+      .catch((e) => { console.error('Reading concern failed', booking.orderId, e.message); return ''; });
+  }
   const [emailed] = await Promise.all([
     sendBookingEmails(booking),
     store.saveBooking(booking).catch((e) => console.error('Saving booking failed', booking.orderId, e.message))

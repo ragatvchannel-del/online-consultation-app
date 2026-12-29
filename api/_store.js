@@ -24,6 +24,7 @@ const KEYS = {
   settings: 'vic:settings',
   bookingIndex: 'vic:bookings',            // sorted set: order id, scored by paid time
   booking: (orderId) => 'vic:booking:' + orderId,
+  concern: (orderId) => 'vic:concern:' + orderId,
   loginFails: (ip) => 'vic:admin:fail:' + ip
 };
 
@@ -127,12 +128,26 @@ async function saveBooking(b) {
   return created === 'OK';
 }
 
-// Newest bookings first.
-async function listBookings(limit = 300) {
-  const [ids] = await redis([['ZREVRANGE', KEYS.bookingIndex, '0', String(limit - 1)]]);
-  if (!ids || !ids.length) return [];
+// Newest bookings first, one page at a time. `next` is the offset of the following page, or null.
+const PAGE_SIZE = 300;
+async function listBookings(offset = 0) {
+  const [ids] = await redis([['ZREVRANGE', KEYS.bookingIndex, String(offset), String(offset + PAGE_SIZE - 1)]]);
+  if (!ids || !ids.length) return { bookings: [], next: null };
   const [rows] = await redis([['MGET', ...ids.map(KEYS.booking)]]);
-  return rows.filter((r) => r && r !== DELETED).map((r) => JSON.parse(r));
+  return {
+    bookings: rows.filter((r) => r && r !== DELETED).map((r) => JSON.parse(r)),
+    next: ids.length === PAGE_SIZE ? offset + PAGE_SIZE : null
+  };
+}
+
+// The patient's health concern normally travels in the Cashfree order. When Cashfree refuses
+// the text, it is kept here for 7 days so the paid booking and the emails still have it.
+async function saveConcern(orderId, concern) {
+  await redis([['SET', KEYS.concern(orderId), concern], ['EXPIRE', KEYS.concern(orderId), String(7 * 86400)]]);
+}
+async function readConcern(orderId) {
+  const [concern] = await redis([['GET', KEYS.concern(orderId)]]);
+  return concern || '';
 }
 
 // Removes a booking from the admin list (for test bookings). Cashfree's own record is untouched.
@@ -164,5 +179,5 @@ async function clearLoginFails(ip) {
 
 module.exports = {
   DEFAULT_SETTINGS, storeReady, getSettings, saveSettings, validateSettings,
-  saveBooking, listBookings, deleteBooking, loginBlocked, recordLoginFail, clearLoginFails
+  saveBooking, listBookings, deleteBooking, saveConcern, readConcern, loginBlocked, recordLoginFail, clearLoginFails
 };

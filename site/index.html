@@ -25,11 +25,15 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Vignesh Hospital" />
   <meta property="og:url" content="https://vigneshhospitals.in/" />
-  <meta property="og:title" content="Online Siddha & Homeopathy Doctor Consultation ₹199 | Vignesh Hospital Salem" />
+  <meta property="og:title" content="Online Consultation ₹199 | Vignesh Hospital Salem — Siddha & Homeopathy" />
   <meta property="og:locale" content="ta_IN" />
   <meta property="og:locale:alternate" content="en_IN" />
   <meta property="og:description" content="Private video consultation with Dr. R. Ragavendra Balaji. Video call link sent on WhatsApp after payment." />
-  <meta property="og:image" content="https://vigneshhospitals.in/doctor-640.jpg" />
+  <meta property="og:image" content="https://vigneshhospitals.in/share.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Vignesh Online Consultation — Siddha &amp; Homeopathy doctor video call" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">
   {
@@ -299,6 +303,14 @@
     ::selection { background: #F3DF9B; color: #062E22; }
     :focus-visible { outline: 2px solid #D4AF37; outline-offset: 3px; border-radius: 6px; }
 
+    /* ===== Booking card (popup) ===== */
+    #bookingModal { position: fixed; inset: 0; margin: auto; width: min(32rem, calc(100vw - 1.5rem)); height: fit-content; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; overflow: visible; outline: none; z-index: 60; }
+    #bookingModal::backdrop { background: rgba(3, 24, 18, .72); }
+    #bookingModal .booking-card { max-height: calc(100vh - 1.5rem); max-height: calc(100dvh - 1.5rem); }
+    #bookingModal[open] { animation: bookingIn .22s ease-out; }
+    @keyframes bookingIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+    @media (prefers-reduced-motion: reduce) { #bookingModal[open] { animation: none; } }
+
     /* ===== Scrolling ===== */
     html { scrollbar-color: #0B4F3A #F1EEE4; }
     ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -357,7 +369,7 @@
   <!-- HERO SECTION -->
   <section class="emerald-gradient text-white relative overflow-hidden">
     <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#D4AF37 1px, transparent 1px); background-size: 24px 24px;"></div>
-    <div class="wrap py-8 sm:py-10 md:py-14 lg:py-20 2xl:py-24 relative z-10 grid md:grid-cols-12 gap-8 lg:gap-12 2xl:gap-20 items-center">
+    <div class="wrap pt-4 pb-8 sm:py-10 md:py-14 lg:py-20 2xl:py-24 relative z-10 grid md:grid-cols-12 gap-8 lg:gap-12 2xl:gap-20 items-center">
       <!-- Left Content -->
       <div class="md:col-span-7 space-y-5 text-center md:text-left">
         <div class="inline-flex items-start gap-2 px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-goldRoyal/20 border border-goldRoyal/50 text-goldSoft text-xs md:text-sm font-semibold text-left">
@@ -390,23 +402,23 @@
         </div>
       </div>
 
-      <!-- Right Doctor Card -->
-      <div class="md:col-span-5">
-        <div class="glass-card rounded-2xl p-5 lg:p-7 text-center shadow-2xl border-2 border-goldRoyal/60 text-emeraldDeep max-w-sm mx-auto md:max-w-none lg:max-w-[34rem] lg:mr-0">
-          <div class="w-full max-w-[17rem] sm:max-w-[20rem] md:max-w-none lg:max-w-[22rem] 2xl:max-w-[26rem] aspect-[3/4] mx-auto rounded-2xl overflow-hidden border-4 border-goldRoyal shadow-xl bg-emeraldDeep/10">
+      <!-- Doctor card: first on phones, right side on bigger screens -->
+      <div id="doctorCard" class="order-first md:order-none md:col-span-5">
+        <div class="glass-card rounded-2xl p-4 md:p-5 lg:p-7 text-center shadow-2xl border-2 border-goldRoyal/60 text-emeraldDeep max-w-sm mx-auto md:max-w-none lg:max-w-[34rem] lg:mr-0">
+          <div class="w-full max-w-[min(15rem,28vh)] sm:max-w-[20rem] md:max-w-none lg:max-w-[22rem] 2xl:max-w-[26rem] aspect-square sm:aspect-[3/4] mx-auto rounded-2xl overflow-hidden border-4 border-goldRoyal shadow-xl bg-emeraldDeep/10">
             <img src="doctor.jpg" srcset="doctor-640.jpg 640w, doctor.jpg 960w" sizes="(min-width: 1024px) 352px, (min-width: 768px) 40vw, 320px" alt="Dr. R. Ragavendra Balaji, BHMS, MD — Siddha & Homeopathy doctor, Vignesh Hospital Salem" width="960" height="1280" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-top" />
           </div>
 
-          <h2 class="mt-4 text-xl font-extrabold text-emeraldDeep" data-ta="டாக்டர் R. ராகவேந்திர பாலாஜி" data-en="Dr. R. Ragavendra Balaji">டாக்டர் R. ராகவேந்திர பாலாஜி</h2>
+          <h2 class="mt-2 sm:mt-3 md:mt-4 text-base sm:text-xl font-extrabold text-emeraldDeep" data-ta="டாக்டர் R. ராகவேந்திர பாலாஜி" data-en="Dr. R. Ragavendra Balaji">டாக்டர் R. ராகவேந்திர பாலாஜி</h2>
           <p class="text-sm font-bold text-emeraldBrand">BHMS, MD</p>
           <p class="text-xs font-bold text-amber-700 mt-0.5" data-ta="சித்த & ஹோமியோபதி மருத்துவர் • விக்னேஷ் ஹாஸ்பிடல், சேலம்" data-en="Siddha & Homeopathy Physician • Vignesh Hospital, Salem">சித்த & ஹோமியோபதி மருத்துவர் • விக்னேஷ் ஹாஸ்பிடல், சேலம்</p>
 
-          <div class="mt-4 grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-2 text-xs">
-            <div class="bg-emeraldBrand/10 rounded-xl p-2.5">
-              <div class="font-extrabold text-emeraldBrand text-sm">₹199</div>
-              <div class="text-gray-600" data-ta="ஆலோசனைக் கட்டணம்" data-en="Consultation Fee">ஆலோசனைக் கட்டணம்</div>
-            </div>
-            <div class="bg-amber-50 rounded-xl p-2.5 border border-goldRoyal/30 min-w-0">
+          <div class="mt-3 md:mt-4 grid lg:grid-cols-2 gap-2 text-xs">
+            <a href="#booking" class="block gold-gradient rounded-xl p-2.5 text-emeraldDeep shadow-md hover:opacity-95 active:scale-[0.99] transition">
+              <span class="block font-extrabold text-sm min-[360px]:text-[15px] lg:text-sm" data-ta="₹199 செலுத்தி பதிவு செய் →" data-en="Pay ₹199 & Book →">₹199 செலுத்தி பதிவு செய் →</span>
+              <span class="block font-semibold" data-ta="ஆலோசனைக் கட்டணம்" data-en="Consultation Fee">ஆலோசனைக் கட்டணம்</span>
+            </a>
+            <div class="bg-amber-50 rounded-xl p-2 md:p-2.5 border border-goldRoyal/30 min-w-0">
               <a href="https://vigneshhospitals.com" target="_blank" rel="noopener" class="block font-extrabold text-amber-800 text-[13px] md:text-xs lg:text-sm whitespace-nowrap underline decoration-goldRoyal/60 underline-offset-2 hover:text-amber-900">vigneshhospitals.com</a>
               <div class="text-gray-600" data-ta="நேரடி வருகைக்கு" data-en="In-person visits">நேரடி வருகைக்கு</div>
             </div>
@@ -504,6 +516,7 @@
         <p class="mt-4 text-xs text-gray-500 bg-gray-50 p-3 rounded-lg border" data-ta="குறிப்பு: ₹199 என்பது ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான மருத்துவர் கட்டணம் மட்டுமே." data-en="Note: ₹199 is only the doctor's fee for one online video consultation.">
           குறிப்பு: ₹199 என்பது ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான மருத்துவர் கட்டணம் மட்டுமே.
         </p>
+        <a href="#booking" class="mt-4 flex items-center justify-center w-full py-3.5 px-4 rounded-xl gold-gradient text-emeraldDeep font-extrabold text-sm sm:text-base text-center shadow-lg hover:opacity-95 transition"><span data-ta="₹199 ஆலோசனையைப் பதிவு செய்ய →" data-en="Book Consultation for ₹199 →">₹199 ஆலோசனையைப் பதிவு செய்ய →</span></a>
       </div>
 
       <div class="space-y-4">
@@ -518,36 +531,152 @@
     </div>
   </section>
 
-  <!-- BOOKING & PAYMENT FUNNEL (3 STEPS) -->
-  <section id="booking" class="wrap py-12 md:py-16 scroll-mt-16 md:scroll-mt-20">
-    <!-- Section heading -->
-    <div class="text-center mb-6 md:mb-8">
-      <span class="inline-block px-3 py-1 rounded-full bg-goldRoyal/25 border border-goldRoyal/50 text-amber-800 text-xs font-bold" data-ta="இப்போதே முன்பதிவு செய்யுங்கள்" data-en="Book Now">இப்போதே முன்பதிவு செய்யுங்கள்</span>
-      <h2 class="mt-3 text-xl sm:text-2xl md:text-3xl font-extrabold text-emeraldDeep leading-snug" data-ta="உங்கள் ₹199 ஆன்லைன் ஆலோசனையைப் பதிவு செய்யவும்" data-en="Book Your ₹199 Online Consultation">உங்கள் ₹199 ஆன்லைன் ஆலோசனையைப் பதிவு செய்யவும்</h2>
+  <!-- FAQ ACCORDION -->
+  <!-- ABOUT (bilingual, always visible — helps search engines and both language readers) -->
+  <section id="about" class="wrap py-10 md:py-14" aria-labelledby="aboutTitle">
+    <div class="bg-white rounded-2xl border border-goldRoyal/40 shadow-sm p-5 sm:p-7 lg:p-9 grid lg:grid-cols-2 gap-6 lg:gap-10">
+      <div>
+        <h2 id="aboutTitle" class="text-xl sm:text-2xl font-extrabold text-emeraldDeep leading-snug">Online Siddha &amp; Homeopathy Doctor — Vignesh Hospital, Salem</h2>
+        <p class="mt-3 text-sm sm:text-base text-gray-700 leading-relaxed">Vignesh Hospital is a Siddha and Homeopathy hospital in Salem, Tamil Nadu. You can now consult <strong>Dr. R. Ragavendra Balaji (BHMS, MD)</strong> online through a private video call for just <strong>₹199</strong> — no travel and no waiting. Book in a few minutes, pay by UPI (GPay, PhonePe, Paytm) and receive your video call link on WhatsApp. Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.</p>
+        <p class="mt-3 text-sm text-gray-600">For in-person visits and branch details, visit <a href="https://www.vigneshhospitals.com/" target="_blank" rel="noopener" class="font-semibold text-emeraldBrand underline underline-offset-2">vigneshhospitals.com</a>.</p>
+      </div>
+      <div lang="ta">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-emeraldDeep leading-snug">சேலம் சித்த &amp; ஹோமியோபதி மருத்துவர் — ஆன்லைன் ஆலோசனை</h2>
+        <p class="mt-3 text-sm sm:text-base text-gray-700 leading-relaxed">விக்னேஷ் ஹாஸ்பிடல், சேலத்தில் உள்ள சித்த மற்றும் ஹோமியோபதி மருத்துவமனை. இப்போது <strong>டாக்டர் R. ராகவேந்திர பாலாஜி (BHMS, MD)</strong> அவர்களிடம் வீட்டிலிருந்தபடியே தனிப்பட்ட வீடியோ அழைப்பில் <strong>₹199</strong> கட்டணத்தில் ஆலோசனை பெறலாம். UPI (GPay, PhonePe, Paytm) மூலம் பணம் செலுத்தியதும் WhatsApp-ல் வீடியோ கால் லிங்க் வரும். இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை.</p>
+        <a href="#booking" class="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full gold-gradient text-emeraldDeep font-bold text-sm shadow-md hover:opacity-95 transition">₹199 ஆலோசனை பதிவு / Book now →</a>
+      </div>
     </div>
+  </section>
 
-    <div class="grid lg:grid-cols-3 gap-5 lg:gap-6 xl:gap-8 items-start">
-      <!-- ===== MAIN CARD ===== -->
-      <div class="lg:col-span-2 bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-goldRoyal/40 overflow-hidden">
+  <section id="faq" class="wrap pb-14 md:pb-20">
+    <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-emeraldDeep text-center mb-6 md:mb-8" data-ta="அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)" data-en="Frequently Asked Questions">அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)</h2>
+    <div class="grid lg:grid-cols-2 gap-3 lg:gap-4 items-start">
+      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
+          <span data-ta="ஆன்லைன் ஆலோசனைக் கட்டணம் எவ்வளவு?" data-en="How much is the online consultation fee?">ஆன்லைன் ஆலோசனைக் கட்டணம் எவ்வளவு?</span>
+          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
+        </button>
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
+          <p class="pb-4" data-ta="ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான கட்டணம் ₹199 மட்டுமே." data-en="The fee for one online video consultation is ₹199 only.">ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான கட்டணம் ₹199 மட்டுமே.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
+          <span data-ta="வீடியோ அழைப்பிற்கு ஏதேனும் App டவுன்லோட் செய்ய வேண்டுமா?" data-en="Do I need to download any app for the video call?">வீடியோ அழைப்பிற்கு ஏதேனும் App டவுன்லோட் செய்ய வேண்டுமா?</span>
+          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
+        </button>
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
+          <p class="pb-4" data-ta="இல்லை. WhatsApp-ல் வரும் லிங்கை கிளிக் செய்தாலே போதும்; மொபைல் அல்லது கம்ப்யூட்டர் பிரவுசரிலேயே நேரடியாக டாக்டருடன் பேசலாம்." data-en="No. Simply click the private video link sent on WhatsApp to join directly from your browser.">இல்லை. WhatsApp-ல் வரும் லிங்கை கிளிக் செய்தாலே போதும்; மொபைல் அல்லது கம்ப்யூட்டர் பிரவுசரிலேயே நேரடியாக டாக்டருடன் பேசலாம்.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
+          <span data-ta="₹199 ஆன்லைன் பேமெண்ட் எதற்காக?" data-en="What does the ₹199 online payment cover?">₹199 ஆன்லைன் பேமெண்ட் எதற்காக?</span>
+          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
+        </button>
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
+          <p class="pb-4" data-ta="ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான மருத்துவர் கட்டணம் மட்டுமே. இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை." data-en="Only the doctor consultation fee for one online video consultation. Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.">ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான மருத்துவர் கட்டணம் மட்டுமே. இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
+          <span data-ta="சேலத்திற்கு வெளியே இருந்தும் ஆலோசனை பெறலாமா?" data-en="Can I consult if I live outside Salem?">சேலத்திற்கு வெளியே இருந்தும் ஆலோசனை பெறலாமா?</span>
+          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
+        </button>
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
+          <p class="pb-4" data-ta="ஆம். இது வீடியோ அழைப்பு என்பதால் தமிழ்நாட்டின் எந்த ஊரிலிருந்தும் வீட்டிலிருந்தபடியே ஆலோசனை பெறலாம்." data-en="Yes. The consultation is a video call, so you can consult from home, anywhere in Tamil Nadu.">ஆம். இது வீடியோ அழைப்பு என்பதால் தமிழ்நாட்டின் எந்த ஊரிலிருந்தும் வீட்டிலிருந்தபடியே ஆலோசனை பெறலாம்.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
+          <span data-ta="எந்த உடல்நலப் பிரச்சனைகளுக்கு ஆலோசனை பெறலாம்?" data-en="Which health problems can I discuss?">எந்த உடல்நலப் பிரச்சனைகளுக்கு ஆலோசனை பெறலாம்?</span>
+          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
+        </button>
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
+          <p class="pb-4" data-ta="மூட்டு, முதுகு, கழுத்து வலி, சளி, இருமல், சைனஸ், செரிமானம், மலச்சிக்கல், மூலநோய், சர்க்கரை நோய், இரத்த அழுத்தம், PCOD, பெண்கள் நலம், முடி உதிர்தல் போன்றவற்றுக்கு ஆலோசனை பெறலாம்." data-en="Joint, back and neck pain, cold, cough and sinus, digestion, constipation and piles, diabetes and blood pressure, PCOD and women's health, hair fall and general wellness.">மூட்டு, முதுகு, கழுத்து வலி, சளி, இருமல், சைனஸ், செரிமானம், மலச்சிக்கல், மூலநோய், சர்க்கரை நோய், இரத்த அழுத்தம், PCOD, பெண்கள் நலம், முடி உதிர்தல் போன்றவற்றுக்கு ஆலோசனை பெறலாம்.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
+          <span data-ta="அவசர நிலைக்கு இந்த ஆலோசனையைப் பயன்படுத்தலாமா?" data-en="Is this consultation for emergencies?">அவசர நிலைக்கு இந்த ஆலோசனையைப் பயன்படுத்தலாமா?</span>
+          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
+        </button>
+        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
+          <p class="pb-4" data-ta="இல்லை. நெஞ்சுவலி, மூச்சுத்திணறல், கடுமையான காயம் போன்ற அவசர நிலைகளில் உடனே 108-ஐ அழைக்கவும் அல்லது அருகிலுள்ள மருத்துவமனைக்குச் செல்லவும்." data-en="No. For emergencies such as chest pain, breathing difficulty or severe injury, call 108 or go to the nearest hospital immediately.">இல்லை. நெஞ்சுவலி, மூச்சுத்திணறல், கடுமையான காயம் போன்ற அவசர நிலைகளில் உடனே 108-ஐ அழைக்கவும் அல்லது அருகிலுள்ள மருத்துவமனைக்குச் செல்லவும்.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="emerald-gradient text-emerald-100 py-8 md:py-10 border-t border-goldRoyal/30 text-center px-4">
+    <img src="icon-512.png" alt="Vignesh Online Consultation logo" width="512" height="512" loading="lazy" class="w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-4 rounded-2xl bg-white ring-2 ring-goldRoyal shadow-md" />
+    <div class="font-bold text-goldSoft text-base">
+      <span data-ta="விக்னேஷ் ஹாஸ்பிடல் — சேலம்" data-en="Vignesh Hospital — Salem">விக்னேஷ் ஹாஸ்பிடல் — சேலம்</span>
+      <a href="https://vigneshhospitals.com" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white whitespace-nowrap">(vigneshhospitals.com)</a>
+    </div>
+    <p class="text-xs mt-1 text-emerald-100/80">Siddha &amp; Homeopathy Hospital · Online consultation across Tamil Nadu</p>
+    <address class="not-italic text-xs mt-2 text-emerald-100/90 leading-relaxed">No. 220/135, 2nd Agraharam, Car Street, Salem, Tamil Nadu 636001<br>Hospital: <a href="tel:+919626361797" class="text-goldSoft underline hover:text-white whitespace-nowrap">+91 96263 61797</a></address>
+    <p class="text-xs mt-2 max-w-2xl mx-auto text-emerald-100/80" data-ta="இந்த இணையதளத்தில் உள்ள தகவல்கள் பொதுவான புரிதலுக்கு மட்டுமே; நேரடி மருத்துவ ஆலோசனைக்கு மாற்றாகாது. எந்த நிலைக்கும் முழுமையான குணம் அல்லது உறுதியான பலன் வாக்களிக்கப்படுவதில்லை." data-en="Information on this website is for general understanding only and is not a substitute for in-person emergency medical care. Results vary from person to person.">
+      இந்த இணையதளத்தில் உள்ள தகவல்கள் பொதுவான புரிதலுக்கு மட்டுமே; நேரடி மருத்துவ ஆலோசனைக்கு மாற்றாகாது. எந்த நிலைக்கும் முழுமையான குணம் அல்லது உறுதியான பலன் வாக்களிக்கப்படுவதில்லை.
+    </p>
+    <p class="text-xs mt-2 max-w-2xl mx-auto text-goldSoft font-semibold" data-ta="இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை." data-en="Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.">இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை.</p>
+    <nav class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold">
+      <a href="policy.html#contact" class="text-goldSoft underline hover:text-white">Contact Us</a>
+      <a href="policy.html#terms" class="text-goldSoft underline hover:text-white">Terms &amp; Conditions</a>
+      <a href="policy.html#refund" class="text-goldSoft underline hover:text-white">Refunds &amp; Cancellations</a>
+      <a href="policy.html#privacy" class="text-goldSoft underline hover:text-white">Privacy Policy</a>
+      <a href="https://wa.me/919851234547" target="_blank" rel="noopener" class="text-goldSoft underline hover:text-white">WhatsApp: +91 98512 34547</a>
+    </nav>
+  </footer>
+
+  <button id="toTop" type="button" aria-label="Back to top" class="fixed right-4 md:right-6 z-40 w-11 h-11 rounded-full emerald-gradient text-goldSoft border border-goldRoyal/60 shadow-xl flex items-center justify-center hover:scale-105">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+  </button>
+
+  <!-- STICKY MOBILE BOTTOM BAR -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 emerald-gradient border-t border-goldRoyal/50 px-4 pt-3 safe-bottom flex items-center justify-between gap-3 shadow-2xl">
+    <div class="text-white min-w-0 overflow-hidden whitespace-nowrap [&>div]:truncate">
+      <div class="text-xs text-goldSoft font-bold" data-ta="₹199 மட்டும்" data-en="Only ₹199">₹199 மட்டும்</div>
+      <div class="text-[11px] text-emerald-100" data-ta="வீடியோ ஆலோசனை" data-en="Video Consult">வீடியோ ஆலோசனை</div>
+    </div>
+    <a href="#booking" class="shrink-0 px-4 min-[360px]:px-5 py-2.5 rounded-full gold-gradient text-emeraldDeep font-extrabold text-[13px] min-[360px]:text-sm shadow whitespace-nowrap">
+      <span data-ta="இப்போதே பதிவு செய்" data-en="Book Now">இப்போதே பதிவு செய்</span>
+    </a>
+  </div>
+
+  <!-- BOOKING & PAYMENT (3 STEPS): a small card that opens over the page from every "Book" button -->
+  <dialog id="bookingModal" aria-labelledby="bookingTitle">
+    <div class="booking-card bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-goldRoyal/60 overflow-hidden flex flex-col">
+        <div class="emerald-gradient text-white px-4 sm:px-6 py-3 shrink-0 flex items-center gap-3">
+          <span class="shrink-0 w-10 h-10 rounded-full bg-white ring-2 ring-goldRoyal overflow-hidden"><img src="logo.png" alt="" width="256" height="256" class="w-full h-full object-contain p-0.5" /></span>
+          <h2 id="bookingTitle" class="min-w-0 flex-1 text-sm sm:text-base font-extrabold text-goldSoft leading-snug" data-ta="ஆன்லைன் ஆலோசனை முன்பதிவு — ₹199" data-en="Book Online Consultation — ₹199">ஆன்லைன் ஆலோசனை முன்பதிவு — ₹199</h2>
+          <button id="bookingClose" type="button" aria-label="Close" class="shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-goldRoyal/60 text-goldSoft text-lg font-bold flex items-center justify-center">✕</button>
+        </div>
         <!-- Step Indicator -->
-        <div class="emerald-gradient text-white px-3 sm:px-6 py-3 sm:py-4 flex items-start sm:items-center justify-between text-[11px] sm:text-sm font-bold">
-          <div id="stepTab1" class="step-tab text-goldSoft flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5 text-center leading-tight shrink-0 max-w-[30%] sm:max-w-none">
+        <div class="emerald-gradient text-white px-3 sm:px-6 py-3 shrink-0 border-t border-white/10 flex items-start justify-between text-[9.5px] min-[360px]:text-[11px] sm:text-xs font-bold">
+          <div id="stepTab1" class="step-tab text-goldSoft flex flex-col items-center gap-1 text-center leading-tight shrink-0 max-w-[36%]">
             <span class="step-num w-6 h-6 shrink-0 rounded-full bg-goldRoyal text-emeraldDeep flex items-center justify-center">1</span>
             <span data-ta="விவரங்கள்" data-en="Details">விவரங்கள்</span>
           </div>
-          <div class="h-px flex-1 min-w-[12px] bg-white/25 mx-2 sm:mx-3 mt-3 sm:mt-0"></div>
-          <div id="stepTab2" class="step-tab text-emerald-200/70 flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5 text-center leading-tight shrink-0 max-w-[30%] sm:max-w-none">
+          <div class="h-px flex-1 min-w-[6px] bg-white/25 mx-1 min-[360px]:mx-2 mt-3"></div>
+          <div id="stepTab2" class="step-tab text-emerald-200/70 flex flex-col items-center gap-1 text-center leading-tight shrink-0 max-w-[36%]">
             <span class="step-num w-6 h-6 shrink-0 rounded-full bg-white/20 flex items-center justify-center">2</span>
             <span data-ta="பணம் செலுத்துதல்" data-en="Payment">பணம் செலுத்துதல்</span>
           </div>
-          <div class="h-px flex-1 min-w-[12px] bg-white/25 mx-2 sm:mx-3 mt-3 sm:mt-0"></div>
-          <div id="stepTab3" class="step-tab text-emerald-200/70 flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5 text-center leading-tight shrink-0 max-w-[30%] sm:max-w-none">
+          <div class="h-px flex-1 min-w-[6px] bg-white/25 mx-1 min-[360px]:mx-2 mt-3"></div>
+          <div id="stepTab3" class="step-tab text-emerald-200/70 flex flex-col items-center gap-1 text-center leading-tight shrink-0 max-w-[36%]">
             <span class="step-num w-6 h-6 shrink-0 rounded-full bg-white/20 flex items-center justify-center">3</span>
-            <span data-ta="உறுதிப்படுத்தல்" data-en="Confirmation">உறுதிப்படுத்தல்</span>
+            <span data-ta="உறுதி" data-en="Confirmed">உறுதி</span>
           </div>
         </div>
 
-        <div class="p-4 sm:p-6 md:p-8">
+        <div id="bookingScroll" tabindex="-1" class="outline-none p-4 sm:p-6 overflow-y-auto overscroll-contain min-h-0">
           <!-- ===== STEP 1: PATIENT DETAILS ===== -->
           <form id="step1Form" class="space-y-4">
             <h3 class="text-lg sm:text-xl font-extrabold text-emeraldDeep pb-3 border-b border-gray-100" data-ta="1. நோயாளியின் விவரங்கள்" data-en="1. Patient Details">1. நோயாளியின் விவரங்கள்</h3>
@@ -586,6 +715,13 @@
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-gray-100">
               <h3 class="text-base sm:text-lg font-extrabold text-emeraldDeep" data-ta="2. பாதுகாப்பான கட்டணம் (₹199)" data-en="2. Secure Payment (₹199)">2. பாதுகாப்பான கட்டணம் (₹199)</h3>
               <button id="backToStep1" type="button" class="shrink-0 text-sm font-bold text-emeraldBrand hover:underline whitespace-nowrap">← <span data-ta="திருத்து" data-en="Edit">திருத்து</span></button>
+            </div>
+
+            <!-- Patient details (filled after step 1) -->
+            <div id="sidePatient" class="hidden rounded-xl border border-gray-200 px-3 py-2.5 text-xs text-gray-700 space-y-1">
+              <div><strong data-ta="நோயாளி:" data-en="Patient:">நோயாளி:</strong> <span id="summaryName">-</span></div>
+              <div><strong>WhatsApp:</strong> +91 <span id="summaryPhone">-</span></div>
+              <div><strong data-ta="பிரச்சனை:" data-en="Concern:">பிரச்சனை:</strong> <span id="summaryIssue" class="break-words">-</span></div>
             </div>
 
             <div class="rounded-2xl border-2 border-goldRoyal/50 bg-creamBg p-4 sm:p-6 space-y-4 text-center">
@@ -669,164 +805,11 @@
               <button type="button" onclick="resetBooking()" class="text-xs font-bold text-emeraldBrand underline" data-ta="+ புதிய ஆலோசனை பதிவு செய்க" data-en="+ Book Another Consultation">+ புதிய ஆலோசனை பதிவு செய்க</button>
             </div>
           </div>
+          <a href="https://wa.me/919851234547" target="_blank" rel="noopener" class="mt-4 block text-center text-xs font-semibold text-emeraldBrand"><span data-ta="📞 உதவிக்கு:" data-en="📞 Help:">📞 உதவிக்கு:</span> <strong>98512 34547</strong> (WhatsApp)</a>
         </div>
-      </div>
-
-      <!-- ===== CONSULTATION SUMMARY (side card) ===== -->
-      <aside class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-goldRoyal/40 p-5 lg:sticky lg:top-24">
-        <h3 class="font-extrabold text-emeraldDeep pb-3 border-b border-gray-100" data-ta="ஆலோசனை சுருக்கம்" data-en="Consultation Summary">ஆலோசனை சுருக்கம்</h3>
-        <div class="flex items-center gap-3 py-4 border-b border-gray-100">
-          <img src="doctor-640.jpg" alt="Dr. R. Ragavendra Balaji" width="640" height="853" class="w-14 h-14 rounded-xl object-cover object-top border-2 border-goldRoyal shrink-0" />
-          <div class="min-w-0">
-            <div class="font-bold text-emeraldDeep text-sm" data-ta="டாக்டர் R. ராகவேந்திர பாலாஜி" data-en="Dr. R. Ragavendra Balaji">டாக்டர் R. ராகவேந்திர பாலாஜி</div>
-            <div class="text-xs text-emeraldBrand font-semibold">BHMS, MD</div>
-            <div class="text-xs text-gray-500" data-ta="விக்னேஷ் ஹாஸ்பிடல், சேலம்" data-en="Vignesh Hospital, Salem">விக்னேஷ் ஹாஸ்பிடல், சேலம்</div>
-          </div>
-        </div>
-
-        <!-- Patient details (filled after step 1) -->
-        <div id="sidePatient" class="hidden py-3 border-b border-gray-100 text-xs text-gray-700 space-y-1">
-          <div><strong data-ta="நோயாளி:" data-en="Patient:">நோயாளி:</strong> <span id="summaryName">-</span></div>
-          <div><strong>WhatsApp:</strong> +91 <span id="summaryPhone">-</span></div>
-          <div><strong data-ta="பிரச்சனை:" data-en="Concern:">பிரச்சனை:</strong> <span id="summaryIssue" class="break-words">-</span></div>
-          <div><strong>Booking ID:</strong> <span id="summaryBookingId" class="font-mono">-</span></div>
-        </div>
-
-        <div class="py-3 space-y-2 text-sm border-b border-gray-100">
-          <div class="flex justify-between gap-3 text-gray-700"><span data-ta="ஆன்லைன் வீடியோ ஆலோசனை" data-en="Online video consultation">ஆன்லைன் வீடியோ ஆலோசனை</span><span>₹199</span></div>
-          <p class="text-xs text-gray-500 leading-relaxed" data-ta="இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை." data-en="Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.">இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை.</p>
-        </div>
-        <div class="flex justify-between items-center pt-3">
-          <span class="font-extrabold text-emeraldDeep" data-ta="மொத்தக் கட்டணம்" data-en="Total">மொத்தக் கட்டணம்</span>
-          <span class="text-2xl font-extrabold text-emeraldBrand">₹199</span>
-        </div>
-        <a href="https://wa.me/919851234547" target="_blank" rel="noopener" class="mt-4 flex items-center gap-2 text-xs font-semibold text-emeraldDeep bg-creamBg border border-goldRoyal/30 rounded-xl px-3 py-2.5 hover:border-goldRoyal">
-          <span>📞</span>
-          <span><span data-ta="உதவிக்கு:" data-en="Help:">உதவிக்கு:</span> <strong>98512 34547</strong> (WhatsApp)</span>
-        </a>
-      </aside>
     </div>
-  </section>
+  </dialog>
 
-  <!-- FAQ ACCORDION -->
-  <!-- ABOUT (bilingual, always visible — helps search engines and both language readers) -->
-  <section id="about" class="wrap pb-10 md:pb-14" aria-labelledby="aboutTitle">
-    <div class="bg-white rounded-2xl border border-goldRoyal/40 shadow-sm p-5 sm:p-7 lg:p-9 grid lg:grid-cols-2 gap-6 lg:gap-10">
-      <div>
-        <h2 id="aboutTitle" class="text-xl sm:text-2xl font-extrabold text-emeraldDeep leading-snug">Online Siddha &amp; Homeopathy Doctor — Vignesh Hospital, Salem</h2>
-        <p class="mt-3 text-sm sm:text-base text-gray-700 leading-relaxed">Vignesh Hospital is a Siddha and Homeopathy hospital in Salem, Tamil Nadu. You can now consult <strong>Dr. R. Ragavendra Balaji (BHMS, MD)</strong> online through a private video call for just <strong>₹199</strong> — no travel and no waiting. Book in a few minutes, pay by UPI (GPay, PhonePe, Paytm) and receive your video call link on WhatsApp. Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.</p>
-        <p class="mt-3 text-sm text-gray-600">For in-person visits and branch details, visit <a href="https://www.vigneshhospitals.com/" target="_blank" rel="noopener" class="font-semibold text-emeraldBrand underline underline-offset-2">vigneshhospitals.com</a>.</p>
-      </div>
-      <div lang="ta">
-        <h2 class="text-xl sm:text-2xl font-extrabold text-emeraldDeep leading-snug">சேலம் சித்த &amp; ஹோமியோபதி மருத்துவர் — ஆன்லைன் ஆலோசனை</h2>
-        <p class="mt-3 text-sm sm:text-base text-gray-700 leading-relaxed">விக்னேஷ் ஹாஸ்பிடல், சேலத்தில் உள்ள சித்த மற்றும் ஹோமியோபதி மருத்துவமனை. இப்போது <strong>டாக்டர் R. ராகவேந்திர பாலாஜி (BHMS, MD)</strong> அவர்களிடம் வீட்டிலிருந்தபடியே தனிப்பட்ட வீடியோ அழைப்பில் <strong>₹199</strong> கட்டணத்தில் ஆலோசனை பெறலாம். UPI (GPay, PhonePe, Paytm) மூலம் பணம் செலுத்தியதும் WhatsApp-ல் வீடியோ கால் லிங்க் வரும். இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை.</p>
-        <a href="#booking" class="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full gold-gradient text-emeraldDeep font-bold text-sm shadow-md hover:opacity-95 transition">₹199 ஆலோசனை பதிவு / Book now →</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq" class="wrap pb-14 md:pb-20">
-    <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-emeraldDeep text-center mb-6 md:mb-8" data-ta="அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)" data-en="Frequently Asked Questions">அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)</h2>
-    <div class="grid lg:grid-cols-2 gap-3 lg:gap-4 items-start">
-      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
-          <span data-ta="ஆன்லைன் ஆலோசனைக் கட்டணம் எவ்வளவு?" data-en="How much is the online consultation fee?">ஆன்லைன் ஆலோசனைக் கட்டணம் எவ்வளவு?</span>
-          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
-        </button>
-        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
-          <p class="pb-4" data-ta="ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான கட்டணம் ₹199 மட்டுமே." data-en="The fee for one online video consultation is ₹199 only.">ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான கட்டணம் ₹199 மட்டுமே.</p>
-        </div>
-      </div>
-
-      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
-          <span data-ta="வீடியோ அழைப்பிற்கு ஏதேனும் App டவுன்லோட் செய்ய வேண்டுமா?" data-en="Do I need to download any app for the video call?">வீடியோ அழைப்பிற்கு ஏதேனும் App டவுன்லோட் செய்ய வேண்டுமா?</span>
-          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
-        </button>
-        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
-          <p class="pb-4" data-ta="இல்லை. WhatsApp-ல் வரும் லிங்கை கிளிக் செய்தாலே போதும்; மொபைல் அல்லது கம்ப்யூட்டர் பிரவுசரிலேயே நேரடியாக டாக்டருடன் பேசலாம்." data-en="No. Simply click the private video link sent on WhatsApp to join directly from your browser.">இல்லை. WhatsApp-ல் வரும் லிங்கை கிளிக் செய்தாலே போதும்; மொபைல் அல்லது கம்ப்யூட்டர் பிரவுசரிலேயே நேரடியாக டாக்டருடன் பேசலாம்.</p>
-        </div>
-      </div>
-
-      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
-          <span data-ta="₹199 ஆன்லைன் பேமெண்ட் எதற்காக?" data-en="What does the ₹199 online payment cover?">₹199 ஆன்லைன் பேமெண்ட் எதற்காக?</span>
-          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
-        </button>
-        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
-          <p class="pb-4" data-ta="ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான மருத்துவர் கட்டணம் மட்டுமே. இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை." data-en="Only the doctor consultation fee for one online video consultation. Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.">ஒரு ஆன்லைன் வீடியோ ஆலோசனைக்கான மருத்துவர் கட்டணம் மட்டுமே. இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை.</p>
-        </div>
-      </div>
-
-      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
-          <span data-ta="சேலத்திற்கு வெளியே இருந்தும் ஆலோசனை பெறலாமா?" data-en="Can I consult if I live outside Salem?">சேலத்திற்கு வெளியே இருந்தும் ஆலோசனை பெறலாமா?</span>
-          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
-        </button>
-        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
-          <p class="pb-4" data-ta="ஆம். இது வீடியோ அழைப்பு என்பதால் தமிழ்நாட்டின் எந்த ஊரிலிருந்தும் வீட்டிலிருந்தபடியே ஆலோசனை பெறலாம்." data-en="Yes. The consultation is a video call, so you can consult from home, anywhere in Tamil Nadu.">ஆம். இது வீடியோ அழைப்பு என்பதால் தமிழ்நாட்டின் எந்த ஊரிலிருந்தும் வீட்டிலிருந்தபடியே ஆலோசனை பெறலாம்.</p>
-        </div>
-      </div>
-
-      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
-          <span data-ta="எந்த உடல்நலப் பிரச்சனைகளுக்கு ஆலோசனை பெறலாம்?" data-en="Which health problems can I discuss?">எந்த உடல்நலப் பிரச்சனைகளுக்கு ஆலோசனை பெறலாம்?</span>
-          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
-        </button>
-        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
-          <p class="pb-4" data-ta="மூட்டு, முதுகு, கழுத்து வலி, சளி, இருமல், சைனஸ், செரிமானம், மலச்சிக்கல், மூலநோய், சர்க்கரை நோய், இரத்த அழுத்தம், PCOD, பெண்கள் நலம், முடி உதிர்தல் போன்றவற்றுக்கு ஆலோசனை பெறலாம்." data-en="Joint, back and neck pain, cold, cough and sinus, digestion, constipation and piles, diabetes and blood pressure, PCOD and women's health, hair fall and general wellness.">மூட்டு, முதுகு, கழுத்து வலி, சளி, இருமல், சைனஸ், செரிமானம், மலச்சிக்கல், மூலநோய், சர்க்கரை நோய், இரத்த அழுத்தம், PCOD, பெண்கள் நலம், முடி உதிர்தல் போன்றவற்றுக்கு ஆலோசனை பெறலாம்.</p>
-        </div>
-      </div>
-
-      <div class="faq-item bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button type="button" aria-expanded="false" class="faq-btn w-full px-4 sm:px-5 py-4 md:py-5 text-left font-bold text-sm md:text-base text-emeraldDeep flex justify-between items-center gap-3">
-          <span data-ta="அவசர நிலைக்கு இந்த ஆலோசனையைப் பயன்படுத்தலாமா?" data-en="Is this consultation for emergencies?">அவசர நிலைக்கு இந்த ஆலோசனையைப் பயன்படுத்தலாமா?</span>
-          <span class="faq-icon shrink-0 transition-transform text-xs" aria-hidden="true">▼</span>
-        </button>
-        <div class="faq-answer px-4 sm:px-5 text-sm text-gray-600 leading-relaxed">
-          <p class="pb-4" data-ta="இல்லை. நெஞ்சுவலி, மூச்சுத்திணறல், கடுமையான காயம் போன்ற அவசர நிலைகளில் உடனே 108-ஐ அழைக்கவும் அல்லது அருகிலுள்ள மருத்துவமனைக்குச் செல்லவும்." data-en="No. For emergencies such as chest pain, breathing difficulty or severe injury, call 108 or go to the nearest hospital immediately.">இல்லை. நெஞ்சுவலி, மூச்சுத்திணறல், கடுமையான காயம் போன்ற அவசர நிலைகளில் உடனே 108-ஐ அழைக்கவும் அல்லது அருகிலுள்ள மருத்துவமனைக்குச் செல்லவும்.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="emerald-gradient text-emerald-100 py-8 md:py-10 border-t border-goldRoyal/30 text-center px-4">
-    <div class="font-bold text-goldSoft text-base">
-      <span data-ta="விக்னேஷ் ஹாஸ்பிடல் — சேலம்" data-en="Vignesh Hospital — Salem">விக்னேஷ் ஹாஸ்பிடல் — சேலம்</span>
-      <a href="https://vigneshhospitals.com" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white whitespace-nowrap">(vigneshhospitals.com)</a>
-    </div>
-    <p class="text-xs mt-1 text-emerald-100/80">Siddha &amp; Homeopathy Hospital · Online consultation across Tamil Nadu</p>
-    <address class="not-italic text-xs mt-2 text-emerald-100/90 leading-relaxed">No. 220/135, 2nd Agraharam, Car Street, Salem, Tamil Nadu 636001<br>Hospital: <a href="tel:+919626361797" class="text-goldSoft underline hover:text-white whitespace-nowrap">+91 96263 61797</a></address>
-    <p class="text-xs mt-2 max-w-2xl mx-auto text-emerald-100/80" data-ta="இந்த இணையதளத்தில் உள்ள தகவல்கள் பொதுவான புரிதலுக்கு மட்டுமே; நேரடி மருத்துவ ஆலோசனைக்கு மாற்றாகாது. எந்த நிலைக்கும் முழுமையான குணம் அல்லது உறுதியான பலன் வாக்களிக்கப்படுவதில்லை." data-en="Information on this website is for general understanding only and is not a substitute for in-person emergency medical care. Results vary from person to person.">
-      இந்த இணையதளத்தில் உள்ள தகவல்கள் பொதுவான புரிதலுக்கு மட்டுமே; நேரடி மருத்துவ ஆலோசனைக்கு மாற்றாகாது. எந்த நிலைக்கும் முழுமையான குணம் அல்லது உறுதியான பலன் வாக்களிக்கப்படுவதில்லை.
-    </p>
-    <p class="text-xs mt-2 max-w-2xl mx-auto text-goldSoft font-semibold" data-ta="இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை." data-en="Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.">இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை.</p>
-    <nav class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold">
-      <a href="policy.html#contact" class="text-goldSoft underline hover:text-white">Contact Us</a>
-      <a href="policy.html#terms" class="text-goldSoft underline hover:text-white">Terms &amp; Conditions</a>
-      <a href="policy.html#refund" class="text-goldSoft underline hover:text-white">Refunds &amp; Cancellations</a>
-      <a href="policy.html#privacy" class="text-goldSoft underline hover:text-white">Privacy Policy</a>
-      <a href="https://wa.me/919851234547" target="_blank" rel="noopener" class="text-goldSoft underline hover:text-white">WhatsApp: +91 98512 34547</a>
-    </nav>
-  </footer>
-
-  <button id="toTop" type="button" aria-label="Back to top" class="fixed right-4 md:right-6 z-40 w-11 h-11 rounded-full emerald-gradient text-goldSoft border border-goldRoyal/60 shadow-xl flex items-center justify-center hover:scale-105">
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
-  </button>
-
-  <!-- STICKY MOBILE BOTTOM BAR -->
-  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 emerald-gradient border-t border-goldRoyal/50 px-4 pt-3 safe-bottom flex items-center justify-between gap-3 shadow-2xl">
-    <div class="text-white min-w-0 overflow-hidden whitespace-nowrap [&>div]:truncate">
-      <div class="text-xs text-goldSoft font-bold" data-ta="₹199 மட்டும்" data-en="Only ₹199">₹199 மட்டும்</div>
-      <div class="text-[11px] text-emerald-100" data-ta="வீடியோ ஆலோசனை" data-en="Video Consult">வீடியோ ஆலோசனை</div>
-    </div>
-    <a href="#booking" class="shrink-0 px-4 min-[360px]:px-5 py-2.5 rounded-full gold-gradient text-emeraldDeep font-extrabold text-[13px] min-[360px]:text-sm shadow whitespace-nowrap">
-      <span data-ta="இப்போதே பதிவு செய்" data-en="Book Now">இப்போதே பதிவு செய்</span>
-    </a>
-  </div>
-
-  <!-- VIDEO ROOM PREVIEW MODAL -->
   <!-- iPhone / iPad: how to add to Home Screen (Safari has no install button) -->
   <div id="iosInstallModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 sm:p-6 border-t-4 border-goldRoyal">
@@ -888,7 +871,8 @@
     });
 
     // Booking steps
-    const bookingSection = document.getElementById('booking');
+    const bookingModal = document.getElementById('bookingModal');
+    const bookingScroll = document.getElementById('bookingScroll');
     const step1Form = document.getElementById('step1Form');
     const step2Panel = document.getElementById('step2Panel');
     const step3Panel = document.getElementById('step3Panel');
@@ -906,13 +890,44 @@
       });
     }
 
-    // Bring the booking card back into view when the step changes (important on phones)
-    function scrollToBooking() {
-      const rect = bookingSection.getBoundingClientRect();
-      if (rect.top < 0 || rect.top > window.innerHeight * 0.4) {
-        bookingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+    // Start each step at the top of the card
+    function scrollToBooking() { bookingScroll.scrollTop = 0; }
+
+    // The card opens on "#booking" (every Book button, and shared links), so the phone's
+    // Back button closes it. Closing keeps whatever was typed, and the confirmation.
+    let openedByClick = false;
+    function openBooking() {
+      if (bookingModal.open || bookingModal.hasAttribute('open')) return;
+      const root = document.documentElement;
+      root.style.paddingRight = (window.innerWidth - root.clientWidth) + 'px';
+      root.style.overflow = 'hidden';
+      if (bookingModal.showModal) bookingModal.showModal(); else bookingModal.setAttribute('open', '');
+      bookingScroll.focus({ preventScroll: true });
     }
+    function hideBooking() {
+      if (bookingModal.close) bookingModal.close(); else bookingModal.removeAttribute('open');
+      document.documentElement.style.overflow = '';
+      document.documentElement.style.paddingRight = '';
+    }
+    function closeBooking() {
+      const goBack = openedByClick && location.hash === '#booking';
+      openedByClick = false;
+      hideBooking();
+      if (goBack) history.back();
+      else if (location.hash === '#booking') history.replaceState(null, '', location.pathname + location.search);
+    }
+    document.querySelectorAll('a[href="#booking"]').forEach(a => a.addEventListener('click', () => {
+      if (location.hash !== '#booking') openedByClick = true;
+      openBooking();
+    }));
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#booking') openBooking();
+      else { openedByClick = false; hideBooking(); }
+    });
+    document.getElementById('bookingClose').addEventListener('click', closeBooking);
+    bookingModal.addEventListener('cancel', (e) => { e.preventDefault(); closeBooking(); });
+    bookingModal.addEventListener('close', () => { if (document.documentElement.style.overflow) closeBooking(); });
+    if (location.hash === '#booking') openBooking();
 
     step1Form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -920,7 +935,6 @@
       document.getElementById('summaryPhone').textContent = document.getElementById('patientPhone').value.trim();
       document.getElementById('summaryIssue').textContent = document.getElementById('healthIssue').value.trim();
 
-      document.getElementById('summaryBookingId').textContent = currentBookingId || '-';
       document.getElementById('sidePatient').classList.remove('hidden');
       payError.classList.add('hidden');
       setPayBusy(false);
@@ -1082,7 +1096,6 @@
       field('summaryName').textContent = data.name;
       field('summaryPhone').textContent = data.phone;
       field('summaryIssue').textContent = saved.concern || '-';
-      field('summaryBookingId').textContent = data.bookingId;
       field('sidePatient').classList.remove('hidden');
 
       updateWhatsappLinks(data.name, data.phone, saved.concern || '');
@@ -1121,7 +1134,7 @@
     if (/^vic_[A-Z2-9]{14}$/.test(returnedOrderId)) {
       restoreDetails();
       checkPayment(returnedOrderId);
-      bookingSection.scrollIntoView({ block: 'start' });
+      openBooking();
     }
 
     // Copy link — works on https and also when the page is opened as a local file
@@ -1131,12 +1144,13 @@
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
-      document.body.appendChild(ta);
+      const holder = bookingModal.open ? bookingModal : document.body; // outside an open popup nothing can be selected
+      holder.appendChild(ta);
       ta.select();
       ta.setSelectionRange(0, text.length);
       let ok = false;
       try { ok = document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
+      holder.removeChild(ta);
       return ok;
     }
     function copyVideoLink() {
@@ -1243,7 +1257,6 @@
         '#how-video-works h2', '#how-video-works .grid > div',
         '#concerns > .text-center', '#concerns > .grid > div',
         '#pricing .wrap > div',
-        '#booking > .text-center',
         '#about > div', '#faq > h2', '#faq .faq-item'
       ].join(','));
       const io = new IntersectionObserver((entries) => {

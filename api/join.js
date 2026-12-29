@@ -22,7 +22,7 @@ async function page(res, status, titleTa, titleEn, textTa, textEn) {
 h1{font-size:20px;margin:8px 0}p{font-size:15px;line-height:1.5;color:#374151}.en{color:#6b7280;font-size:14px}
 a.b{display:inline-block;margin:6px;padding:12px 18px;border-radius:12px;font-weight:700;text-decoration:none}
 .wa{background:#16a34a;color:#fff}.again{background:#0B4F3A;color:#F3DF9B}</style></head><body>
-<div class="box"><div style="font-size:40px">🎥</div>
+<div class="box"><img src="/favicon-192.png" alt="Vignesh Online Consultation" width="120" height="120">
 <h1>${escapeHtml(titleTa)}</h1><p>${escapeHtml(textTa)}</p>
 <p class="en"><b>${escapeHtml(titleEn)}</b><br>${escapeHtml(textEn)}</p>
 <a class="b again" href="javascript:location.reload()">↻ மீண்டும் முயற்சி / Try again</a>

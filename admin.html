@@ -13,7 +13,7 @@
     header { background:var(--green); color:var(--gold); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
     header b { font-size:16px; }
     header .who { font-size:13px; color:#d1fae5; display:flex; align-items:center; gap:10px; }
-    main { max-width:1000px; margin:0 auto; padding:16px; }
+    main { max-width:1640px; margin:0 auto; padding:16px; }
     .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
     h2 { font-size:17px; margin:0 0 12px; }
     label { display:block; font-weight:700; font-size:13px; margin:12px 0 4px; }
@@ -42,14 +42,26 @@
     .stats { display:flex; gap:12px; flex-wrap:wrap; margin:12px 0; }
     .stat { background:var(--cream); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:13px; }
     .stat b { font-size:18px; display:block; }
-    .booking { border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; background:#fff; }
-    .booking .top { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-    .booking .id { font-family:ui-monospace, Consolas, monospace; font-weight:700; }
-    .booking .when { color:var(--muted); font-size:13px; }
-    .booking .concern { font-size:14px; margin:6px 0; color:#374151; }
-    .booking .meta { font-size:13px; color:var(--muted); word-break:break-all; }
-    .booking .actions { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+    /* Bookings: one line per booking, no table lines */
+    .tablewrap { overflow-x:auto; margin:0 -6px; padding:0 6px 6px; }
+    table.list { width:100%; border-collapse:separate; border-spacing:0 4px; font-size:14px; }
+    table.list th { text-align:left; font-size:12px; font-weight:700; color:var(--muted); padding:6px 9px; white-space:nowrap; }
+    table.list td { padding:9px; white-space:nowrap; vertical-align:middle; }
+    table.list tbody tr:nth-child(odd) td { background:var(--cream); }
+    table.list tbody tr:hover td { background:#f3efdf; }
+    table.list td:first-child { border-radius:10px 0 0 10px; }
+    table.list td:last-child { border-radius:0 10px 10px 0; }
+    table.list .num { text-align:right; font-variant-numeric:tabular-nums; }
+    table.list .id { font-family:ui-monospace, Consolas, monospace; font-weight:700; }
+    table.list .name { font-weight:700; }
+    table.list .soft { color:var(--muted); }
+    table.list .cut { overflow:hidden; text-overflow:ellipsis; max-width:220px; }
+    table.list .concern { max-width:260px; cursor:pointer; }
+    table.list .concern.full { white-space:normal; min-width:260px; overflow-wrap:anywhere; }
+    .actions { display:flex; gap:6px; }
+    .actions .btn, .actions button { padding:6px 10px; font-size:13px; }
     .danger { background:#fff; color:var(--red); border:1px solid #fca5a5; }
+    #tab-settings { max-width:1000px; }
     .login { max-width:380px; margin:48px auto; }
     .section-title { font-size:14px; font-weight:800; color:var(--green); margin:20px 0 0; padding-top:14px; border-top:1px solid #f0ead2; }
     .section-title:first-of-type { border-top:0; padding-top:0; margin-top:4px; }
@@ -57,7 +69,7 @@
 </head>
 <body>
   <header>
-    <b>Vignesh Hospital · Admin</b>
+    <b style="display:flex;align-items:center;gap:10px"><img src="/logo.png" alt="" width="40" height="40" style="border-radius:50%;background:#fff;border:2px solid #D4AF37" />Vignesh Hospital · Admin</b>
     <div class="who hidden" id="who"><span id="whoName"></span><button class="ghost small" id="logoutBtn" type="button">Log out</button></div>
   </header>
 
@@ -85,7 +97,12 @@
       <section id="tab-bookings" class="card">
         <div class="row" style="justify-content:space-between">
           <h2 style="margin:0">Paid bookings</h2>
-          <button class="ghost small" type="button" id="refreshBtn">↻ Refresh</button>
+          <div class="row">
+            <span class="hint" style="margin:0" id="downloadMsg">Download all bookings:</span>
+            <button class="primary small" type="button" id="xlsxBtn">⬇ Excel</button>
+            <button class="primary small" type="button" id="csvBtn">⬇ CSV</button>
+            <button class="ghost small" type="button" id="refreshBtn">↻ Refresh</button>
+          </div>
         </div>
         <div class="row" style="margin-top:12px">
           <div class="tabs" style="margin:0" id="rangeTabs">
@@ -93,7 +110,7 @@
             <button type="button" class="small" data-range="week">Last 7 days</button>
             <button type="button" class="small" data-range="all">All</button>
           </div>
-          <input type="search" id="search" placeholder="Search name, phone or booking ID" style="flex:1;min-width:200px" />
+          <input type="search" id="search" placeholder="Search name, phone, email, concern or booking ID" style="flex:1;min-width:200px" />
         </div>
         <div class="stats"><div class="stat"><b id="statCount">0</b>bookings</div><div class="stat"><b id="statTotal">₹0</b>received</div></div>
         <div id="bookingList"></div>
@@ -227,12 +244,24 @@
     const istDay = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     const istTime = (d) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
+    // Every booking, newest first (the server sends them in pages)
+    async function fetchBookings() {
+      const all = new Map();
+      for (let offset = 0; offset !== null;) {
+        const { status, data } = await api('bookings&offset=' + offset);
+        if (status !== 200) return { status };
+        (data.bookings || []).forEach((b) => all.set(b.orderId, b));
+        offset = data.next === undefined ? null : data.next;
+      }
+      return { status: 200, list: [...all.values()] };
+    }
+
     async function loadBookings() {
       $('bookingList').innerHTML = '<p class="hint">Loading…</p>';
-      const { status, data } = await api('bookings');
+      const { status, list } = await fetchBookings();
       if (needLogin(status)) return;
       if (status !== 200) { $('bookingList').innerHTML = '<p class="msg err">Could not load bookings. Please refresh.</p>'; return; }
-      bookings = data.bookings || [];
+      bookings = list;
       renderBookings();
     }
 
@@ -243,7 +272,7 @@
       const list = bookings.filter((b) => {
         if (range === 'today' && istDay(b.paidAt) !== today) return false;
         if (range === 'week' && new Date(b.paidAt).getTime() < weekAgo) return false;
-        if (q && ![b.name, b.phone, b.bookingId, b.orderId, b.email].join(' ').toLowerCase().includes(q)) return false;
+        if (q && ![b.name, b.phone, b.bookingId, b.orderId, b.email, b.concern].join(' ').toLowerCase().includes(q)) return false;
         return true;
       });
       $('statCount').textContent = list.length;
@@ -251,25 +280,33 @@
       const box = $('bookingList');
       box.innerHTML = '';
       if (!list.length) { box.innerHTML = '<p class="hint">No bookings here yet.</p>'; return; }
-      for (const b of list) {
-        const el = document.createElement('div');
-        el.className = 'booking';
+      box.innerHTML = `<div class="tablewrap"><table class="list">
+        <thead><tr><th class="num">S.No</th><th>Booking ID</th><th>Date &amp; time</th><th>Name</th><th>WhatsApp</th><th>Email</th><th>Health concern</th><th class="num">Fee</th><th>Language</th><th>Actions</th></tr></thead>
+        <tbody></tbody></table></div>`;
+      const rows = box.querySelector('tbody');
+      list.forEach((b, i) => {
+        const el = document.createElement('tr');
         el.innerHTML = `
-          <div class="top"><span class="id"></span><span class="when"></span></div>
-          <div style="font-weight:800;margin-top:4px" class="name"></div>
-          <div class="concern"></div>
-          <div class="meta"></div>
-          <div class="actions">
-            <a class="btn wa small" target="_blank" rel="noopener">💬 WhatsApp patient</a>
-            <a class="btn primary small doctor" target="_blank" rel="noopener">🎥 Open doctor link</a>
-            <button type="button" class="ghost small copy">📋 Copy patient link</button>
-            <button type="button" class="danger small del">🗑 Delete</button>
-          </div>`;
-        el.querySelector('.id').textContent = b.bookingId + ' · ₹' + b.amount;
-        el.querySelector('.when').textContent = istTime(b.paidAt);
-        el.querySelector('.name').textContent = b.name + ' · +91 ' + b.phone;
-        el.querySelector('.concern').textContent = b.concern || '';
-        el.querySelector('.meta').textContent = (b.email ? b.email + ' · ' : '') + 'Payment ' + b.orderId + ' · ' + (b.lang === 'en' ? 'English' : 'Tamil');
+          <td class="num soft"></td><td class="id"></td><td class="when"></td><td class="name cut"></td><td class="phone"></td>
+          <td class="email cut"></td><td class="concern cut"></td><td class="num fee"></td><td class="lang"></td>
+          <td><div class="actions">
+            <a class="btn wa" target="_blank" rel="noopener" title="Open WhatsApp chat with the patient">💬 WhatsApp</a>
+            <a class="btn primary doctor" target="_blank" rel="noopener" title="Join the video call as the doctor">🎥 Doctor link</a>
+            <button type="button" class="ghost copy" title="Copy the patient's video link">📋 Patient link</button>
+            <button type="button" class="danger del" title="Delete from this list" aria-label="Delete booking">🗑</button>
+          </div></td>`;
+        const put = (cls, text) => { const c = el.querySelector(cls); c.textContent = text || '—'; if (!text) c.classList.add('soft'); return c; };
+        el.querySelector('td').textContent = i + 1;
+        put('.id', b.bookingId).title = 'Payment ID: ' + b.orderId;
+        put('.when', istTime(b.paidAt));
+        put('.name', b.name).title = b.name;
+        put('.phone', '+91 ' + b.phone);
+        put('.email', b.email).title = b.email || '';
+        const concern = put('.concern', b.concern);
+        concern.title = b.concern || 'Not received';
+        concern.addEventListener('click', () => concern.classList.toggle('full')); // tap to read a long one
+        put('.fee', '₹' + b.amount);
+        put('.lang', langName(b));
         el.querySelector('.wa').href = 'https://wa.me/91' + b.phone;
         el.querySelector('.doctor').href = b.doctorLink;
         el.querySelector('.copy').addEventListener('click', (e) => {
@@ -284,9 +321,106 @@
           bookings = bookings.filter((x) => x.orderId !== b.orderId);
           renderBookings();
         });
-        box.appendChild(el);
+        rows.appendChild(el);
+      });
+    }
+
+    // ---------- Download all bookings (made in this browser; nothing is sent anywhere) ----------
+    const langName = (b) => (b.lang === 'en' ? 'English' : 'Tamil');
+    // Video links are left out on purpose: anyone with the file could open the calls.
+    const COLUMNS = [
+      ['S.No', 7, (b, i) => i + 1], ['Booking ID', 14, (b) => b.bookingId], ['Date & time', 21, (b) => new Date(b.paidAt)],
+      ['Name', 24, (b) => b.name], ['WhatsApp', 15, (b) => b.phone], ['Email', 30, (b) => b.email],
+      ['Health concern', 48, (b) => b.concern], ['Fee (INR)', 11, (b) => Number(b.amount)], ['Language', 11, langName],
+      ['Payment ID', 24, (b) => b.orderId]
+    ];
+
+    function makeCsv(list) {
+      const cell = (v) => {
+        let s = v instanceof Date ? istTime(v) : String(v == null ? '' : v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // text typed by a patient must never run as a formula
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const lines = [COLUMNS.map((c) => c[0])].concat(list.map((b, i) => COLUMNS.map((c) => c[2](b, i))));
+      return new Blob(['\ufeff' + lines.map((l) => l.map(cell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    }
+
+    // A small .xlsx writer: an Excel file is a zip of XML files
+    function makeXlsx(list) {
+      const esc = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const text = (v, style) => '<c t="inlineStr" s="' + style + '"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+      const cell = (v) => v instanceof Date ? '<c s="2"><v>' + ((v.getTime() + 19800000) / 86400000 + 25569) + '</v></c>' // Indian time
+        : typeof v === 'number' ? '<c s="0"><v>' + v + '</v></c>' : text(v == null ? '' : v, 0);
+      const row = (cells) => '<row>' + cells.join('') + '</row>';
+      const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+      const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+      const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const pkg = 'http://schemas.openxmlformats.org/package/2006/';
+      const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+      return zip({
+        '[Content_Types].xml': head + '<Types xmlns="' + pkg + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + type + 'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + type + 'worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="' + type + 'styles+xml"/></Types>',
+        '_rels/.rels': head + '<Relationships xmlns="' + pkg + 'relationships"><Relationship Id="rId1" Type="' + rel + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+        'xl/workbook.xml': head + '<workbook xmlns="' + main + '" xmlns:r="' + rel + '"><sheets><sheet name="Bookings" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        'xl/_rels/workbook.xml.rels': head + '<Relationships xmlns="' + pkg + 'relationships"><Relationship Id="rId1" Type="' + rel + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + rel + '/styles" Target="styles.xml"/></Relationships>',
+        'xl/styles.xml': head + '<styleSheet xmlns="' + main + '"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\-mmm\\-yyyy\\ h:mm\\ AM/PM"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B4F3A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+        'xl/worksheets/sheet1.xml': head + '<worksheet xmlns="' + main + '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + COLUMNS.map((c, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + c[1] + '" customWidth="1"/>').join('') + '</cols><sheetData>' + row(COLUMNS.map((c) => text(c[0], 1))) + list.map((b, i) => row(COLUMNS.map((c) => cell(c[2](b, i))))).join('') + '</sheetData><autoFilter ref="A1:J' + (list.length + 1) + '"/></worksheet>'
+      });
+    }
+
+    function crc32(bytes) {
+      let c = ~0;
+      for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+      return ~c >>> 0;
+    }
+    function zip(files) {
+      const parts = [], index = [];
+      let offset = 0;
+      const bytes = (...pairs) => { // [size, value] pairs, little-endian
+        const v = new DataView(new ArrayBuffer(pairs.reduce((n, p) => n + p[0], 0)));
+        let at = 0;
+        for (const [size, value] of pairs) { size === 4 ? v.setUint32(at, value, true) : v.setUint16(at, value, true); at += size; }
+        return new Uint8Array(v.buffer);
+      };
+      const entries = Object.entries(files);
+      for (const [path, content] of entries) {
+        const name = new TextEncoder().encode(path), data = new TextEncoder().encode(content);
+        // version, flags (UTF-8), stored, time, date (1 Jan 2026), crc, sizes, name length, extra length
+        const info = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 0x5C21], [4, crc32(data)], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
+        const local = bytes([4, 0x04034b50], ...info);
+        parts.push(local, name, data);
+        index.push(bytes([4, 0x02014b50], [2, 20], ...info, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]), name);
+        offset += local.length + name.length + data.length;
+      }
+      const size = index.reduce((n, p) => n + p.length, 0);
+      const end = bytes([4, 0x06054b50], [2, 0], [2, 0], [2, entries.length], [2, entries.length], [4, size], [4, offset], [2, 0]);
+      return new Blob([...parts, ...index, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    }
+
+    async function download(kind) {
+      const msg = $('downloadMsg');
+      $('xlsxBtn').disabled = $('csvBtn').disabled = true;
+      msg.textContent = 'Preparing…';
+      try {
+        const { status, list } = await fetchBookings(); // always the latest, and always all of them
+        if (needLogin(status)) return;
+        if (status !== 200) throw new Error('status ' + status);
+        if (!list.length) { msg.textContent = 'No bookings to download yet.'; return; }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(kind === 'xlsx' ? makeXlsx(list) : makeCsv(list));
+        a.download = 'vignesh-online-bookings-' + istDay(Date.now()) + '.' + kind;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        msg.textContent = '✓ Downloaded ' + list.length + (list.length === 1 ? ' booking' : ' bookings');
+      } catch (e) {
+        msg.textContent = 'Could not download. Please try again.';
+      } finally {
+        $('xlsxBtn').disabled = $('csvBtn').disabled = false;
       }
     }
+    $('xlsxBtn').addEventListener('click', () => download('xlsx'));
+    $('csvBtn').addEventListener('click', () => download('csv'));
 
     document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => {
       range = b.dataset.range;

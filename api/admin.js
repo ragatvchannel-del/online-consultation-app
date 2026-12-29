@@ -132,7 +132,8 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'bookings' && req.method === 'GET') {
-      return sendJson(res, 200, { bookings: await store.listBookings(300) });
+      const offset = Math.max(0, Math.floor(Number(req.query.offset)) || 0);
+      return sendJson(res, 200, await store.listBookings(offset));
     }
 
     if (action === 'deleteBooking' && req.method === 'POST') {

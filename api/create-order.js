@@ -71,6 +71,7 @@ module.exports = async function handler(req, res) {
       console.warn('Retrying order without concern tag:', error.message);
       order.order_tags = { site: 'vigneshhospitals.in', fee: String(fee), lang };
       created = await cashfree('/orders', { method: 'POST', body: order });
+      if (store.storeReady()) await store.saveConcern(orderId, concern).catch((e) => console.error('Saving concern failed', orderId, e.message));
     }
     return sendJson(res, 200, {
       orderId,
