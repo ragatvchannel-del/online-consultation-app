@@ -2,6 +2,10 @@
 //   POST a=login {username, password}   GET a=me   POST a=logout
 //   GET a=settings   POST a=settings {...}   GET a=bookings   POST a=deleteBooking {orderId}
 //   GET a=call&o=<order id>   the doctor's video link for one booking
+//   GET a=slots   POST a=addSlots {from, to, start, end, minutes, days}   POST a=removeSlots {ids}
+//   POST a=slotsOn {on}       patients must choose a time, or not
+//   POST a=moveBooking {orderId, slot}   gives a booking another time and tells the patient
+//   POST a=push {sub}         notifications on this device when a patient opens the call
 //
 // The admin username and password hash are Vercel environment variables:
 //   ADMIN_USERNAME        e.g. admin@vigneshhospitals.in
@@ -13,7 +17,9 @@
 const crypto = require('node:crypto');
 const store = require('./_store');
 const { THEMES, FONTS } = require('./_themes');
-const { sendJson, ORDER_RE } = require('./_lib');
+const { sendJson, ORDER_RE, videoLinks, sendMovedEmail } = require('./_lib');
+const slots = require('./_slots');
+const push = require('./_push');
 
 const SESSION_HOURS = 8;
 const REMEMBER_HOURS = 30 * 24;
@@ -72,6 +78,28 @@ async function readBody(req) {
   let raw = '';
   for await (const chunk of req) raw += chunk;
   try { return raw ? JSON.parse(raw) : {}; } catch { return {}; }
+}
+
+// What the panel needs besides the saved record: the time in words, and the common link
+function forPanel(b) {
+  let origin = 'https://vigneshhospitals.in';
+  try { origin = new URL(b.patientLink).origin; } catch {}
+  return { ...b, commonLink: videoLinks(b.orderId, origin).commonLink, when: b.slot ? slots.slotText(b.slot, b.slotMin) : null };
+}
+
+// Today's and later times, with who booked them
+async function slotList() {
+  const today = slots.dayStart();
+  const list = await slots.withState((await slots.allSlots()).filter((s) => slots.startOf(s.id) >= today));
+  const names = new Map((await store.getBookings(list.filter((s) => s.order).map((s) => s.order))).map((b) => [b.orderId, b]));
+  return list.map((s) => {
+    const b = names.get(s.order);
+    return {
+      id: s.id, m: s.m, day: slots.dayText(s.id).en, time: slots.timeText(s.id).en, text: slots.slotText(s.id, s.m).en,
+      past: slots.startOf(s.id) <= Date.now(), paying: Boolean(s.held && !s.order),
+      booked: s.order ? { name: b ? b.name : 'Booked', bookingId: b ? b.bookingId : '' } : null
+    };
+  });
 }
 
 module.exports = async function handler(req, res) {
@@ -138,7 +166,8 @@ module.exports = async function handler(req, res) {
 
     if (action === 'bookings' && req.method === 'GET') {
       const offset = Math.max(0, Math.floor(Number(req.query.offset)) || 0);
-      return sendJson(res, 200, await store.listBookings(offset));
+      const { bookings, next } = await store.listBookings(offset);
+      return sendJson(res, 200, { bookings: bookings.map(forPanel), next });
     }
 
     // Used by the link in the hospital's WhatsApp message: only a logged-in admin gets the doctor link.
@@ -151,9 +180,60 @@ module.exports = async function handler(req, res) {
     if (action === 'deleteBooking' && req.method === 'POST') {
       const orderId = String((await readBody(req)).orderId || '');
       if (!ORDER_RE.test(orderId)) return sendJson(res, 400, { error: 'orderId' });
+      const booking = await store.getBooking(orderId);
       const removed = await store.deleteBooking(orderId);
+      if (booking && booking.slot) await slots.freeSlot(booking.slot, orderId); // the time can be booked again
       console.log('Admin deleted booking', orderId, 'by', session.u, removed ? '' : '(was not listed)');
       return sendJson(res, 200, { ok: true, removed });
+    }
+
+    if (action === 'slots' && req.method === 'GET') {
+      const settings = await store.getSettings({ fresh: true });
+      return sendJson(res, 200, { on: Boolean(settings.slotsOn), slots: await slotList() });
+    }
+
+    if (action === 'slotsOn' && req.method === 'POST') {
+      const on = (await readBody(req)).on === true;
+      const current = await store.getSettings({ fresh: true });
+      await store.saveSettings({ ...current, slotsOn: on });
+      return sendJson(res, 200, { ok: true, on });
+    }
+
+    if (action === 'addSlots' && req.method === 'POST') {
+      const result = await slots.addSlots(await readBody(req));
+      return sendJson(res, result.error ? 400 : 200, result);
+    }
+
+    if (action === 'removeSlots' && req.method === 'POST') {
+      const { ids } = await readBody(req);
+      return sendJson(res, 200, await slots.removeSlots(Array.isArray(ids) ? ids : []));
+    }
+
+    if (action === 'moveBooking' && req.method === 'POST') {
+      const { orderId, slot } = await readBody(req);
+      const booking = ORDER_RE.test(String(orderId)) ? await store.getBooking(orderId) : null;
+      if (!booking) return sendJson(res, 404, { error: 'not_found' });
+      const free = (await slots.freeSlots()).find((s) => s.id === slot);
+      if (!free || !await slots.bookSlot(slot, free.m, orderId)) return sendJson(res, 409, { error: 'slot_taken' });
+      if (booking.slot && booking.slot !== slot) await slots.freeSlot(booking.slot, orderId);
+      const moved = { ...booking, slot, slotMin: free.m };
+      delete moved.slotLost;
+      await store.updateBooking(moved);
+      console.log('Admin moved booking', orderId, 'to', slot, 'by', session.u);
+      const when = slots.slotText(slot, free.m)[moved.lang === 'en' ? 'en' : 'ta'];
+      const [emailed] = await Promise.all([
+        sendMovedEmail(moved).catch((e) => { console.error('Email about the new time failed', orderId, e.message); return false; }),
+        push.sendToDevices(push.patientDevices(orderId), {
+          title: moved.lang === 'en' ? '📅 Your new consultation time' : '📅 உங்கள் புதிய ஆலோசனை நேரம்', body: when, url: moved.patientLink, tag: orderId + '-time'
+        }).catch((e) => console.error('Notification about the new time failed', orderId, e.message))
+      ]);
+      return sendJson(res, 200, { ok: true, emailed, booking: forPanel(moved) });
+    }
+
+    if (action === 'push' && req.method === 'POST') {
+      const { sub } = await readBody(req);
+      if (!await push.saveDevice(push.ADMIN_DEVICES, sub, 0)) return sendJson(res, 400, { error: 'subscription' });
+      return sendJson(res, 200, { ok: true });
     }
 
     return sendJson(res, 404, { error: 'unknown' });

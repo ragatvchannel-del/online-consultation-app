@@ -12,6 +12,7 @@ const { isTheme, isFont } = require('./_themes');
 const DEFAULT_SETTINGS = Object.freeze({
   fee: 199,                       // consultation fee in INR
   bookingsOpen: true,
+  slotsOn: false,                 // patients must choose one of the doctor's appointment times
   closedMessageTa: 'ஆன்லைன் ஆலோசனை முன்பதிவு தற்காலிகமாக நிறுத்தப்பட்டுள்ளது. விவரங்களுக்கு WhatsApp செய்யவும்.',
   closedMessageEn: 'Online consultation booking is paused for now. Please message us on WhatsApp for details.',
   bannerOn: false,
@@ -74,6 +75,7 @@ function validateSettings(input, current) {
     s.fee = fee;
   }
   if ('bookingsOpen' in input) s.bookingsOpen = Boolean(input.bookingsOpen);
+  if ('slotsOn' in input) s.slotsOn = Boolean(input.slotsOn);
   if ('bannerOn' in input) s.bannerOn = Boolean(input.bannerOn);
   for (const key of ['closedMessageTa', 'closedMessageEn', 'bannerTa', 'bannerEn']) {
     if (key in input) s[key] = cleanText(input[key], 300);
@@ -133,7 +135,8 @@ async function saveBooking(b) {
   const record = {
     orderId: b.orderId, bookingId: b.bookingId, name: b.name, phone: b.phone, email: b.email,
     concern: b.concern, lang: b.lang, amount: b.amount, paidAt: new Date().toISOString(),
-    patientLink: b.patientLink, doctorLink: b.doctorLink
+    patientLink: b.patientLink, doctorLink: b.doctorLink,
+    ...(b.slot ? { slot: b.slot, slotMin: b.slotMin } : {}), ...(b.slotLost ? { slotLost: true } : {})
   };
   const [created] = await redis([['SET', KEYS.booking(b.orderId), JSON.stringify(record), 'NX']]);
   if (created === 'OK') await redis([['ZADD', KEYS.bookingIndex, 'NX', String(Date.now()), b.orderId]]);
@@ -162,10 +165,27 @@ async function readConcern(orderId) {
   return concern || '';
 }
 
-// One saved booking, or null.
-async function getBooking(orderId) {
+// One saved booking: { booking, deleted }. booking is null if it was never saved, or was deleted.
+async function lookUpBooking(orderId) {
   const [row] = await redis([['GET', KEYS.booking(orderId)]]);
-  return row && row !== DELETED ? JSON.parse(row) : null;
+  return { booking: row && row !== DELETED ? JSON.parse(row) : null, deleted: row === DELETED };
+}
+const getBooking = async (orderId) => (await lookUpBooking(orderId)).booking;
+
+// Several saved bookings by order id (missing ones are left out).
+async function getBookings(orderIds) {
+  if (!orderIds.length) return [];
+  const [rows] = await redis([['MGET', ...orderIds.map(KEYS.booking)]]);
+  return rows.filter((r) => r && r !== DELETED).map((r) => JSON.parse(r));
+}
+
+// Writes a changed booking back (used when the doctor changes the appointment time).
+const updateBooking = (b) => redis([['SET', KEYS.booking(b.orderId), JSON.stringify(b)]]);
+
+// True the first time it is called for a key, then false until the seconds are over.
+async function firstTime(key, seconds) {
+  const [set] = await redis([['SET', 'vic:once:' + key, '1', 'NX', 'EX', String(seconds)]]);
+  return set === 'OK';
 }
 
 // Removes a booking from the admin list (for test bookings). Cashfree's own record is untouched.
@@ -196,6 +216,6 @@ async function clearLoginFails(ip) {
 }
 
 module.exports = {
-  DEFAULT_SETTINGS, storeReady, getSettings, saveSettings, validateSettings,
+  DEFAULT_SETTINGS, redis, lookUpBooking, getBookings, updateBooking, firstTime, storeReady, getSettings, saveSettings, validateSettings,
   saveBooking, listBookings, getBooking, deleteBooking, saveConcern, readConcern, loginBlocked, recordLoginFail, clearLoginFails
 };

@@ -2,6 +2,7 @@
 // Only a PAID "vic_" order for its full fee in INR returns the video links.
 // It also sends the booking emails and saves the booking for the admin panel (each only once).
 
+const { slotText } = require('./_slots');
 const { ORDER_RE, cashfree, isPaidConsultation, recordPaidBooking, sendJson } = require('./_lib');
 
 module.exports = async function handler(req, res) {
@@ -34,6 +35,9 @@ module.exports = async function handler(req, res) {
     // (room owner) goes to the hospital email and the admin panel, never to the patient's browser.
     patientLink: booking.patientLink,
     commonLink: booking.commonLink,
+    // The appointment, if the booking has one: { ta, en }. slotLost: it was taken by someone else first.
+    when: booking.slot ? slotText(booking.slot, booking.slotMin) : null,
+    slotLost: Boolean(booking.slotLost),
     emailed
   });
 };

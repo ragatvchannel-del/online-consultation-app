@@ -4,6 +4,7 @@
 
 const { cashfree, cashfreeMode, newOrderId, bookingIdOf, sendJson, validEmail } = require('./_lib');
 const store = require('./_store');
+const slots = require('./_slots');
 
 // Where Cashfree may send the patient back to (the live site, or a Vercel preview for testing)
 function siteOrigin(req) {
@@ -43,6 +44,23 @@ module.exports = async function handler(req, res) {
 
   const origin = siteOrigin(req);
   const orderId = newOrderId();
+
+  // The appointment time is reserved for this browser while the patient pays. Paying again
+  // from the same browser (body.hold) keeps the same reservation.
+  let slot = '', slotMin = 0, hold = '';
+  if (settings.slotsOn) {
+    slot = String(body.slot || '');
+    if (!slot) return sendJson(res, 400, { error: 'slot_required' });
+    hold = /^vic_[A-Z2-9]{14}$/.test(String(body.hold)) ? body.hold : orderId;
+    try {
+      slotMin = await slots.holdSlot(slot, hold);
+    } catch (error) {
+      console.error('Reserving the time failed:', error.message);
+      return sendJson(res, 502, { error: 'gateway' });
+    }
+    if (!slotMin) return sendJson(res, 409, { error: 'slot_taken' });
+  }
+  const tags = { site: 'vigneshhospitals.in', fee: String(fee), lang, ...(slot ? { slot, slotMin: String(slotMin) } : {}) };
   const order = {
     order_id: orderId,
     order_amount: fee,
@@ -58,7 +76,9 @@ module.exports = async function handler(req, res) {
       notify_url: origin + '/api/cashfree-webhook'
     },
     order_note: 'Online doctor consultation fee',
-    order_tags: { site: 'vigneshhospitals.in', fee: String(fee), lang, concern }
+    // With an appointment time, the payment page closes before the reservation ends
+    ...(slot ? { order_expiry_time: new Date(Date.now() + slots.PAY_MINUTES * 60000 + 19800000).toISOString().slice(0, 19) + '+05:30' } : {}),
+    order_tags: { ...tags, concern }
   };
 
   try {
@@ -69,7 +89,7 @@ module.exports = async function handler(req, res) {
       // If Cashfree refuses the free-text concern tag, try once more without it.
       if (error.status !== 400) throw error;
       console.warn('Retrying order without concern tag:', error.message);
-      order.order_tags = { site: 'vigneshhospitals.in', fee: String(fee), lang };
+      order.order_tags = tags;
       created = await cashfree('/orders', { method: 'POST', body: order });
       if (store.storeReady()) await store.saveConcern(orderId, concern).catch((e) => console.error('Saving concern failed', orderId, e.message));
     }
@@ -78,10 +98,12 @@ module.exports = async function handler(req, res) {
       bookingId: bookingIdOf(orderId),
       amount: fee,
       paymentSessionId: created.payment_session_id,
-      mode: cashfreeMode()
+      mode: cashfreeMode(),
+      hold
     });
   } catch (error) {
     console.error('Create order failed:', error.message);
+    if (slot) await slots.releaseHold(slot).catch(() => {});
     return sendJson(res, 502, { error: 'gateway' });
   }
 };

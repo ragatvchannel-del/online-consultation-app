@@ -18,7 +18,7 @@
     h2 { font-size:17px; margin:0 0 12px; }
     label { display:block; font-weight:700; font-size:13px; margin:12px 0 4px; }
     .hint { font-size:12px; color:var(--muted); font-weight:400; margin-top:4px; }
-    input[type=text], input[type=password], input[type=number], input[type=email], input[type=tel], textarea, input[type=search] {
+    input[type=text], input[type=password], input[type=number], input[type=email], input[type=tel], textarea, input[type=search], input[type=date], input[type=time], select {
       width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; font:inherit; background:#fff; }
     textarea { min-height:84px; resize:vertical; }
     input:focus, textarea:focus { outline:2px solid var(--green); border-color:var(--green); }
@@ -55,8 +55,8 @@
     table.list .id { font-family:ui-monospace, Consolas, monospace; font-weight:700; }
     table.list .name { font-weight:700; }
     table.list .soft { color:var(--muted); }
-    table.list .cut { overflow:hidden; text-overflow:ellipsis; max-width:220px; }
-    table.list .concern { max-width:260px; cursor:pointer; }
+    table.list .cut { overflow:hidden; text-overflow:ellipsis; max-width:190px; }
+    table.list .concern { max-width:225px; cursor:pointer; }
     table.list .concern.full { white-space:normal; min-width:260px; overflow-wrap:anywhere; }
     .actions { display:flex; gap:6px; }
     .actions .btn, .actions button { padding:6px 10px; font-size:13px; }
@@ -70,6 +70,24 @@
     .pick.on::after { content:'✓'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:#fff; color:var(--green); text-align:center; line-height:22px; font-weight:800; }
     #fontPicks { grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); }
     #fontPicks .sample { display:block; padding:10px 9px 0; font-size:18px; line-height:1.5; font-weight:400; }
+    #tab-timings { max-width:1000px; }
+    .grid4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:0 14px; }
+    @media (max-width:760px) { .grid4 { grid-template-columns:1fr 1fr; } }
+    .weekdays { display:flex; flex-wrap:wrap; gap:8px; }
+    .weekdays label { display:flex; align-items:center; gap:6px; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--cream); cursor:pointer; }
+    .weekdays input { width:16px; height:16px; accent-color:var(--green); }
+    .day { padding:12px 0; border-top:1px solid #f0ead2; }
+    .day-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-weight:800; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .chip { display:inline-flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:13px; font-weight:700; }
+    .chip.booked { background:var(--green); border-color:var(--green); color:var(--gold); }
+    .chip.paying { background:#FEF3C7; border-color:#FCD34D; }
+    .chip.past { opacity:.55; }
+    .chip button { padding:0 4px; background:none; color:var(--red); font-size:15px; line-height:1; }
+    .appt { background:none; padding:0; font-weight:700; color:var(--green); text-align:left; }
+    .appt.lost { color:var(--red); }
+    dialog { border:1px solid var(--line); border-radius:14px; padding:18px; width:min(440px, 92vw); color:var(--deep); }
+    dialog::backdrop { background:rgba(0,0,0,.5); }
     .login { max-width:380px; margin:48px auto; }
     .section-title { font-size:14px; font-weight:800; color:var(--green); margin:20px 0 0; padding-top:14px; border-top:1px solid #f0ead2; }
     .section-title:first-of-type { border-top:0; padding-top:0; margin-top:4px; }
@@ -101,7 +119,13 @@
     <div class="hidden" id="panel">
       <div class="tabs">
         <button type="button" class="on" data-tab="bookings">📋 Bookings</button>
+        <button type="button" data-tab="timings">🕒 Timings</button>
         <button type="button" data-tab="settings">⚙️ Settings</button>
+      </div>
+
+      <div class="card row" id="bellCard" style="padding:10px 16px">
+        <button class="primary small" type="button" id="bellBtn">🔔 Turn on notifications</button>
+        <span class="hint" style="margin:0;flex:1;min-width:200px" id="bellMsg">This phone or computer will ring when a patient opens the video call. Do this once on each device.</span>
       </div>
 
       <section id="tab-bookings" class="card">
@@ -119,12 +143,39 @@
             <button type="button" class="small on" data-range="today">Today</button>
             <button type="button" class="small" data-range="week">Last 7 days</button>
             <button type="button" class="small" data-range="all">All</button>
+            <button type="button" class="small" data-range="next">📅 Upcoming appointments</button>
           </div>
           <input type="search" id="search" placeholder="Search name, phone, email, concern or booking ID" style="flex:1;min-width:200px" />
         </div>
         <div class="stats"><div class="stat"><b id="statCount">0</b>bookings</div><div class="stat"><b id="statTotal">₹0</b>received</div></div>
         <div id="bookingList"></div>
         <p class="hint">Bookings appear here from the day the admin panel went live. Older payments are in the Cashfree dashboard and the hospital email.</p>
+      </section>
+
+      <section id="tab-timings" class="card hidden">
+        <h2>Doctor's dates and times</h2>
+        <label class="switch"><input type="checkbox" id="slotsOn" /> Patients must choose one of these times when booking</label>
+        <div class="hint">On: each time can be booked by one patient only, and that patient's video link works only at that time. Off: patients book without a time, and the link works for 30 days.</div>
+        <div class="msg err hidden" id="slotsWarn"></div>
+
+        <form id="slotForm">
+          <div class="section-title">➕ Add times</div>
+          <div class="grid4">
+            <div><label for="slotFrom">From date</label><input id="slotFrom" type="date" required /></div>
+            <div><label for="slotTo">To date</label><input id="slotTo" type="date" required /></div>
+            <div><label for="slotStart">Start time</label><input id="slotStart" type="time" value="10:00" required /></div>
+            <div><label for="slotEnd">End time</label><input id="slotEnd" type="time" value="13:00" required /></div>
+          </div>
+          <label for="slotMinutes">Minutes for each patient</label>
+          <input id="slotMinutes" type="number" min="5" max="240" step="5" value="30" required style="max-width:140px" />
+          <label>Days</label>
+          <div class="weekdays" id="weekdays"></div>
+          <div class="hint">Example: 10:00 to 13:00 with 30 minutes makes 6 times a day. For morning and evening, add twice.</div>
+          <div class="row" style="margin-top:14px"><button class="primary" type="submit" id="slotAddBtn">Add times</button><span class="msg" style="margin:0" id="slotAddMsg"></span></div>
+        </form>
+
+        <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">📅 Times on the website <button class="ghost small" type="button" id="slotRefresh">↻ Refresh</button></div>
+        <div id="slotList"></div>
       </section>
 
       <form id="tab-settings" class="card hidden">
@@ -184,6 +235,17 @@
       </form>
     </div>
   </main>
+
+  <dialog id="moveBox">
+    <h2>Change the appointment time</h2>
+    <p class="hint" id="moveWho"></p>
+    <label for="moveSlot">New time (free times from the Timings tab)</label>
+    <select id="moveSlot"></select>
+    <div class="msg err" id="moveMsg"></div>
+    <div class="row" style="margin-top:16px"><button class="primary" type="button" id="moveSave">Save new time</button><button class="ghost" type="button" id="moveCancel">Cancel</button></div>
+  </dialog>
+
+  <script src="/notify.js"></script>
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -261,6 +323,8 @@
       show('panel');
       loadBookings();
       loadSettings();
+      loadSlots();
+      showBell();
     }
 
     function needLogin(status) {
@@ -273,6 +337,8 @@
       document.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('on', x === b));
       $('tab-bookings').classList.toggle('hidden', b.dataset.tab !== 'bookings');
       $('tab-settings').classList.toggle('hidden', b.dataset.tab !== 'settings');
+      $('tab-timings').classList.toggle('hidden', b.dataset.tab !== 'timings');
+      if (b.dataset.tab === 'timings') loadSlots();
     }));
 
     // ---------- Bookings ----------
@@ -300,29 +366,43 @@
       renderBookings();
     }
 
+    // Milliseconds at which an appointment ends (its id is Indian time: YYYYMMDDHHMM)
+    const slotEnd = (b) => Date.parse(b.slot.slice(0, 4) + '-' + b.slot.slice(4, 6) + '-' + b.slot.slice(6, 8) + 'T' + b.slot.slice(8, 10) + ':' + b.slot.slice(10) + ':00+05:30') + b.slotMin * 60000;
+    const shortWhen = (b) => b.when.en.replace(/^\w+, /, '').replace(/ \d{4},/, ',').replace(/ –.*/, '');
+    // WhatsApp chat with the patient; with an appointment, the time and the link are already typed
+    function waLink(b) {
+      let text = '';
+      if (b.when && !b.slotLost) text = b.lang === 'en'
+        ? 'Hello ' + b.name + ',\nVignesh Hospital online consultation (' + b.bookingId + ')\n📅 Time: ' + b.when.en + '\n🎥 Video call: ' + b.commonLink + '\n(The link works only at that time)'
+        : 'வணக்கம் ' + b.name + ',\nவிக்னேஷ் ஹாஸ்பிடல் ஆன்லைன் ஆலோசனை (' + b.bookingId + ')\n📅 நேரம்: ' + b.when.ta + '\n🎥 வீடியோ கால்: ' + b.commonLink + '\n(இந்த லிங்க் அந்த நேரத்தில் மட்டும் வேலை செய்யும்)';
+      return 'https://wa.me/91' + b.phone + (text ? '?text=' + encodeURIComponent(text) : '');
+    }
+
     function renderBookings() {
       const today = istDay(Date.now());
       const weekAgo = Date.now() - 7 * 86400000;
       const q = $('search').value.trim().toLowerCase();
       const list = bookings.filter((b) => {
+        if (range === 'next' && !(b.slot && slotEnd(b) > Date.now())) return false;
         if (range === 'today' && istDay(b.paidAt) !== today) return false;
         if (range === 'week' && new Date(b.paidAt).getTime() < weekAgo) return false;
         if (q && ![b.name, b.phone, b.bookingId, b.orderId, b.email, b.concern].join(' ').toLowerCase().includes(q)) return false;
         return true;
       });
+      if (range === 'next') list.sort((a, b) => a.slot.localeCompare(b.slot));
       $('statCount').textContent = list.length;
       $('statTotal').textContent = '₹' + list.reduce((sum, b) => sum + (Number(b.amount) || 0), 0).toLocaleString('en-IN');
       const box = $('bookingList');
       box.innerHTML = '';
       if (!list.length) { box.innerHTML = '<p class="hint">No bookings here yet.</p>'; return; }
       box.innerHTML = `<div class="tablewrap"><table class="list">
-        <thead><tr><th class="num">S.No</th><th>Booking ID</th><th>Date &amp; time</th><th>Name</th><th>WhatsApp</th><th>Email</th><th>Health concern</th><th class="num">Fee</th><th>Language</th><th>Actions</th></tr></thead>
+        <thead><tr><th class="num">S.No</th><th>Booking ID</th><th>Date &amp; time</th><th>Appointment</th><th>Name</th><th>WhatsApp</th><th>Email</th><th>Health concern</th><th class="num">Fee</th><th>Language</th><th>Actions</th></tr></thead>
         <tbody></tbody></table></div>`;
       const rows = box.querySelector('tbody');
       list.forEach((b, i) => {
         const el = document.createElement('tr');
         el.innerHTML = `
-          <td class="num soft"></td><td class="id"></td><td class="when"></td><td class="name cut"></td><td class="phone"></td>
+          <td class="num soft"></td><td class="id"></td><td class="when"></td><td><button type="button" class="appt" title="Change the appointment time"></button></td><td class="name cut"></td><td class="phone"></td>
           <td class="email cut"></td><td class="concern cut"></td><td class="num fee"></td><td class="lang"></td>
           <td><div class="actions">
             <a class="btn wa" target="_blank" rel="noopener" title="Open WhatsApp chat with the patient">💬 WhatsApp</a>
@@ -334,6 +414,11 @@
         el.querySelector('td').textContent = i + 1;
         put('.id', b.bookingId).title = 'Payment ID: ' + b.orderId;
         put('.when', istTime(b.paidAt));
+        const appt = el.querySelector('.appt');
+        appt.textContent = b.slotLost ? '⚠ Give a new time ✎' : b.when ? shortWhen(b) + ' ✎' : '＋ Set time';
+        if (b.when) appt.title = b.when.en + (b.slotLost ? ' was already taken' : '') + '. Click to change.';
+        appt.classList.toggle('lost', Boolean(b.slotLost));
+        appt.addEventListener('click', () => openMove(b));
         put('.name', b.name).title = b.name;
         put('.phone', '+91 ' + b.phone);
         put('.email', b.email).title = b.email || '';
@@ -342,7 +427,7 @@
         concern.addEventListener('click', () => concern.classList.toggle('full')); // tap to read a long one
         put('.fee', '₹' + b.amount);
         put('.lang', langName(b));
-        el.querySelector('.wa').href = 'https://wa.me/91' + b.phone;
+        el.querySelector('.wa').href = waLink(b);
         el.querySelector('.doctor').href = b.doctorLink;
         el.querySelector('.copy').addEventListener('click', (e) => {
           navigator.clipboard.writeText(b.patientLink).then(() => { e.target.textContent = '✓ Copied'; }, () => prompt('Copy this link:', b.patientLink));
@@ -365,6 +450,7 @@
     // Video links are left out on purpose: anyone with the file could open the calls.
     const COLUMNS = [
       ['S.No', 7, (b, i) => i + 1], ['Booking ID', 14, (b) => b.bookingId], ['Date & time', 21, (b) => new Date(b.paidAt)],
+      ['Appointment', 40, (b) => (b.slotLost ? 'New time needed' : b.when ? b.when.en : '')],
       ['Name', 24, (b) => b.name], ['WhatsApp', 15, (b) => b.phone], ['Email', 30, (b) => b.email],
       ['Health concern', 48, (b) => b.concern], ['Fee (INR)', 11, (b) => Number(b.amount)], ['Language', 11, langName],
       ['Payment ID', 24, (b) => b.orderId]
@@ -398,7 +484,7 @@
         'xl/workbook.xml': head + '<workbook xmlns="' + main + '" xmlns:r="' + rel + '"><sheets><sheet name="Bookings" sheetId="1" r:id="rId1"/></sheets></workbook>',
         'xl/_rels/workbook.xml.rels': head + '<Relationships xmlns="' + pkg + 'relationships"><Relationship Id="rId1" Type="' + rel + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + rel + '/styles" Target="styles.xml"/></Relationships>',
         'xl/styles.xml': head + '<styleSheet xmlns="' + main + '"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\-mmm\\-yyyy\\ h:mm\\ AM/PM"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B4F3A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
-        'xl/worksheets/sheet1.xml': head + '<worksheet xmlns="' + main + '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + COLUMNS.map((c, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + c[1] + '" customWidth="1"/>').join('') + '</cols><sheetData>' + row(COLUMNS.map((c) => text(c[0], 1))) + list.map((b, i) => row(COLUMNS.map((c) => cell(c[2](b, i))))).join('') + '</sheetData><autoFilter ref="A1:J' + (list.length + 1) + '"/></worksheet>'
+        'xl/worksheets/sheet1.xml': head + '<worksheet xmlns="' + main + '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + COLUMNS.map((c, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + c[1] + '" customWidth="1"/>').join('') + '</cols><sheetData>' + row(COLUMNS.map((c) => text(c[0], 1))) + list.map((b, i) => row(COLUMNS.map((c) => cell(c[2](b, i))))).join('') + '</sheetData><autoFilter ref="A1:K' + (list.length + 1) + '"/></worksheet>'
       });
     }
 
@@ -464,6 +550,148 @@
     }));
     $('search').addEventListener('input', renderBookings);
     $('refreshBtn').addEventListener('click', loadBookings);
+
+    // ---------- Doctor's dates and times ----------
+    let slotData = { on: false, slots: [] };
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach((name, i) => {
+      const l = document.createElement('label');
+      l.innerHTML = '<input type="checkbox" checked value="' + i + '" /> ' + name;
+      $('weekdays').appendChild(l);
+    });
+    $('slotFrom').value = $('slotTo').value = $('slotFrom').min = $('slotTo').min = istDay(Date.now());
+    $('slotFrom').addEventListener('change', () => { if ($('slotTo').value < $('slotFrom').value) $('slotTo').value = $('slotFrom').value; });
+
+    async function loadSlots() {
+      const { status, data } = await api('slots');
+      if (needLogin(status)) return;
+      if (status !== 200) { $('slotList').innerHTML = '<p class="msg err">Could not load the times. Please refresh.</p>'; return; }
+      slotData = data;
+      renderSlotList();
+    }
+
+    function renderSlotList() {
+      const { on, slots } = slotData;
+      const free = slots.filter((s) => !s.past && !s.booked).length;
+      $('slotsOn').checked = on;
+      $('slotsWarn').classList.toggle('hidden', !on || free > 0);
+      $('slotsWarn').textContent = 'There are no free times now, so patients cannot book. Add times below, or switch this off.';
+      const box = $('slotList');
+      box.innerHTML = slots.length ? '' : '<p class="hint">No times added yet.</p>';
+      const days = new Map();
+      slots.forEach((s) => days.set(s.day, [...(days.get(s.day) || []), s]));
+      days.forEach((list, name) => {
+        const day = document.createElement('div');
+        day.className = 'day';
+        day.innerHTML = '<div class="day-head"><span></span><button type="button" class="danger small">Remove free times</button></div><div class="chips"></div>';
+        day.querySelector('span').textContent = name;
+        const removable = list.filter((s) => !s.booked && !s.paying && !s.past);
+        const all = day.querySelector('button');
+        all.classList.toggle('hidden', !removable.length);
+        all.addEventListener('click', () => { if (confirm('Remove the ' + removable.length + ' free times on ' + name + '?')) removeSlots(removable.map((s) => s.id)); });
+        list.forEach((s) => {
+          const chip = document.createElement('span');
+          chip.className = 'chip' + (s.booked ? ' booked' : s.paying ? ' paying' : '') + (s.past ? ' past' : '');
+          chip.textContent = s.time + (s.booked ? ' · ' + s.booked.name + (s.booked.bookingId ? ' (' + s.booked.bookingId + ')' : '') : s.paying ? ' · paying now' : '');
+          chip.title = s.text;
+          if (!s.booked && !s.paying && !s.past) {
+            const x = document.createElement('button');
+            x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove ' + s.text);
+            x.addEventListener('click', () => removeSlots([s.id]));
+            chip.appendChild(x);
+          }
+          day.querySelector('.chips').appendChild(chip);
+        });
+        box.appendChild(day);
+      });
+    }
+
+    async function removeSlots(ids) {
+      const { status, data } = await api('removeSlots', { body: { ids } });
+      if (needLogin(status)) return;
+      if (status !== 200) alert('Could not remove. Please try again.');
+      else if (data.kept) alert('A patient has just taken one of these times, so it stays.');
+      loadSlots();
+    }
+
+    async function setSlotsOn(on) {
+      const { status } = await api('slotsOn', { body: { on } });
+      if (needLogin(status)) return;
+      if (status !== 200) alert('Could not save. Please try again.');
+      await loadSlots();
+    }
+    $('slotsOn').addEventListener('change', (e) => setSlotsOn(e.target.checked));
+    $('slotRefresh').addEventListener('click', loadSlots);
+
+    const SLOT_ERRORS = {
+      dates: 'Check the dates: the "To date" cannot be before the "From date".', times: 'The end time must be later than the start time, with room for at least one patient.',
+      minutes: 'Minutes for each patient must be from 5 to 240.', range: 'Please add at most 3 months at a time.', too_many: 'That is more than 600 times. Please choose fewer days.'
+    };
+    $('slotForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const days = [...document.querySelectorAll('#weekdays input:checked')].map((x) => Number(x.value));
+      const msg = $('slotAddMsg');
+      const say = (ok, text) => { msg.className = 'msg ' + (ok ? 'ok' : 'err'); msg.textContent = text; };
+      if (!days.length) return say(false, 'Tick at least one day.');
+      const firstEver = !slotData.on && !slotData.slots.length;
+      $('slotAddBtn').disabled = true;
+      const { status, data } = await api('addSlots', { body: { from: $('slotFrom').value, to: $('slotTo').value, start: $('slotStart').value, end: $('slotEnd').value, minutes: Number($('slotMinutes').value), days } });
+      $('slotAddBtn').disabled = false;
+      if (needLogin(status)) return;
+      if (status !== 200) return say(false, SLOT_ERRORS[data.error] || 'Could not add. Please try again.');
+      say(data.added > 0, data.added ? '✓ Added ' + data.added + ' times.' + (data.skipped ? ' ' + data.skipped + ' skipped (already there or in the past).' : '') : 'Nothing added: these times are already there or in the past.');
+      if (firstEver && data.added) await setSlotsOn(true); else loadSlots();
+    });
+
+    // Giving a booking another time
+    let moving = null;
+    async function openMove(b) {
+      moving = b;
+      $('moveWho').textContent = b.name + ' · ' + b.bookingId + (b.when && !b.slotLost ? ' · now ' + b.when.en : '');
+      $('moveMsg').textContent = '';
+      $('moveSlot').innerHTML = '';
+      await loadSlots();
+      const free = slotData.slots.filter((s) => !s.past && !s.booked && !s.paying);
+      free.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.text; $('moveSlot').appendChild(o); });
+      $('moveSave').disabled = !free.length;
+      if (!free.length) $('moveMsg').textContent = 'There are no free times. Add one in the Timings tab first.';
+      if (!$('moveBox').open && !$('panel').classList.contains('hidden')) $('moveBox').showModal();
+    }
+    $('moveCancel').addEventListener('click', () => $('moveBox').close());
+    $('moveSave').addEventListener('click', async () => {
+      $('moveSave').disabled = true;
+      const { status, data } = await api('moveBooking', { body: { orderId: moving.orderId, slot: $('moveSlot').value } });
+      $('moveSave').disabled = false;
+      if (status === 401) $('moveBox').close();
+      if (needLogin(status)) return;
+      if (status !== 200) { $('moveMsg').textContent = status === 409 ? 'That time is no longer free (or starts too soon). Choose another.' : 'Could not save. Please try again.'; return; }
+      bookings = bookings.map((x) => (x.orderId === data.booking.orderId ? data.booking : x));
+      renderBookings();
+      loadSlots();
+      $('moveBox').close();
+      if (confirm('✓ New time saved' + (data.emailed ? ' and emailed to the patient' : '') + '.\n\nOpen WhatsApp to send the new time to ' + data.booking.name + '?')) window.open(waLink(data.booking), '_blank', 'noopener');
+    });
+
+    // ---------- Notifications on this device ----------
+    async function saveBell() {
+      return vicNotify.enable(async (sub) => (await api('push', { body: { sub } })).status === 200);
+    }
+    function bellResult(result) {
+      $('bellBtn').classList.toggle('hidden', result === 'on');
+      $('bellMsg').textContent = {
+        on: '🔔 Notifications are on for this device: it rings when a patient opens the video call.',
+        blocked: 'Notifications are blocked in this browser. Allow them for vigneshhospitals.in in the browser settings, then press the button again.',
+        unsupported: 'This browser cannot show notifications. On iPhone: Share → Add to Home Screen, then open the panel from there.',
+        failed: 'Could not turn notifications on. Please press the button again.'
+      }[result];
+    }
+    async function showBell() { // allowed before on this device: renew quietly
+      if (vicNotify.supported && Notification.permission === 'granted') bellResult(await saveBell());
+    }
+    $('bellBtn').addEventListener('click', async () => {
+      $('bellBtn').disabled = true;
+      bellResult(await saveBell());
+      $('bellBtn').disabled = false;
+    });
 
     // ---------- Settings ----------
     const FIELDS = ['theme', 'font', 'fee', 'closedMessageTa', 'closedMessageEn', 'bannerTa', 'bannerEn', 'whatsapp', 'hospitalEmail'];

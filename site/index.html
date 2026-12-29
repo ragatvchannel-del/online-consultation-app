@@ -724,6 +724,13 @@
               <label class="block text-xs font-bold text-gray-700 mb-1" data-ta="உங்கள் முக்கிய உடல்நலப் பிரச்சனை *" data-en="Primary Health Concern *">உங்கள் முக்கிய உடல்நலப் பிரச்சனை *</label>
               <textarea id="healthIssue" required rows="3" placeholder="எ.கா: மூட்டு வலி மற்றும் சைனஸ் பிரச்சனை..." data-ph-ta="எ.கா: மூட்டு வலி மற்றும் சைனஸ் பிரச்சனை..." data-ph-en="e.g. Joint pain and sinus problem..." class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-emeraldBrand focus:ring-2 focus:ring-emeraldBrand/20 outline-none text-base sm:text-sm resize-y"></textarea>
             </div>
+            <!-- Appointment time: shown when the doctor has added times in the admin panel -->
+            <div id="slotBox" class="hidden rounded-2xl border border-goldRoyal/50 bg-creamBg p-3 sm:p-4 space-y-3">
+              <div class="text-sm font-extrabold text-emeraldDeep" data-ta="📅 ஆலோசனை தேதி மற்றும் நேரம் *" data-en="📅 Consultation date and time *">📅 ஆலோசனை தேதி மற்றும் நேரம் *</div>
+              <div id="slotDays" class="flex gap-2 overflow-x-auto pb-1"></div>
+              <div id="slotTimes" class="grid grid-cols-2 min-[400px]:grid-cols-3 gap-2"></div>
+              <p id="slotMsg" class="hidden text-xs sm:text-sm font-semibold text-red-600" role="alert"></p>
+            </div>
             <label class="flex items-start gap-2 text-xs text-gray-600 cursor-pointer">
               <input type="checkbox" required class="mt-0.5 w-4 h-4 shrink-0 accent-emeraldBrand" />
               <span>
@@ -748,6 +755,7 @@
               <div><strong data-ta="நோயாளி:" data-en="Patient:">நோயாளி:</strong> <span id="summaryName">-</span></div>
               <div><strong>WhatsApp:</strong> +91 <span id="summaryPhone">-</span></div>
               <div><strong data-ta="பிரச்சனை:" data-en="Concern:">பிரச்சனை:</strong> <span id="summaryIssue" class="break-words">-</span></div>
+              <div id="summaryWhenRow" class="hidden"><strong data-ta="ஆலோசனை நேரம்:" data-en="Appointment:">ஆலோசனை நேரம்:</strong> <span id="summaryWhen"></span></div>
             </div>
 
             <div class="rounded-2xl border-2 border-goldRoyal/50 bg-creamBg p-4 sm:p-6 space-y-4 text-center">
@@ -786,6 +794,7 @@
             <!-- Booking details table -->
             <div class="max-w-md mx-auto bg-creamBg border border-goldRoyal/40 rounded-2xl p-4 text-sm space-y-2">
               <div class="flex justify-between gap-3"><span class="text-gray-600">Booking ID:</span><strong id="bookingIdDisplay" class="text-emeraldDeep font-mono"></strong></div>
+              <div id="confWhenRow" class="hidden flex justify-between gap-3"><span class="text-gray-600 shrink-0" data-ta="ஆலோசனை நேரம்:" data-en="Appointment:">ஆலோசனை நேரம்:</span><strong id="confWhen" class="text-emeraldBrand text-right min-w-0"></strong></div>
               <div class="flex justify-between gap-3"><span class="text-gray-600" data-ta="பெயர்:" data-en="Name:">பெயர்:</span><strong id="confName" class="text-emeraldDeep text-right break-words min-w-0"></strong></div>
               <div class="flex justify-between gap-3"><span class="text-gray-600" data-ta="WhatsApp எண்:" data-en="WhatsApp No:">WhatsApp எண்:</span><strong id="patientPhoneBadge" class="text-emeraldDeep"></strong></div>
               <div class="flex justify-between gap-3"><span class="text-gray-600 shrink-0" data-ta="பேமெண்ட் எண்:" data-en="Payment ref:">பேமெண்ட் எண்:</span><strong id="confOrderId" class="text-emeraldDeep font-mono text-xs sm:text-sm text-right break-all min-w-0"></strong></div>
@@ -793,6 +802,8 @@
                 <span class="text-right"><strong class="text-emeraldBrand">₹199</strong> <span class="ml-1 px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[11px] font-bold" data-ta="செலுத்தப்பட்டது ✓" data-en="Paid ✓">செலுத்தப்பட்டது ✓</span></span>
               </div>
             </div>
+
+            <p id="slotLostNote" class="hidden max-w-md mx-auto rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs sm:text-sm font-semibold text-amber-900" data-ta="நீங்கள் தேர்ந்தெடுத்த நேரம் வேறொருவருக்குப் பதிவாகிவிட்டது. உங்கள் பணம் பாதுகாப்பாக உள்ளது; புதிய நேரத்தை நாங்கள் WhatsApp-ல் தெரிவிப்போம்." data-en="The time you chose was just taken by someone else. Your payment is safe; we will send you a new time on WhatsApp.">நீங்கள் தேர்ந்தெடுத்த நேரம் வேறொருவருக்குப் பதிவாகிவிட்டது. உங்கள் பணம் பாதுகாப்பாக உள்ளது; புதிய நேரத்தை நாங்கள் WhatsApp-ல் தெரிவிப்போம்.</p>
 
             <!-- Main action: send booking to the doctor/hospital WhatsApp -->
             <div class="text-center space-y-2">
@@ -813,8 +824,10 @@
                 <ul class="text-[11px] sm:text-xs text-gray-700 space-y-1 bg-creamBg border border-goldRoyal/40 rounded-lg p-2.5">
                   <li data-ta="• ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து “Join” அழுத்தவும். டாக்டர் உங்களுடன் இணைவார்." data-en="• At your consultation time, open the link, allow camera and microphone, and tap “Join”. The doctor will join you.">• ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து “Join” அழுத்தவும். டாக்டர் உங்களுடன் இணைவார்.</li>
                   <li data-ta="• இது உங்களுக்கான தனிப்பட்ட அறை; இந்த லிங்கை மற்றவர்களுடன் பகிர வேண்டாம். App தேவையில்லை." data-en="• This is your private room; please do not share the link. No app is needed.">• இது உங்களுக்கான தனிப்பட்ட அறை; இந்த லிங்கை மற்றவர்களுடன் பகிர வேண்டாம். App தேவையில்லை.</li>
-                  <li data-ta="• லிங்க் பணம் செலுத்திய நாளிலிருந்து 30 நாட்கள் வேலை செய்யும்." data-en="• The link works for 30 days after payment.">• லிங்க் பணம் செலுத்திய நாளிலிருந்து 30 நாட்கள் வேலை செய்யும்.</li>
+                  <li id="linkRule" data-ta="• லிங்க் பணம் செலுத்திய நாளிலிருந்து 30 நாட்கள் வேலை செய்யும்." data-en="• The link works for 30 days after payment.">• லிங்க் பணம் செலுத்திய நாளிலிருந்து 30 நாட்கள் வேலை செய்யும்.</li>
                 </ul>
+                <button id="notifyBtn" type="button" class="w-full py-2.5 px-3 rounded-xl border-2 border-emeraldBrand text-emeraldBrand font-bold text-xs sm:text-sm hover:bg-creamBg" data-ta="🔔 டாக்டர் வந்ததும் எனக்கு அறிவிக்கவும்" data-en="🔔 Notify me when the doctor joins">🔔 டாக்டர் வந்ததும் எனக்கு அறிவிக்கவும்</button>
+                <p id="notifyMsg" class="hidden text-[11px] sm:text-xs font-semibold text-gray-600 text-center"></p>
                 <div class="text-xs bg-gray-50 p-2.5 rounded-lg border break-all font-mono text-gray-700" id="patientVideoLinkText"></div>
                 <div class="grid sm:grid-cols-2 gap-2">
                   <a id="sendPatientWaBtn" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl bg-green-600 hover:bg-green-700 text-white text-center font-bold text-xs shadow transition">
@@ -857,6 +870,7 @@
 
 
   <!-- JAVASCRIPT -->
+  <script src="notify.js"></script>
   <script>
     let currentLang = 'ta';
     let currentBookingId = '';
@@ -879,6 +893,7 @@
         el.placeholder = el.getAttribute('data-ph-' + currentLang);
       });
       refreshOpenFaqs();
+      renderSlots();
       if (window.vicRerender) window.vicRerender();
     });
 
@@ -930,7 +945,69 @@
       root.style.overflow = 'hidden';
       if (bookingModal.showModal) bookingModal.showModal(); else bookingModal.setAttribute('open', '');
       bookingScroll.focus({ preventScroll: true });
+      loadSlots();
     }
+    // ===== APPOINTMENT TIMES (only when the doctor has switched them on) =====
+    var slotDays = [], slotsRequired = false, chosenSlot = null, chosenDay = '', slotsLoading = null;
+    function mySaved() { try { return JSON.parse(sessionStorage.getItem('vicBooking') || 'null') || {}; } catch (e) { return {}; } }
+    function loadSlots() {
+      if (slotsLoading) return slotsLoading;
+      slotsLoading = fetch('/api/slots?hold=' + encodeURIComponent(mySaved().hold || ''), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(data => {
+          slotsLoading = null;
+          if (!data) return; // the server asks for a time if one is needed
+          slotsRequired = data.required;
+          slotDays = data.days;
+          const wanted = chosenSlot ? chosenSlot.id : mySaved().slot;
+          chosenSlot = null;
+          slotDays.forEach(d => d.slots.forEach(s => { if (s.id === wanted) { chosenSlot = s; chosenDay = d.date; } }));
+          renderSlots();
+        });
+      return slotsLoading;
+    }
+    // { ta, en } of the chosen time, or null
+    function chosenWhen() {
+      const day = chosenSlot && slotDays.find(d => d.date === chosenDay);
+      return day ? { ta: day.ta + ', ' + chosenSlot.ta, en: day.en + ', ' + chosenSlot.en } : null;
+    }
+    function renderSlots() {
+      const lang = currentLang === 'en' ? 'en' : 'ta';
+      const box = document.getElementById('slotBox'), days = document.getElementById('slotDays'), times = document.getElementById('slotTimes'), msg = document.getElementById('slotMsg');
+      box.classList.toggle('hidden', !slotsRequired);
+      days.innerHTML = times.innerHTML = '';
+      msg.classList.add('hidden');
+      const when = chosenWhen();
+      document.getElementById('summaryWhenRow').classList.toggle('hidden', !when);
+      document.getElementById('summaryWhen').textContent = when ? when[lang] : '';
+      if (!slotsRequired) return;
+      if (!slotDays.length) return slotError('தற்போது காலியான நேரம் இல்லை. நேரம் பெற WhatsApp 98512 34547-ல் தொடர்பு கொள்ளவும்.', 'No free times right now. Please WhatsApp 98512 34547 to get a time.');
+      if (!slotDays.some(d => d.date === chosenDay)) chosenDay = slotDays[0].date;
+      const chip = (parent, text, on, click) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = text;
+        b.setAttribute('aria-pressed', on);
+        b.className = 'shrink-0 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold whitespace-nowrap transition ' + (on ? 'emerald-gradient text-goldSoft border-emeraldBrand shadow' : 'bg-white text-emeraldDeep border-goldRoyal/50 hover:border-emeraldBrand');
+        b.addEventListener('click', click);
+        parent.appendChild(b);
+      };
+      slotDays.forEach(d => chip(days, d[lang], d.date === chosenDay, () => {
+        if (chosenDay !== d.date) chosenSlot = null;
+        chosenDay = d.date;
+        renderSlots();
+      }));
+      const on = days.querySelector('[aria-pressed=true]'); // keep the chosen day in the middle
+      days.scrollLeft = on.offsetLeft - days.offsetLeft - (days.clientWidth - on.offsetWidth) / 2;
+      slotDays.find(d => d.date === chosenDay).slots.forEach(s => chip(times, s[lang], chosenSlot && chosenSlot.id === s.id, () => { chosenSlot = s; renderSlots(); }));
+    }
+    function slotError(ta, en) {
+      const msg = document.getElementById('slotMsg');
+      msg.textContent = currentLang === 'en' ? en : ta;
+      msg.classList.remove('hidden');
+      document.getElementById('slotBox').scrollIntoView({ block: 'center' });
+    }
+
     function hideBooking() {
       if (bookingModal.close) bookingModal.close(); else bookingModal.removeAttribute('open');
       document.documentElement.style.overflow = '';
@@ -956,8 +1033,15 @@
     bookingModal.addEventListener('close', () => { if (document.documentElement.style.overflow) closeBooking(); });
     if (location.hash === '#booking') openBooking();
 
-    step1Form.addEventListener('submit', (e) => {
+    step1Form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (slotsLoading) await slotsLoading;
+      if (slotsRequired && !chosenSlot) {
+        if (slotDays.length) slotError('ஒரு தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்.', 'Please choose a date and time.');
+        else renderSlots();
+        return;
+      }
+      renderSlots();
       document.getElementById('summaryName').textContent = document.getElementById('patientName').value.trim();
       document.getElementById('summaryPhone').textContent = document.getElementById('patientPhone').value.trim();
       document.getElementById('summaryIssue').textContent = document.getElementById('healthIssue').value.trim();
@@ -1024,7 +1108,9 @@
         phone: field('patientPhone').value.trim(),
         email: field('patientEmail').value.trim(),
         concern: field('healthIssue').value.trim(),
-        lang: currentLang
+        lang: currentLang,
+        slot: chosenSlot ? chosenSlot.id : '',
+        hold: mySaved().hold || ''
       };
       setPayBusy(true);
       try {
@@ -1035,6 +1121,19 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.paymentSessionId) {
+          if (data.error === 'slot_taken' || data.error === 'slot_required') {
+            // Someone else has just taken it: back to the form with the times that are still free
+            if (data.error === 'slot_taken') chosenSlot = null;
+            setPayBusy(false);
+            showPanel(step1Form);
+            setStepTab(1);
+            await loadSlots();
+            if (slotDays.length) {
+              if (data.error === 'slot_taken') slotError('அந்த நேரம் இப்போதுதான் வேறொருவருக்குப் பதிவானது. வேறு நேரத்தைத் தேர்ந்தெடுக்கவும். பணம் எடுக்கப்படவில்லை.', 'That time has just been taken. Please choose another one. You have not been charged.');
+              else slotError('ஒரு தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்.', 'Please choose a date and time.');
+            }
+            return;
+          }
           if (data.error === 'closed') showPayError('ஆன்லைன் முன்பதிவு தற்போது நிறுத்தப்பட்டுள்ளது. விவரங்களுக்கு WhatsApp 98512 34547-ல் தொடர்பு கொள்ளவும்.', 'Online booking is paused right now. Please WhatsApp 98512 34547 for details.');
           else if (data.error === 'phone') showPayError('சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும் (← திருத்து).', 'Please enter a valid 10-digit mobile number (← Edit).');
           else if (data.error === 'email') showPayError('மின்னஞ்சல் முகவரி சரியாக இல்லை. சரிசெய்யவும் அல்லது காலியாக விடவும் (← திருத்து).', 'The email address is not valid. Correct it or leave it empty (← Edit).');
@@ -1043,7 +1142,7 @@
           setPayBusy(false);
           return;
         }
-        sessionStorage.setItem(SAVED, JSON.stringify(Object.assign({}, details, { orderId: data.orderId })));
+        sessionStorage.setItem(SAVED, JSON.stringify(Object.assign({}, details, { orderId: data.orderId, hold: data.hold || '' })));
         const Cashfree = await loadCashfree();
         const result = await Cashfree({ mode: data.mode }).checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: '_self' });
         if (result && result.error) {
@@ -1126,7 +1225,15 @@
       field('summaryIssue').textContent = saved.concern || '-';
       field('sidePatient').classList.remove('hidden');
 
-      updateWhatsappLinks(data.name, data.phone, saved.concern || '');
+      const when = data.slotLost ? null : data.when;
+      const say = (id, ta, en) => { const el = field(id); el.dataset.ta = ta; el.dataset.en = en; el.textContent = t(ta, en); };
+      field('confWhenRow').classList.toggle('hidden', !when);
+      field('slotLostNote').classList.toggle('hidden', !data.slotLost);
+      if (when) say('confWhen', when.ta, when.en);
+      if (when) say('linkRule', '• இந்த லிங்க் உங்கள் ஆலோசனை நேரத்தில் மட்டும் வேலை செய்யும் (5 நிமிடம் முன்பே திறக்கும்).', '• This link works only at your appointment time (it opens 5 minutes early).');
+      else if (data.slotLost) say('linkRule', '• புதிய நேரம் முடிவானதும் இந்த லிங்க் அந்த நேரத்தில் வேலை செய்யும்.', '• This link will work at your new time once it is fixed.');
+
+      updateWhatsappLinks(data.name, data.phone, saved.concern || '', when);
       showPanel(step3Panel);
       setStepTab(3);
       scrollToBooking();
@@ -1148,14 +1255,35 @@
       scrollToBooking();
     });
 
-    function updateWhatsappLinks(pName, pPhone, issue) {
-      const patientMsg = 'வணக்கம் ' + pName + '!\n\nவிக்னேஷ் ஹாஸ்பிடல் (சேலம்) ஆன்லைன் மருத்துவ ஆலோசனை பதிவு உறுதியானது.\nBooking ID: ' + currentBookingId + '\nகட்டணம்: ₹199 (Payment: ' + currentOrderId + ')\nமருத்துவர்: டாக்டர் R. ராகவேந்திர பாலாஜி\n\nநேரடி வீடியோ காலில் இணைய:\n' + currentCommonLink + '\n\n⏰ ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து "Join" அழுத்தவும். டாக்டர் உங்களுடன் இணைவார்.';
+    function updateWhatsappLinks(pName, pPhone, issue, when) {
+      const whenLine = when ? '\n📅 ஆலோசனை நேரம்: ' + when.ta : '';
+      const onlyThen = when ? '\n(இந்த லிங்க் அந்த நேரத்தில் மட்டும் வேலை செய்யும்)' : '';
+      const patientMsg = 'வணக்கம் ' + pName + '!\n\nவிக்னேஷ் ஹாஸ்பிடல் (சேலம்) ஆன்லைன் மருத்துவ ஆலோசனை பதிவு உறுதியானது.\nBooking ID: ' + currentBookingId + whenLine + '\nகட்டணம்: ₹199 (Payment: ' + currentOrderId + ')\nமருத்துவர்: டாக்டர் R. ராகவேந்திர பாலாஜி\n\nநேரடி வீடியோ காலில் இணைய:\n' + currentCommonLink + onlyThen + '\n\n⏰ ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து "Join" அழுத்தவும். டாக்டர் உங்களுடன் இணைவார்.';
       field('sendPatientWaBtn').href = 'https://wa.me/91' + pPhone + '?text=' + encodeURIComponent(patientMsg);
 
-      const doctorMsg = '🔔 புதிய ஆன்லைன் ஆலோசனை (' + currentBookingId + ')\n\nநோயாளி: ' + pName + '\nWhatsApp: +91 ' + pPhone + (issue ? '\nபிரச்சனை: ' + issue : '') + '\n\n💰 பேமெண்ட்: ₹199 ஆன்லைனில் செலுத்தப்பட்டது (Cashfree) ✅\nPayment: ' + currentOrderId + '\n\n🎥 வீடியோ காலில் இணைய (நோயாளி & டாக்டர்):\n' + currentCommonLink;
+      const doctorMsg = '🔔 புதிய ஆன்லைன் ஆலோசனை (' + currentBookingId + ')\n' + whenLine + '\nநோயாளி: ' + pName + '\nWhatsApp: +91 ' + pPhone + (issue ? '\nபிரச்சனை: ' + issue : '') + '\n\n💰 பேமெண்ட்: ₹199 ஆன்லைனில் செலுத்தப்பட்டது (Cashfree) ✅\nPayment: ' + currentOrderId + '\n\n🎥 வீடியோ காலில் இணைய (நோயாளி & டாக்டர்):\n' + currentCommonLink + onlyThen;
       const doctorWaLink = 'https://wa.me/91' + DOCTOR_WHATSAPP + '?text=' + encodeURIComponent(doctorMsg);
       field('sendDoctorWaBtnMain').href = doctorWaLink;
     }
+
+    // Notifications on this device when the doctor opens the call
+    field('notifyBtn').addEventListener('click', async () => {
+      const btn = field('notifyBtn'), msg = field('notifyMsg'), link = new URL(currentPatientLink).searchParams;
+      btn.disabled = true;
+      const result = await vicNotify.enable(async sub => (await fetch('/api/push', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ o: link.get('o'), w: link.get('w'), k: link.get('k'), sub })
+      })).ok);
+      btn.disabled = false;
+      btn.classList.toggle('hidden', result === 'on');
+      msg.classList.remove('hidden');
+      msg.textContent = {
+        on: t('✓ அறிவிப்பு இயக்கப்பட்டது. டாக்டர் வந்ததும் இந்த மொபைலில் அறிவிப்பு வரும்.', '✓ Notifications are on. This device will tell you when the doctor joins.'),
+        blocked: t('அறிவிப்பு தடுக்கப்பட்டுள்ளது. Browser settings-ல் அனுமதித்து மீண்டும் தட்டவும்.', 'Notifications are blocked. Allow them in the browser settings and tap again.'),
+        unsupported: t('இந்த browser-ல் அறிவிப்பு வராது. iPhone என்றால் முதலில் App-ஐ நிறுவி, அதில் திறக்கவும்.', 'This browser cannot show notifications. On iPhone, install the app first and open it there.'),
+        failed: t('இப்போது முடியவில்லை. மீண்டும் தட்டவும்.', 'It did not work just now. Please tap again.')
+      }[result];
+    });
 
     // Coming back from Cashfree: ?order_id=vic_... in the address
     const returnedOrderId = new URLSearchParams(location.search).get('order_id') || '';
@@ -1199,11 +1327,15 @@
     function resetBooking() {
       showPanel(step1Form);
       step1Form.reset();
+      chosenSlot = null;
+      field('notifyBtn').classList.remove('hidden');
+      field('notifyMsg').classList.add('hidden');
       currentBookingId = '';
       currentOrderId = '';
       currentPatientLink = '';
       window.vicRerender = null;
       sessionStorage.removeItem(SAVED);
+      loadSlots();
       if (location.search) history.replaceState(null, '', location.pathname + '#booking');
       document.getElementById('sidePatient').classList.add('hidden');
       payError.classList.add('hidden');

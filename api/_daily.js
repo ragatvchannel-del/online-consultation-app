@@ -25,7 +25,8 @@ async function call(path, body) {
 }
 
 // The private room for one booking. Made the first time anyone opens a link; after that the
-// existing room is used. It closes by itself at `exp` (unix seconds).
+// existing room is used. It closes by itself at `exp` (unix seconds), which is brought up to
+// date each time, because the doctor can change the appointment.
 async function ensureRoom(name, exp) {
   const made = await call('/rooms', {
     name,
@@ -36,7 +37,7 @@ async function ensureRoom(name, exp) {
     }
   });
   if (made.ok) return name;
-  const found = await call('/rooms/' + encodeURIComponent(name));
+  const found = await call('/rooms/' + encodeURIComponent(name), { properties: { exp } });
   if (found.ok) return name;
   throw new Error('Daily room ' + made.status + ': ' + (made.data.info || made.data.error || 'failed'));
 }

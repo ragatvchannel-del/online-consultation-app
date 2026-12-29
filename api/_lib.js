@@ -4,6 +4,8 @@
 
 const crypto = require('node:crypto');
 const store = require('./_store');
+const slots = require('./_slots');
+const push = require('./_push');
 
 const FEE = 199;                       // fee of orders made before the fee became an admin setting
 const ORDER_PREFIX = 'vic_';           // this site's orders; the hospital software uses "vh_"
@@ -70,7 +72,8 @@ const bookingIdOf = (orderId) => 'VIC-' + orderId.slice(4, 10);
 // &w=d (doctor, room owner) and &w=c (common: the one in the WhatsApp messages, for both),
 // signed with a server secret so they cannot be guessed or changed. Opening one checks with
 // Cashfree that the booking is paid, then opens the booking's private Daily room
-// (api/join.js). Links work for LINK_DAYS days after the order was made.
+// (api/join.js). A booking with an appointment time can be joined only at that time; one
+// without (the doctor has not switched times on) for LINK_DAYS days after the order was made.
 const LINK_DAYS = 30;
 
 function joinKey(orderId, who) {
@@ -130,6 +133,8 @@ function bookingFromOrder(order) {
     concern: String(tags.concern || ''),
     lang: tags.lang === 'en' ? 'en' : 'ta',
     amount: Number(order.order_amount),
+    slot: slots.isSlotId(tags.slot) && Number(tags.slotMin) > 0 ? tags.slot : '',
+    slotMin: Number(tags.slotMin) || 0,
     ...videoLinks(order.order_id, siteOriginOf(order))
   };
 }
@@ -175,11 +180,22 @@ Online payment on this site is only for the doctor consultation fee. Medicines a
 const row = (label, value) => `<tr><td style="padding:6px 10px 6px 0;color:#6b7280;vertical-align:top;white-space:nowrap">${escapeHtml(label)}</td><td style="padding:6px 0;font-weight:bold">${value}</td></tr>`;
 const button = (href, label) => `<p style="margin:18px 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:#0B4F3A;color:#F3DF9B;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px">${escapeHtml(label)}</a></p>`;
 
+// How long the links work, for the emails.
+function linkRule(b, lang) {
+  if (b.slot && b.slotLost) return lang === 'ta' ? 'புதிய நேரம் முடிவானதும் இந்த லிங்க் அந்த நேரத்தில் வேலை செய்யும்.' : 'The link will work at the new time once it is fixed.';
+  if (b.slot) return lang === 'ta' ? `இந்த லிங்க் உங்கள் ஆலோசனை நேரத்தில் மட்டும் வேலை செய்யும் (${slots.EARLY_MINUTES} நிமிடம் முன்பே திறக்கும்).` : `The link works only at your appointment time (it opens ${slots.EARLY_MINUTES} minutes early).`;
+  return lang === 'ta' ? `இந்த லிங்க் பணம் செலுத்திய நாளிலிருந்து ${LINK_DAYS} நாட்கள் வேலை செய்யும்.` : `The link works for ${LINK_DAYS} days after payment.`;
+}
+const LOST_TA = 'நீங்கள் தேர்ந்தெடுத்த நேரம் வேறொருவருக்குப் பதிவாகிவிட்டது. புதிய நேரத்தை நாங்கள் WhatsApp-ல் தெரிவிப்போம்.';
+const LOST_EN = 'The time you chose was just taken by someone else. We will send you a new time on WhatsApp.';
+
 function hospitalEmail(b) {
-  const subject = `New online booking ${b.bookingId}: ${b.name} (₹${b.amount} paid)`;
+  const when = slots.slotText(b.slot, b.slotMin).en;
+  const subject = `New online booking ${b.bookingId}: ${b.name} (₹${b.amount} paid)${when && !b.slotLost ? ' for ' + when : ''}`;
   const html = layout('New online consultation booking (paid)', `
 <table style="border-collapse:collapse;font-size:14px">
 ${row('Booking ID', escapeHtml(b.bookingId))}
+${when ? row('Appointment', b.slotLost ? `⚠️ ${escapeHtml(when)} was already taken. Please choose a new time for this patient in the admin panel.` : escapeHtml(when)) : ''}
 ${row('Patient', escapeHtml(b.name))}
 ${row('WhatsApp / phone', `<a href="https://wa.me/91${escapeHtml(b.phone)}">+91 ${escapeHtml(b.phone)}</a>`)}
 ${b.email ? row('Email', escapeHtml(b.email)) : ''}
@@ -190,38 +206,42 @@ ${row('Cashfree order', escapeHtml(b.orderId))}
 ${button(b.doctorLink, 'Open doctor video link')}
 <p style="font-size:13px;word-break:break-all;color:#374151">Doctor link: ${escapeHtml(b.doctorLink)}</p>
 <div style="font-size:13px;background:#FBF9F4;border:1px solid #e8dcb0;border-radius:10px;padding:12px;margin-top:12px">
-<b>Video call:</b> open the doctor link at the consultation time (no sign-in needed). It is a private room: only ${escapeHtml(b.name)} (${escapeHtml(b.bookingId)}) with the patient link, and you with this link, can enter. Links work for ${LINK_DAYS} days after payment. The doctor link is also in the admin panel.</div>
+<b>Video call:</b> open the doctor link at the consultation time (no sign-in needed). It is a private room: only ${escapeHtml(b.name)} (${escapeHtml(b.bookingId)}) with the patient link, and you with this link, can enter. ${b.slot ? 'The patient link works only at the appointment time; the doctor link also opens before and after it.' : `Links work for ${LINK_DAYS} days after payment.`} The doctor link is also in the admin panel.</div>
 <p style="font-size:13px;word-break:break-all;color:#6b7280">Patient link (already shown to the patient${b.email ? ' and emailed' : ''}): ${escapeHtml(b.patientLink)}</p>`, b.help);
-  const text = `New online booking ${b.bookingId}\nPatient: ${b.name}\nPhone: +91 ${b.phone}\n${b.email ? 'Email: ' + b.email + '\n' : ''}${b.concern ? 'Concern: ' + b.concern + '\n' : ''}Payment: ₹${b.amount} paid (Cashfree order ${b.orderId})\n\nDoctor link: ${b.doctorLink}\nPatient link: ${b.patientLink}`;
+  const text = `New online booking ${b.bookingId}\n${when ? 'Appointment: ' + when + (b.slotLost ? ' (ALREADY TAKEN: please choose a new time in the admin panel)' : '') + '\n' : ''}Patient: ${b.name}\nPhone: +91 ${b.phone}\n${b.email ? 'Email: ' + b.email + '\n' : ''}${b.concern ? 'Concern: ' + b.concern + '\n' : ''}Payment: ₹${b.amount} paid (Cashfree order ${b.orderId})\n\nDoctor link: ${b.doctorLink}\nPatient link: ${b.patientLink}`;
   return { subject, html, text };
 }
 
 function patientEmail(b) {
   const ta = b.lang === 'ta';
-  const subject = ta
+  const when = slots.slotText(b.slot, b.slotMin)[ta ? 'ta' : 'en'];
+  const lost = Boolean(when && b.slotLost);
+  const subject = b.moved ? (ta ? `புதிய ஆலோசனை நேரம்: ${when} (${b.bookingId})` : `New consultation time: ${when} (${b.bookingId})`) : ta
     ? `முன்பதிவு உறுதி — விக்னேஷ் ஹாஸ்பிடல் ஆன்லைன் ஆலோசனை (${b.bookingId})`
     : `Booking confirmed: Vignesh Hospital online consultation (${b.bookingId})`;
-  const html = layout(ta ? 'உங்கள் ஆன்லைன் ஆலோசனை உறுதிசெய்யப்பட்டது' : 'Your online consultation is confirmed', `
+  const html = layout(b.moved ? (ta ? 'உங்கள் ஆலோசனை நேரம் மாற்றப்பட்டது' : 'Your consultation time has changed') : ta ? 'உங்கள் ஆன்லைன் ஆலோசனை உறுதிசெய்யப்பட்டது' : 'Your online consultation is confirmed', `
 <p style="font-size:15px">${ta ? 'வணக்கம்' : 'Hello'} ${escapeHtml(b.name)},</p>
 <p style="font-size:14px">${ta
     ? `டாக்டர் R. ராகவேந்திர பாலாஜி அவர்களுடனான உங்கள் ஆன்லைன் வீடியோ ஆலோசனை உறுதிசெய்யப்பட்டது. ₹${b.amount} கட்டணம் பெறப்பட்டது.`
     : `Your online video consultation with ${DOCTOR_NAME} is confirmed. We have received your ₹${b.amount} payment.`}</p>
 <table style="border-collapse:collapse;font-size:14px">
 ${row('Booking ID', escapeHtml(b.bookingId))}
+${when && !lost ? row(ta ? 'ஆலோசனை நேரம்' : 'Appointment', escapeHtml(when)) : ''}
 ${row(ta ? 'கட்டணம்' : 'Fee', `₹${b.amount} ✅`)}
 ${row(ta ? 'பேமெண்ட் எண்' : 'Payment reference', escapeHtml(b.orderId))}
 </table>
+${lost ? `<p style="font-size:14px;background:#FEF3C7;border-radius:10px;padding:12px"><b>${ta ? LOST_TA : LOST_EN}</b></p>` : ''}
 ${button(b.patientLink, ta ? 'வீடியோ காலில் இணைய' : 'Join the video call')}
 <p style="font-size:13px;word-break:break-all;color:#374151">${escapeHtml(b.patientLink)}</p>
 <div style="font-size:13px;background:#FBF9F4;border:1px solid #e8dcb0;border-radius:10px;padding:12px;margin-top:12px">${ta
-    ? `ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து “Join” அழுத்தவும். டாக்டர் உங்களுடன் இணைவார். App எதுவும் தேவையில்லை. இந்த லிங்க் பணம் செலுத்திய நாளிலிருந்து ${LINK_DAYS} நாட்கள் வேலை செய்யும். உதவிக்கு WhatsApp: ${b.help}`
-    : `At your consultation time, open the link, allow camera and microphone, and tap “Join”. The doctor will join you. No app is needed. The link works for ${LINK_DAYS} days after payment. For help, WhatsApp ${b.help}.`}</div>
+    ? `ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து “Join” அழுத்தவும். டாக்டர் உங்களுடன் இணைவார். App எதுவும் தேவையில்லை. ${linkRule(b, 'ta')} உதவிக்கு WhatsApp: ${b.help}`
+    : `At your consultation time, open the link, allow camera and microphone, and tap “Join”. The doctor will join you. No app is needed. ${linkRule(b, 'en')} For help, WhatsApp ${b.help}.`}</div>
 <p style="font-size:12px;color:#6b7280">${ta
     ? 'இந்த லிங்கை மற்றவர்களுடன் பகிர வேண்டாம். அவசர நிலைகளில் 108-ஐ அழைக்கவும்.'
     : 'Please do not share this link. For emergencies, call 108.'} <a href="https://vigneshhospitals.in/policy.html">${ta ? 'கொள்கைகள்' : 'Policies'}</a></p>`, b.help);
   const text = ta
-    ? `வணக்கம் ${b.name},\nஉங்கள் ஆன்லைன் ஆலோசனை உறுதிசெய்யப்பட்டது. Booking ID: ${b.bookingId}\nகட்டணம்: ₹${b.amount}\nவீடியோ கால் லிங்க்: ${b.patientLink}\nஉதவிக்கு WhatsApp: ${b.help}`
-    : `Hello ${b.name},\nYour online consultation is confirmed. Booking ID: ${b.bookingId}\nFee: ₹${b.amount}\nVideo call link: ${b.patientLink}\nHelp (WhatsApp): ${b.help}`;
+    ? `வணக்கம் ${b.name},\nஉங்கள் ஆன்லைன் ஆலோசனை உறுதிசெய்யப்பட்டது. Booking ID: ${b.bookingId}\n${lost ? LOST_TA + '\n' : when ? 'ஆலோசனை நேரம்: ' + when + '\n' : ''}கட்டணம்: ₹${b.amount}\nவீடியோ கால் லிங்க்: ${b.patientLink}\nஉதவிக்கு WhatsApp: ${b.help}`
+    : `Hello ${b.name},\nYour online consultation is confirmed. Booking ID: ${b.bookingId}\n${lost ? LOST_EN + '\n' : when ? 'Appointment: ' + when + '\n' : ''}Fee: ₹${b.amount}\nVideo call link: ${b.patientLink}\nHelp (WhatsApp): ${b.help}`;
   return { subject, html, text };
 }
 
@@ -249,16 +269,67 @@ async function sendBookingEmails(b) {
   return result;
 }
 
+// Tells the patient by email that the doctor changed the appointment time.
+async function sendMovedEmail(b) {
+  if (!validEmail(b.email)) return false;
+  const settings = await store.getSettings();
+  const m = patientEmail(Object.assign({ help: formatWhatsapp(settings.whatsapp), moved: true }, b));
+  await sendEmail({ to: b.email, ...m, idempotencyKey: 'vic-moved-' + b.orderId + '-' + b.slot + '-' + Math.floor(Date.now() / 60000) });
+  return true;
+}
+
+// Tells one side that the other has opened the video call: an email and a notification on the
+// devices where notifications are on. At most one notification in 5 minutes and one email in
+// 30, however often the link is opened. Never throws, and never holds the caller up for long.
+async function tellOther(b, clicked) {
+  const byPatient = clicked === 'p';
+  const ta = b.lang === 'ta';
+  const message = byPatient
+    ? { title: '🔔 ' + b.name + ' is waiting in the video call', body: b.bookingId + ' · +91 ' + b.phone + '. Tap to join.', url: b.doctorLink, tag: b.orderId }
+    : ta ? { title: '🔔 டாக்டர் வீடியோ காலில் வந்துவிட்டார்', body: 'இணைய இங்கே தட்டவும் (' + b.bookingId + ')', url: b.patientLink, tag: b.orderId }
+      : { title: '🔔 The doctor has joined the video call', body: 'Tap here to join (' + b.bookingId + ')', url: b.patientLink, tag: b.orderId };
+  const pushIt = async () => {
+    if (await store.firstTime('push:' + clicked + ':' + b.orderId, 300)) await push.sendToDevices(byPatient ? push.ADMIN_DEVICES : push.patientDevices(b.orderId), message);
+  };
+  const mailIt = async () => {
+    const settings = await store.getSettings();
+    const to = byPatient ? settings.hospitalEmail || (process.env.HOSPITAL_EMAIL || '').trim() : b.email;
+    if (!validEmail(to) || !await store.firstTime('mail:' + clicked + ':' + b.orderId, 1800)) return;
+    const label = byPatient ? 'Join the video call' : ta ? 'வீடியோ காலில் இணைய' : 'Join the video call';
+    await sendEmail({
+      to, subject: message.title + ' (' + b.bookingId + ')',
+      html: layout(message.title, `<p style="font-size:14px">${escapeHtml(message.body)}</p>${button(message.url, label)}`, formatWhatsapp(settings.whatsapp)),
+      text: message.title + '\n' + message.body + '\n' + message.url,
+      idempotencyKey: 'vic-in-' + clicked + '-' + b.orderId + '-' + Math.floor(Date.now() / 1800000)
+    });
+  };
+  const safely = (job) => job().catch((e) => console.error('Telling the other side failed', b.orderId, e.message));
+  await Promise.race([Promise.all([safely(pushIt), safely(mailIt)]), new Promise((r) => setTimeout(r, 4000))]);
+}
+
 // Everything that happens once a payment is confirmed (from the page check or the webhook):
-// the emails (sent once) and the booking record for the admin panel (saved once).
+// the appointment time is booked, the emails (sent once) and the booking record for the admin panel (saved once).
 async function recordPaidBooking(order) {
   const booking = bookingFromOrder(order);
   if (!booking.concern && store.storeReady()) {
     booking.concern = await store.readConcern(booking.orderId)
       .catch((e) => { console.error('Reading concern failed', booking.orderId, e.message); return ''; });
   }
+  const saved = store.storeReady()
+    ? await store.lookUpBooking(booking.orderId).catch((e) => { console.error('Reading booking failed', booking.orderId, e.message); return {}; })
+    : {};
+  if (saved.booking) {
+    // The time in the admin panel counts: the doctor may have changed it since the payment.
+    Object.assign(booking, { slot: saved.booking.slot || '', slotMin: saved.booking.slotMin || 0, slotLost: Boolean(saved.booking.slotLost) });
+  } else if (booking.slot && !saved.deleted) {
+    booking.slotLost = slots.endOf(booking.slot, booking.slotMin) <= Date.now() ||
+      !await slots.bookSlot(booking.slot, booking.slotMin, booking.orderId)
+        .catch((e) => { console.error('Booking the time failed', booking.orderId, e.message); return true; }); // true = keep the time; others still see it reserved
+  }
+  // Resend remembers a sent email for a day; after that, reopening the page must not send it again.
+  const old = saved.deleted || (saved.booking && Date.now() - Date.parse(saved.booking.paidAt) > 23 * 3600 * 1000);
   const [emailed] = await Promise.all([
-    sendBookingEmails(booking),
+    old ? { hospital: false, patient: false } : sendBookingEmails(booking),
     store.saveBooking(booking).catch((e) => console.error('Saving booking failed', booking.orderId, e.message))
   ]);
   return { booking, emailed };
@@ -273,5 +344,5 @@ function sendJson(res, status, data) {
 
 module.exports = {
   FEE, ORDER_RE, LINK_DAYS, joinKeyOk, dailyRoomName, DOCTOR_NAME, cashfree, cashfreeMode, newOrderId, bookingIdOf, isPaidConsultation, orderFee,
-  bookingFromOrder, sendBookingEmails, recordPaidBooking, sendJson, validEmail, hospitalEmail, patientEmail, env
+  videoLinks, sendMovedEmail, tellOther, bookingFromOrder, sendBookingEmails, recordPaidBooking, sendJson, validEmail, hospitalEmail, patientEmail, env
 };
