@@ -49,6 +49,7 @@
     .booking .concern { font-size:14px; margin:6px 0; color:#374151; }
     .booking .meta { font-size:13px; color:var(--muted); word-break:break-all; }
     .booking .actions { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+    .danger { background:#fff; color:var(--red); border:1px solid #fca5a5; }
     .login { max-width:380px; margin:48px auto; }
     .section-title { font-size:14px; font-weight:800; color:var(--green); margin:20px 0 0; padding-top:14px; border-top:1px solid #f0ead2; }
     .section-title:first-of-type { border-top:0; padding-top:0; margin-top:4px; }
@@ -262,6 +263,7 @@
             <a class="btn wa small" target="_blank" rel="noopener">💬 WhatsApp patient</a>
             <a class="btn primary small doctor" target="_blank" rel="noopener">🎥 Open doctor link</a>
             <button type="button" class="ghost small copy">📋 Copy patient link</button>
+            <button type="button" class="danger small del">🗑 Delete</button>
           </div>`;
         el.querySelector('.id').textContent = b.bookingId + ' · ₹' + b.amount;
         el.querySelector('.when').textContent = istTime(b.paidAt);
@@ -272,6 +274,15 @@
         el.querySelector('.doctor').href = b.doctorLink;
         el.querySelector('.copy').addEventListener('click', (e) => {
           navigator.clipboard.writeText(b.patientLink).then(() => { e.target.textContent = '✓ Copied'; }, () => prompt('Copy this link:', b.patientLink));
+        });
+        el.querySelector('.del').addEventListener('click', async (e) => {
+          if (!confirm('Delete booking ' + b.bookingId + ' (' + b.name + ') from this list?\n\nUse this only for test bookings. It does not refund or cancel anything in Cashfree.')) return;
+          e.target.disabled = true;
+          const { status } = await api('deleteBooking', { body: { orderId: b.orderId } });
+          if (needLogin(status)) return;
+          if (status !== 200) { e.target.disabled = false; alert('Could not delete. Please try again.'); return; }
+          bookings = bookings.filter((x) => x.orderId !== b.orderId);
+          renderBookings();
         });
         box.appendChild(el);
       }

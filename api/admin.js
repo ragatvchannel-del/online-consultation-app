@@ -1,6 +1,6 @@
 // /api/admin?a=... — the admin panel's server side.
 //   POST a=login {username, password}   GET a=me   POST a=logout
-//   GET a=settings   POST a=settings {...}   GET a=bookings
+//   GET a=settings   POST a=settings {...}   GET a=bookings   POST a=deleteBooking {orderId}
 //
 // The admin username and password hash are Vercel environment variables:
 //   ADMIN_USERNAME        e.g. admin@vigneshhospitals.in
@@ -10,7 +10,7 @@
 
 const crypto = require('node:crypto');
 const store = require('./_store');
-const { sendJson } = require('./_lib');
+const { sendJson, ORDER_RE } = require('./_lib');
 
 const SESSION_HOURS = 8;
 const COOKIE = 'vic_admin';
@@ -133,6 +133,14 @@ module.exports = async function handler(req, res) {
 
     if (action === 'bookings' && req.method === 'GET') {
       return sendJson(res, 200, { bookings: await store.listBookings(300) });
+    }
+
+    if (action === 'deleteBooking' && req.method === 'POST') {
+      const orderId = String((await readBody(req)).orderId || '');
+      if (!ORDER_RE.test(orderId)) return sendJson(res, 400, { error: 'orderId' });
+      const removed = await store.deleteBooking(orderId);
+      console.log('Admin deleted booking', orderId, 'by', session.u, removed ? '' : '(was not listed)');
+      return sendJson(res, 200, { ok: true, removed });
     }
 
     return sendJson(res, 404, { error: 'unknown' });

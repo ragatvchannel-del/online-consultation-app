@@ -132,7 +132,16 @@ async function listBookings(limit = 300) {
   const [ids] = await redis([['ZREVRANGE', KEYS.bookingIndex, '0', String(limit - 1)]]);
   if (!ids || !ids.length) return [];
   const [rows] = await redis([['MGET', ...ids.map(KEYS.booking)]]);
-  return rows.filter(Boolean).map((r) => JSON.parse(r));
+  return rows.filter((r) => r && r !== DELETED).map((r) => JSON.parse(r));
+}
+
+// Removes a booking from the admin list (for test bookings). Cashfree's own record is untouched.
+// The record is replaced by a "deleted" marker so a later payment check (the patient reopening
+// the page, or a webhook retry) cannot save it again.
+const DELETED = 'deleted';
+async function deleteBooking(orderId) {
+  const [removed] = await redis([['ZREM', KEYS.bookingIndex, orderId], ['SET', KEYS.booking(orderId), DELETED]]);
+  return removed === 1;
 }
 
 // ---------- Admin login attempts ----------
@@ -155,5 +164,5 @@ async function clearLoginFails(ip) {
 
 module.exports = {
   DEFAULT_SETTINGS, storeReady, getSettings, saveSettings, validateSettings,
-  saveBooking, listBookings, loginBlocked, recordLoginFail, clearLoginFails
+  saveBooking, listBookings, deleteBooking, loginBlocked, recordLoginFail, clearLoginFails
 };
