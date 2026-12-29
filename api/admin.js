@@ -73,7 +73,15 @@ async function readBody(req) {
 module.exports = async function handler(req, res) {
   const action = String((req.query && req.query.a) || '');
   const cfg = adminConfig();
-  if (!cfg) return sendJson(res, 503, { error: 'not_configured' });
+  if (!cfg) {
+    // Says which setting is wrong, never its value.
+    const rawHash = (process.env.ADMIN_PASSWORD_HASH || '').replace(/[\s"'`]/g, '').replace(/^ADMIN_PASSWORD_HASH=/, '');
+    const detail = !(process.env.ADMIN_USERNAME || '').trim() ? 'ADMIN_USERNAME is empty or missing in this deployment.'
+      : !rawHash ? 'ADMIN_PASSWORD_HASH is empty or missing in this deployment.'
+      : !rawHash.startsWith('scrypt:') ? 'ADMIN_PASSWORD_HASH does not start with "scrypt:".'
+      : 'ADMIN_PASSWORD_HASH starts with "scrypt:" but the rest is not in the expected form (' + rawHash.split(':').length + ' parts separated by ":", expected 3; ' + rawHash.length + ' characters, expected about 98).';
+    return sendJson(res, 503, { error: 'not_configured', detail });
+  }
   if (!store.storeReady()) return sendJson(res, 503, { error: 'no_database' });
 
   // Changes must come from our own page as JSON (with the SameSite cookie this blocks other sites).

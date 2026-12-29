@@ -169,17 +169,18 @@
       $('setupMsg').classList.toggle('hidden', view !== 'setup');
     }
 
-    function setupProblem(error) {
+    function setupProblem(error, detail) {
       $('setupMsg').innerHTML = error === 'no_database'
         ? '<h2>Database not connected</h2><p>Add Upstash Redis to this project in Vercel (Storage → Upstash for Redis → Connect), then redeploy.</p>'
         : '<h2>Admin login not set up</h2><p>Add ADMIN_USERNAME and ADMIN_PASSWORD_HASH in Vercel → Settings → Environment Variables, then redeploy.</p>';
+      if (detail) { const p = document.createElement('p'); p.className = 'msg err'; p.textContent = detail; $('setupMsg').appendChild(p); }
       show('setup');
     }
 
     async function start() {
       const { status, data } = await api('me');
       if (status === 200) return enterPanel(data.username);
-      if (status === 503) return setupProblem(data.error);
+      if (status === 503) return setupProblem(data.error, data.detail);
       show('login');
       $('username').focus();
     }
