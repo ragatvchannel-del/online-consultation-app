@@ -17,7 +17,8 @@ const COOKIE = 'vic_admin';
 
 function adminConfig() {
   const username = (process.env.ADMIN_USERNAME || '').trim();
-  const hash = (process.env.ADMIN_PASSWORD_HASH || '').trim();
+  // Forgive copy-paste extras: spaces, line breaks or quotes around or inside the line.
+  const hash = (process.env.ADMIN_PASSWORD_HASH || '').replace(/[\s"'`]/g, '').replace(/^ADMIN_PASSWORD_HASH=/, '');
   return username && /^scrypt:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$/.test(hash) ? { username, hash } : null;
 }
 
