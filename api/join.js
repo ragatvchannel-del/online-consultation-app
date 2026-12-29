@@ -1,9 +1,10 @@
-// GET /join?o=<order id>&w=p|d&k=<signature>  (vercel.json sends /join here)
+// GET /join?o=<order id>&w=p|d|c&k=<signature>  (vercel.json sends /join here)
 // Opens the video call for a paid booking:
 //   1. checks the link's signature (so links cannot be guessed or changed),
 //   2. asks Cashfree that the order is a paid consultation,
 //   3. makes (or reuses) the booking's private Daily room and a personal join token,
 //   4. sends the browser to the room. The doctor joins as the room owner.
+//      The common link (w=c) is for patient and doctor alike: Daily asks each for their name.
 // If Daily is not set up or does not answer, it shows a page with the WhatsApp button.
 
 const { ORDER_RE, LINK_DAYS, cashfree, isPaidConsultation, joinKeyOk, dailyRoomName, bookingIdOf, DOCTOR_NAME } = require('./_lib');
@@ -45,7 +46,7 @@ function redirect(res, url) {
 module.exports = async function handler(req, res) {
   const q = req.query || {};
   const orderId = String(q.o || '');
-  const who = q.w === 'd' ? 'd' : q.w === 'p' ? 'p' : '';
+  const who = ['p', 'd', 'c'].includes(q.w) ? q.w : '';
 
   if (!ORDER_RE.test(orderId) || !who || !joinKeyOk(orderId, who, q.k)) {
     return page(res, 404, 'இந்த லிங்க் சரியாக இல்லை', 'This link is not valid',
@@ -78,7 +79,7 @@ module.exports = async function handler(req, res) {
   }
 
   const name = String((order.customer_details && order.customer_details.customer_name) || 'Patient');
-  const displayName = who === 'd' ? DOCTOR_NAME : name + ' - ' + bookingIdOf(orderId);
+  const displayName = who === 'c' ? '' : who === 'd' ? DOCTOR_NAME : name + ' - ' + bookingIdOf(orderId);
 
   try {
     if (!dailyReady()) throw new Error('DAILY_API_KEY or DAILY_DOMAIN is not set');

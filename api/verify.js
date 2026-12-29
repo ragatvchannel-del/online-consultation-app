@@ -30,9 +30,10 @@ module.exports = async function handler(req, res) {
     name: booking.name,
     phone: booking.phone,
     amount: booking.amount,
-    // Only the patient's own link. The doctor link (room owner) goes to the hospital email
-    // and the admin panel, never to the patient's browser.
+    // The patient's own link, and the common link for the WhatsApp messages. The doctor link
+    // (room owner) goes to the hospital email and the admin panel, never to the patient's browser.
     patientLink: booking.patientLink,
+    commonLink: booking.commonLink,
     emailed
   });
 };

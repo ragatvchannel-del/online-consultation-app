@@ -41,11 +41,11 @@ async function ensureRoom(name, exp) {
   throw new Error('Daily room ' + made.status + ': ' + (made.data.info || made.data.error || 'failed'));
 }
 
-// A join link for one person. Only people with a token can enter a private room.
+// A join link for one person. Without a userName, Daily asks for the name. Only people with a token can enter a private room.
 // The doctor is the room owner (can remove people).
 async function joinUrl(room, { userName, owner, exp }) {
   const token = await call('/meeting-tokens', {
-    properties: { room_name: room, user_name: String(userName).slice(0, 60), is_owner: Boolean(owner), exp }
+    properties: { room_name: room, ...(userName ? { user_name: String(userName).slice(0, 60) } : {}), is_owner: Boolean(owner), exp }
   });
   if (!token.ok || !token.data.token) throw new Error('Daily token ' + token.status + ': ' + (token.data.info || token.data.error || 'failed'));
   return 'https://' + dailyDomain() + '.daily.co/' + encodeURIComponent(room) + '?t=' + encodeURIComponent(token.data.token);

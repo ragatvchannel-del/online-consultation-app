@@ -860,6 +860,7 @@
   <script>
     let currentLang = 'ta';
     let currentBookingId = '';
+    let currentCommonLink = '';  // one link for patient and doctor, used in the WhatsApp messages
     let currentPatientLink = ''; // this patient's /join link (opens their private Daily room)
 
     // Hospital WhatsApp number for the optional "message us" buttons on the confirmation
@@ -1110,6 +1111,7 @@
       currentOrderId = data.orderId;
       currentBookingId = data.bookingId;
       currentPatientLink = data.patientLink;
+      currentCommonLink = data.commonLink;
 
       field('bookingIdDisplay').textContent = data.bookingId;
       field('confName').textContent = data.name;
@@ -1147,10 +1149,10 @@
     });
 
     function updateWhatsappLinks(pName, pPhone, issue) {
-      const patientMsg = 'வணக்கம் ' + pName + '!\n\nவிக்னேஷ் ஹாஸ்பிடல் (சேலம்) ஆன்லைன் மருத்துவ ஆலோசனை பதிவு உறுதியானது.\nBooking ID: ' + currentBookingId + '\nகட்டணம்: ₹199 (Payment: ' + currentOrderId + ')\nமருத்துவர்: டாக்டர் R. ராகவேந்திர பாலாஜி\n\nநேரடி வீடியோ காலில் இணைய:\n' + currentPatientLink + '\n\n⏰ ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து "Join" அழுத்தவும். டாக்டர் உங்களுடன் இணைவார்.';
+      const patientMsg = 'வணக்கம் ' + pName + '!\n\nவிக்னேஷ் ஹாஸ்பிடல் (சேலம்) ஆன்லைன் மருத்துவ ஆலோசனை பதிவு உறுதியானது.\nBooking ID: ' + currentBookingId + '\nகட்டணம்: ₹199 (Payment: ' + currentOrderId + ')\nமருத்துவர்: டாக்டர் R. ராகவேந்திர பாலாஜி\n\nநேரடி வீடியோ காலில் இணைய:\n' + currentCommonLink + '\n\n⏰ ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து "Join" அழுத்தவும். டாக்டர் உங்களுடன் இணைவார்.';
       field('sendPatientWaBtn').href = 'https://wa.me/91' + pPhone + '?text=' + encodeURIComponent(patientMsg);
 
-      const doctorMsg = '🔔 புதிய ஆன்லைன் ஆலோசனை (' + currentBookingId + ')\n\nநோயாளி: ' + pName + '\nWhatsApp: +91 ' + pPhone + (issue ? '\nபிரச்சனை: ' + issue : '') + '\n\n💰 பேமெண்ட்: ₹199 ஆன்லைனில் செலுத்தப்பட்டது (Cashfree) ✅\nPayment: ' + currentOrderId + '\n\n🎥 டாக்டர் வீடியோ காலில் இணைய (மருத்துவமனைக்கு மட்டும்):\n' + location.origin + '/admin?call=' + currentOrderId; // opens the call only for a logged-in admin
+      const doctorMsg = '🔔 புதிய ஆன்லைன் ஆலோசனை (' + currentBookingId + ')\n\nநோயாளி: ' + pName + '\nWhatsApp: +91 ' + pPhone + (issue ? '\nபிரச்சனை: ' + issue : '') + '\n\n💰 பேமெண்ட்: ₹199 ஆன்லைனில் செலுத்தப்பட்டது (Cashfree) ✅\nPayment: ' + currentOrderId + '\n\n🎥 வீடியோ காலில் இணைய (நோயாளி & டாக்டர்):\n' + currentCommonLink;
       const doctorWaLink = 'https://wa.me/91' + DOCTOR_WHATSAPP + '?text=' + encodeURIComponent(doctorMsg);
       field('sendDoctorWaBtnMain').href = doctorWaLink;
     }

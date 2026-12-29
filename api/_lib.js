@@ -66,7 +66,8 @@ const newOrderId = () => ORDER_PREFIX + randomCode(14);
 const bookingIdOf = (orderId) => 'VIC-' + orderId.slice(4, 10);
 
 // ---------- Video links ----------
-// Every booking gets two links on this site: /join?o=<order>&w=p (patient) and &w=d (doctor),
+// Every booking gets three links on this site, all to the same room: /join?o=<order>&w=p (patient),
+// &w=d (doctor, room owner) and &w=c (common: the one in the WhatsApp messages, for both),
 // signed with a server secret so they cannot be guessed or changed. Opening one checks with
 // Cashfree that the booking is paid, then opens the booking's private Daily room
 // (api/join.js). Links work for LINK_DAYS days after the order was made.
@@ -97,7 +98,7 @@ function siteOriginOf(order) {
 function videoLinks(orderId, origin) {
   const link = (who) => origin + '/join?o=' + orderId + '&w=' + who + '&k=' + joinKey(orderId, who);
   const patientLink = link('p');
-  return { room: dailyRoomName(orderId), videoLink: patientLink, patientLink, doctorLink: link('d') };
+  return { room: dailyRoomName(orderId), videoLink: patientLink, patientLink, doctorLink: link('d'), commonLink: link('c') };
 }
 
 // The fee this order was created for. Only our server makes "vic_" orders (with the secret
