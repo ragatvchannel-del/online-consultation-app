@@ -4,7 +4,7 @@
 // site's ("vic_") are ignored.
 
 const crypto = require('node:crypto');
-const { ORDER_RE, cashfree, isPaidConsultation, bookingFromOrder, sendBookingEmails, sendJson } = require('./_lib');
+const { ORDER_RE, cashfree, isPaidConsultation, recordPaidBooking, sendJson } = require('./_lib');
 
 // Read the exact bytes Cashfree sent (the signature is over them). Touch req.body only as a
 // fallback, because on Vercel reading req.body parses (and uses up) the request stream.
@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const order = await cashfree('/orders/' + encodeURIComponent(orderId));
-    if (isPaidConsultation(order)) await sendBookingEmails(bookingFromOrder(order));
+    if (isPaidConsultation(order)) await recordPaidBooking(order);
     return sendJson(res, 200, { ok: true });
   } catch (error) {
     console.error('Webhook check failed:', orderId, error.message);

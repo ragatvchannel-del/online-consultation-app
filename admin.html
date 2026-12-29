@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Vignesh Hospital Online Consultation</title>
+  <link rel="icon" href="favicon-32.png" />
+  <style>
+    :root { --green:#0B4F3A; --deep:#062E22; --gold:#F3DF9B; --cream:#FBF9F4; --line:#e8dcb0; --muted:#6b7280; --red:#b91c1c; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", Arial, sans-serif; background:var(--cream); color:var(--deep); font-size:15px; }
+    header { background:var(--green); color:var(--gold); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    header b { font-size:16px; }
+    header .who { font-size:13px; color:#d1fae5; display:flex; align-items:center; gap:10px; }
+    main { max-width:1000px; margin:0 auto; padding:16px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+    h2 { font-size:17px; margin:0 0 12px; }
+    label { display:block; font-weight:700; font-size:13px; margin:12px 0 4px; }
+    .hint { font-size:12px; color:var(--muted); font-weight:400; margin-top:4px; }
+    input[type=text], input[type=password], input[type=number], input[type=email], input[type=tel], textarea, input[type=search] {
+      width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; font:inherit; background:#fff; }
+    textarea { min-height:84px; resize:vertical; }
+    input:focus, textarea:focus { outline:2px solid var(--green); border-color:var(--green); }
+    button, .btn { font:inherit; font-weight:700; border:0; border-radius:10px; padding:10px 16px; cursor:pointer; text-decoration:none; display:inline-block; }
+    .primary { background:var(--green); color:var(--gold); }
+    .ghost { background:#fff; color:var(--green); border:1px solid var(--green); }
+    .small { padding:6px 10px; font-size:13px; }
+    .wa { background:#16a34a; color:#fff; }
+    button:disabled { opacity:.6; cursor:wait; }
+    .tabs { display:flex; gap:8px; margin-bottom:16px; }
+    .tabs button { background:#fff; border:1px solid var(--line); color:var(--deep); }
+    .tabs button.on { background:var(--green); color:var(--gold); border-color:var(--green); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+    @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+    .switch { display:flex; align-items:center; gap:10px; font-weight:700; margin-top:12px; cursor:pointer; }
+    .switch input { width:20px; height:20px; accent-color:var(--green); }
+    .msg { font-size:14px; font-weight:700; margin-top:10px; }
+    .ok { color:#047857; } .err { color:var(--red); }
+    .hidden { display:none !important; }
+    .stats { display:flex; gap:12px; flex-wrap:wrap; margin:12px 0; }
+    .stat { background:var(--cream); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:13px; }
+    .stat b { font-size:18px; display:block; }
+    .booking { border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; background:#fff; }
+    .booking .top { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .booking .id { font-family:ui-monospace, Consolas, monospace; font-weight:700; }
+    .booking .when { color:var(--muted); font-size:13px; }
+    .booking .concern { font-size:14px; margin:6px 0; color:#374151; }
+    .booking .meta { font-size:13px; color:var(--muted); word-break:break-all; }
+    .booking .actions { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+    .login { max-width:380px; margin:48px auto; }
+    .section-title { font-size:14px; font-weight:800; color:var(--green); margin:20px 0 0; padding-top:14px; border-top:1px solid #f0ead2; }
+    .section-title:first-of-type { border-top:0; padding-top:0; margin-top:4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <b>Vignesh Hospital · Admin</b>
+    <div class="who hidden" id="who"><span id="whoName"></span><button class="ghost small" id="logoutBtn" type="button">Log out</button></div>
+  </header>
+
+  <main>
+    <!-- LOGIN -->
+    <form class="card login hidden" id="loginForm" autocomplete="on">
+      <h2>Admin login</h2>
+      <label for="username">Email / username</label>
+      <input id="username" type="text" autocomplete="username" required />
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <div style="margin-top:16px"><button class="primary" type="submit" id="loginBtn">Log in</button></div>
+      <div class="msg err" id="loginMsg"></div>
+    </form>
+
+    <div class="card hidden" id="setupMsg"></div>
+
+    <!-- PANEL -->
+    <div class="hidden" id="panel">
+      <div class="tabs">
+        <button type="button" class="on" data-tab="bookings">📋 Bookings</button>
+        <button type="button" data-tab="settings">⚙️ Settings</button>
+      </div>
+
+      <section id="tab-bookings" class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">Paid bookings</h2>
+          <button class="ghost small" type="button" id="refreshBtn">↻ Refresh</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="tabs" style="margin:0" id="rangeTabs">
+            <button type="button" class="small on" data-range="today">Today</button>
+            <button type="button" class="small" data-range="week">Last 7 days</button>
+            <button type="button" class="small" data-range="all">All</button>
+          </div>
+          <input type="search" id="search" placeholder="Search name, phone or booking ID" style="flex:1;min-width:200px" />
+        </div>
+        <div class="stats"><div class="stat"><b id="statCount">0</b>bookings</div><div class="stat"><b id="statTotal">₹0</b>received</div></div>
+        <div id="bookingList"></div>
+        <p class="hint">Bookings appear here from the day the admin panel went live. Older payments are in the Cashfree dashboard and the hospital email.</p>
+      </section>
+
+      <form id="tab-settings" class="card hidden">
+        <h2>Site settings</h2>
+        <p class="hint" id="updatedAt"></p>
+
+        <div class="section-title">💰 Consultation fee</div>
+        <label for="fee">Fee for one online consultation (₹)</label>
+        <input id="fee" type="number" min="1" max="10000" step="1" required style="max-width:200px" />
+        <div class="hint">Changes the price everywhere: website, policy page, Cashfree payment and emails. Shows on the site within about a minute.</div>
+
+        <div class="section-title">📅 Online bookings</div>
+        <label class="switch"><input type="checkbox" id="bookingsOpen" /> Accept online bookings</label>
+        <div class="hint">Turn off for leave or holidays. Patients then see the message below and a WhatsApp button instead of the booking form.</div>
+        <div class="grid2">
+          <div><label for="closedMessageTa">Message when paused (Tamil)</label><textarea id="closedMessageTa" maxlength="300"></textarea></div>
+          <div><label for="closedMessageEn">Message when paused (English)</label><textarea id="closedMessageEn" maxlength="300"></textarea></div>
+        </div>
+
+        <div class="section-title">📢 Announcement banner</div>
+        <label class="switch"><input type="checkbox" id="bannerOn" /> Show a banner at the top of the website</label>
+        <div class="grid2">
+          <div><label for="bannerTa">Banner text (Tamil)</label><textarea id="bannerTa" maxlength="300"></textarea></div>
+          <div><label for="bannerEn">Banner text (English)</label><textarea id="bannerEn" maxlength="300"></textarea></div>
+        </div>
+
+        <div class="section-title">📞 Contact</div>
+        <div class="grid2">
+          <div>
+            <label for="whatsapp">Online consultation WhatsApp number</label>
+            <input id="whatsapp" type="tel" inputmode="numeric" maxlength="14" required />
+            <div class="hint">10 digits. Changes every WhatsApp button and number on the site and in emails.</div>
+          </div>
+          <div>
+            <label for="hospitalEmail">Email for new booking alerts</label>
+            <input id="hospitalEmail" type="email" />
+            <div class="hint" id="emailHint">Leave empty to use the email set in Vercel.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px" class="row">
+          <button class="primary" type="submit" id="saveBtn">Save changes</button>
+          <span class="msg" id="saveMsg"></span>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let bookings = [];
+    let range = 'today';
+    let savedFee = null;
+
+    async function api(action, options = {}) {
+      const res = await fetch('/api/admin?a=' + action, {
+        method: options.body ? 'POST' : (options.method || 'GET'),
+        headers: options.body ? { 'content-type': 'application/json' } : {},
+        body: options.body ? JSON.stringify(options.body) : undefined,
+        credentials: 'same-origin'
+      });
+      const data = await res.json().catch(() => ({}));
+      return { status: res.status, data };
+    }
+
+    function show(view) {
+      $('loginForm').classList.toggle('hidden', view !== 'login');
+      $('panel').classList.toggle('hidden', view !== 'panel');
+      $('who').classList.toggle('hidden', view !== 'panel');
+      $('setupMsg').classList.toggle('hidden', view !== 'setup');
+    }
+
+    function setupProblem(error) {
+      $('setupMsg').innerHTML = error === 'no_database'
+        ? '<h2>Database not connected</h2><p>Add Upstash Redis to this project in Vercel (Storage → Upstash for Redis → Connect), then redeploy.</p>'
+        : '<h2>Admin login not set up</h2><p>Add ADMIN_USERNAME and ADMIN_PASSWORD_HASH in Vercel → Settings → Environment Variables, then redeploy.</p>';
+      show('setup');
+    }
+
+    async function start() {
+      const { status, data } = await api('me');
+      if (status === 200) return enterPanel(data.username);
+      if (status === 503) return setupProblem(data.error);
+      show('login');
+      $('username').focus();
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('loginBtn').disabled = true;
+      $('loginMsg').textContent = '';
+      const { status, data } = await api('login', { body: { username: $('username').value, password: $('password').value } });
+      $('loginBtn').disabled = false;
+      $('password').value = '';
+      if (status === 200) return enterPanel(data.username);
+      if (status === 503) return setupProblem(data.error);
+      $('loginMsg').textContent = status === 429 ? 'Too many wrong tries. Please wait 15 minutes and try again.'
+        : status === 401 ? 'Wrong email/username or password.' : 'Could not log in. Please try again.';
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      await api('logout', { body: {} });
+      location.reload();
+    });
+
+    function enterPanel(username) {
+      $('whoName').textContent = username;
+      show('panel');
+      loadBookings();
+      loadSettings();
+    }
+
+    function needLogin(status) {
+      if (status === 401) { show('login'); $('loginMsg').textContent = 'Your login has ended. Please log in again.'; return true; }
+      return false;
+    }
+
+    // Tabs
+    document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('on', x === b));
+      $('tab-bookings').classList.toggle('hidden', b.dataset.tab !== 'bookings');
+      $('tab-settings').classList.toggle('hidden', b.dataset.tab !== 'settings');
+    }));
+
+    // ---------- Bookings ----------
+    const istDay = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const istTime = (d) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+    async function loadBookings() {
+      $('bookingList').innerHTML = '<p class="hint">Loading…</p>';
+      const { status, data } = await api('bookings');
+      if (needLogin(status)) return;
+      if (status !== 200) { $('bookingList').innerHTML = '<p class="msg err">Could not load bookings. Please refresh.</p>'; return; }
+      bookings = data.bookings || [];
+      renderBookings();
+    }
+
+    function renderBookings() {
+      const today = istDay(Date.now());
+      const weekAgo = Date.now() - 7 * 86400000;
+      const q = $('search').value.trim().toLowerCase();
+      const list = bookings.filter((b) => {
+        if (range === 'today' && istDay(b.paidAt) !== today) return false;
+        if (range === 'week' && new Date(b.paidAt).getTime() < weekAgo) return false;
+        if (q && ![b.name, b.phone, b.bookingId, b.orderId, b.email].join(' ').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      $('statCount').textContent = list.length;
+      $('statTotal').textContent = '₹' + list.reduce((sum, b) => sum + (Number(b.amount) || 0), 0).toLocaleString('en-IN');
+      const box = $('bookingList');
+      box.innerHTML = '';
+      if (!list.length) { box.innerHTML = '<p class="hint">No bookings here yet.</p>'; return; }
+      for (const b of list) {
+        const el = document.createElement('div');
+        el.className = 'booking';
+        el.innerHTML = `
+          <div class="top"><span class="id"></span><span class="when"></span></div>
+          <div style="font-weight:800;margin-top:4px" class="name"></div>
+          <div class="concern"></div>
+          <div class="meta"></div>
+          <div class="actions">
+            <a class="btn wa small" target="_blank" rel="noopener">💬 WhatsApp patient</a>
+            <a class="btn primary small doctor" target="_blank" rel="noopener">🎥 Open doctor link</a>
+            <button type="button" class="ghost small copy">📋 Copy patient link</button>
+          </div>`;
+        el.querySelector('.id').textContent = b.bookingId + ' · ₹' + b.amount;
+        el.querySelector('.when').textContent = istTime(b.paidAt);
+        el.querySelector('.name').textContent = b.name + ' · +91 ' + b.phone;
+        el.querySelector('.concern').textContent = b.concern || '';
+        el.querySelector('.meta').textContent = (b.email ? b.email + ' · ' : '') + 'Payment ' + b.orderId + ' · ' + (b.lang === 'en' ? 'English' : 'Tamil');
+        el.querySelector('.wa').href = 'https://wa.me/91' + b.phone;
+        el.querySelector('.doctor').href = b.doctorLink;
+        el.querySelector('.copy').addEventListener('click', (e) => {
+          navigator.clipboard.writeText(b.patientLink).then(() => { e.target.textContent = '✓ Copied'; }, () => prompt('Copy this link:', b.patientLink));
+        });
+        box.appendChild(el);
+      }
+    }
+
+    document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => {
+      range = b.dataset.range;
+      document.querySelectorAll('[data-range]').forEach((x) => x.classList.toggle('on', x === b));
+      renderBookings();
+    }));
+    $('search').addEventListener('input', renderBookings);
+    $('refreshBtn').addEventListener('click', loadBookings);
+
+    // ---------- Settings ----------
+    const FIELDS = ['fee', 'closedMessageTa', 'closedMessageEn', 'bannerTa', 'bannerEn', 'whatsapp', 'hospitalEmail'];
+    const SWITCHES = ['bookingsOpen', 'bannerOn'];
+
+    function fillSettings(s) {
+      FIELDS.forEach((k) => { $(k).value = s[k] == null ? '' : s[k]; });
+      SWITCHES.forEach((k) => { $(k).checked = Boolean(s[k]); });
+      savedFee = Number(s.fee);
+      $('updatedAt').textContent = s.updatedAt ? 'Last saved: ' + istTime(s.updatedAt) : 'Using the original settings (not changed yet).';
+    }
+
+    async function loadSettings() {
+      const { status, data } = await api('settings');
+      if (needLogin(status)) return;
+      if (status !== 200) { $('saveMsg').className = 'msg err'; $('saveMsg').textContent = 'Could not load settings. Please refresh.'; return; }
+      fillSettings(data.settings);
+      if (data.hospitalEmailDefault) $('emailHint').textContent = 'Leave empty to use ' + data.hospitalEmailDefault + ' (set in Vercel).';
+    }
+
+    const ERRORS = {
+      fee: 'The fee must be a whole number from 1 to 10000.',
+      whatsapp: 'Enter a valid 10-digit WhatsApp number.',
+      hospitalEmail: 'The alert email address is not valid.',
+      banner: 'Write the banner text, or switch the banner off.'
+    };
+
+    $('tab-settings').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {};
+      FIELDS.forEach((k) => { body[k] = $(k).value; });
+      SWITCHES.forEach((k) => { body[k] = $(k).checked; });
+      body.fee = Number(body.fee);
+      if (body.fee !== savedFee && !confirm('Change the consultation fee from ₹' + savedFee + ' to ₹' + body.fee + '?\n\nNew bookings will be charged ₹' + body.fee + '. The website, policy page and emails will show the new fee.')) return;
+      if (!body.bookingsOpen && !confirm('Pause online bookings? Patients will not be able to book or pay until you turn it back on.')) return;
+      $('saveBtn').disabled = true;
+      $('saveMsg').textContent = '';
+      const { status, data } = await api('settings', { body });
+      $('saveBtn').disabled = false;
+      if (needLogin(status)) return;
+      if (status === 200) {
+        fillSettings(data.settings);
+        $('saveMsg').className = 'msg ok';
+        $('saveMsg').textContent = '✓ Saved. The website shows the change within about a minute.';
+      } else {
+        $('saveMsg').className = 'msg err';
+        $('saveMsg').textContent = ERRORS[data.error] || 'Could not save. Please try again.';
+      }
+    });
+
+    start();
+  </script>
+</body>
+</html>

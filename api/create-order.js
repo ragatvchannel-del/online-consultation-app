@@ -1,7 +1,9 @@
-// POST /api/create-order — starts a ₹199 Cashfree order for one online consultation.
-// The amount is fixed here on the server; nothing the browser sends can change it.
+// POST /api/create-order — starts a Cashfree order for one online consultation.
+// The amount is the fee saved in the admin panel, set here on the server; nothing the
+// browser sends can change it.
 
-const { FEE, cashfree, cashfreeMode, newOrderId, bookingIdOf, sendJson, validEmail } = require('./_lib');
+const { cashfree, cashfreeMode, newOrderId, bookingIdOf, sendJson, validEmail } = require('./_lib');
+const store = require('./_store');
 
 // Where Cashfree may send the patient back to (the live site, or a Vercel preview for testing)
 function siteOrigin(req) {
@@ -23,6 +25,10 @@ function cleanPhone(value) {
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
 
+  const settings = await store.getSettings({ fresh: true });
+  if (!settings.bookingsOpen) return sendJson(res, 403, { error: 'closed' });
+  const fee = settings.fee;
+
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const name = clean(body.name, 60);
   const phone = cleanPhone(body.phone);
@@ -39,7 +45,7 @@ module.exports = async function handler(req, res) {
   const orderId = newOrderId();
   const order = {
     order_id: orderId,
-    order_amount: FEE,
+    order_amount: fee,
     order_currency: 'INR',
     customer_details: {
       customer_id: 'vic_p' + phone,
@@ -52,7 +58,7 @@ module.exports = async function handler(req, res) {
       notify_url: origin + '/api/cashfree-webhook'
     },
     order_note: 'Online doctor consultation fee',
-    order_tags: { site: 'vigneshhospitals.in', lang, concern }
+    order_tags: { site: 'vigneshhospitals.in', fee: String(fee), lang, concern }
   };
 
   try {
@@ -63,12 +69,13 @@ module.exports = async function handler(req, res) {
       // If Cashfree refuses the free-text concern tag, try once more without it.
       if (error.status !== 400) throw error;
       console.warn('Retrying order without concern tag:', error.message);
-      order.order_tags = { site: 'vigneshhospitals.in', lang };
+      order.order_tags = { site: 'vigneshhospitals.in', fee: String(fee), lang };
       created = await cashfree('/orders', { method: 'POST', body: order });
     }
     return sendJson(res, 200, {
       orderId,
       bookingId: bookingIdOf(orderId),
+      amount: fee,
       paymentSessionId: created.payment_session_id,
       mode: cashfreeMode()
     });

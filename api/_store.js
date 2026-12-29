@@ -1,0 +1,159 @@
+// Storage for the admin panel: site settings and paid bookings, kept in Upstash Redis.
+// Everything that reads or writes stored data goes through this one file, so moving to
+// another database later (for example Supabase) means rewriting only this file.
+//
+// Connection details come from Vercel environment variables, added automatically by the
+// Upstash integration: KV_REST_API_URL + KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_URL +
+// UPSTASH_REDIS_REST_TOKEN). If the database cannot be reached, the site keeps working with
+// the last settings it read, or the defaults below.
+
+const DEFAULT_SETTINGS = Object.freeze({
+  fee: 199,                       // consultation fee in INR
+  bookingsOpen: true,
+  closedMessageTa: 'ஆன்லைன் ஆலோசனை முன்பதிவு தற்காலிகமாக நிறுத்தப்பட்டுள்ளது. விவரங்களுக்கு WhatsApp செய்யவும்.',
+  closedMessageEn: 'Online consultation booking is paused for now. Please message us on WhatsApp for details.',
+  bannerOn: false,
+  bannerTa: '',
+  bannerEn: '',
+  whatsapp: '9851234547',         // online consultation WhatsApp number (10 digits)
+  hospitalEmail: '',              // empty = use the HOSPITAL_EMAIL environment variable
+  updatedAt: ''
+});
+
+const KEYS = {
+  settings: 'vic:settings',
+  bookingIndex: 'vic:bookings',            // sorted set: order id, scored by paid time
+  booking: (orderId) => 'vic:booking:' + orderId,
+  loginFails: (ip) => 'vic:admin:fail:' + ip
+};
+
+function connection() {
+  const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
+  const token = (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+  return url && token ? { url, token } : null;
+}
+
+const storeReady = () => Boolean(connection());
+
+// Runs several Redis commands in one request. Returns their results in order.
+async function redis(commands) {
+  const conn = connection();
+  if (!conn) throw new Error('Upstash is not set up (KV_REST_API_URL / KV_REST_API_TOKEN missing)');
+  const response = await fetch(conn.url + '/pipeline', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + conn.token, 'content-type': 'application/json' },
+    body: JSON.stringify(commands)
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error('Upstash ' + response.status + ': ' + text.slice(0, 200));
+  const results = JSON.parse(text);
+  for (const r of results) if (r && r.error) throw new Error('Upstash: ' + r.error);
+  return results.map((r) => r.result);
+}
+
+// ---------- Settings ----------
+
+let lastGood = null;     // last settings read in this server instance
+let lastReadAt = 0;
+
+function cleanText(value, max) {
+  return String(value == null ? '' : value).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
+}
+
+// Checks and tidies settings sent from the admin panel. Returns { settings } or { error }.
+function validateSettings(input, current) {
+  const s = Object.assign({}, DEFAULT_SETTINGS, current || {});
+  if ('fee' in input) {
+    const fee = Number(input.fee);
+    if (!Number.isInteger(fee) || fee < 1 || fee > 10000) return { error: 'fee' };
+    s.fee = fee;
+  }
+  if ('bookingsOpen' in input) s.bookingsOpen = Boolean(input.bookingsOpen);
+  if ('bannerOn' in input) s.bannerOn = Boolean(input.bannerOn);
+  for (const key of ['closedMessageTa', 'closedMessageEn', 'bannerTa', 'bannerEn']) {
+    if (key in input) s[key] = cleanText(input[key], 300);
+  }
+  if ('whatsapp' in input) {
+    let digits = String(input.whatsapp || '').replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+    if (!/^[6-9]\d{9}$/.test(digits)) return { error: 'whatsapp' };
+    s.whatsapp = digits;
+  }
+  if ('hospitalEmail' in input) {
+    const email = cleanText(input.hospitalEmail, 120);
+    if (email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return { error: 'hospitalEmail' };
+    s.hospitalEmail = email;
+  }
+  if (s.bannerOn && !s.bannerTa && !s.bannerEn) return { error: 'banner' };
+  return { settings: s };
+}
+
+// Current settings. Cached for a few seconds per server instance; never throws.
+async function getSettings({ fresh = false } = {}) {
+  if (!fresh && lastGood && Date.now() - lastReadAt < 5000) return lastGood;
+  if (!storeReady()) return lastGood || { ...DEFAULT_SETTINGS };
+  try {
+    const [raw] = await redis([['GET', KEYS.settings]]);
+    const stored = raw ? JSON.parse(raw) : {};
+    lastGood = Object.assign({}, DEFAULT_SETTINGS, stored);
+    lastReadAt = Date.now();
+    return lastGood;
+  } catch (error) {
+    console.error('Reading settings failed, using last known settings:', error.message);
+    return lastGood || { ...DEFAULT_SETTINGS };
+  }
+}
+
+async function saveSettings(settings) {
+  const toSave = Object.assign({}, settings, { updatedAt: new Date().toISOString() });
+  await redis([['SET', KEYS.settings, JSON.stringify(toSave)]]);
+  lastGood = Object.assign({}, DEFAULT_SETTINGS, toSave);
+  lastReadAt = Date.now();
+  return lastGood;
+}
+
+// ---------- Bookings ----------
+
+// Saves a paid booking once. Repeat calls (page check + webhook) keep the first save.
+async function saveBooking(b) {
+  if (!storeReady()) return false;
+  const record = {
+    orderId: b.orderId, bookingId: b.bookingId, name: b.name, phone: b.phone, email: b.email,
+    concern: b.concern, lang: b.lang, amount: b.amount, paidAt: new Date().toISOString(),
+    patientLink: b.patientLink, doctorLink: b.doctorLink
+  };
+  const [created] = await redis([['SET', KEYS.booking(b.orderId), JSON.stringify(record), 'NX']]);
+  if (created === 'OK') await redis([['ZADD', KEYS.bookingIndex, 'NX', String(Date.now()), b.orderId]]);
+  return created === 'OK';
+}
+
+// Newest bookings first.
+async function listBookings(limit = 300) {
+  const [ids] = await redis([['ZREVRANGE', KEYS.bookingIndex, '0', String(limit - 1)]]);
+  if (!ids || !ids.length) return [];
+  const [rows] = await redis([['MGET', ...ids.map(KEYS.booking)]]);
+  return rows.filter(Boolean).map((r) => JSON.parse(r));
+}
+
+// ---------- Admin login attempts ----------
+
+const MAX_FAILS = 5;
+const BLOCK_SECONDS = 15 * 60;
+
+async function loginBlocked(ip) {
+  const [count] = await redis([['GET', KEYS.loginFails(ip)]]);
+  return Number(count || 0) >= MAX_FAILS;
+}
+
+async function recordLoginFail(ip) {
+  await redis([['INCR', KEYS.loginFails(ip)], ['EXPIRE', KEYS.loginFails(ip), String(BLOCK_SECONDS)]]);
+}
+
+async function clearLoginFails(ip) {
+  await redis([['DEL', KEYS.loginFails(ip)]]);
+}
+
+module.exports = {
+  DEFAULT_SETTINGS, storeReady, getSettings, saveSettings, validateSettings,
+  saveBooking, listBookings, loginBlocked, recordLoginFail, clearLoginFails
+};

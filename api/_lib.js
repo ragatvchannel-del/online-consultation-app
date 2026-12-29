@@ -3,13 +3,14 @@
 // Secrets come only from Vercel environment variables; nothing secret is in this file.
 
 const crypto = require('node:crypto');
+const store = require('./_store');
 
-const FEE = 199;                       // the only amount this site ever charges, in INR
+const FEE = 199;                       // fee of orders made before the fee became an admin setting
 const ORDER_PREFIX = 'vic_';           // this site's orders; the hospital software uses "vh_"
 const ORDER_RE = /^vic_[A-Z2-9]{14}$/;
 const API_VERSION = '2023-08-01';
 const DOCTOR_NAME = 'Dr. R. Ragavendra Balaji';
-const HELP_WHATSAPP = '+91 98512 34547';
+const formatWhatsapp = (digits) => '+91 ' + digits.slice(0, 5) + ' ' + digits.slice(5);
 
 function env(name) {
   const value = (process.env[name] || '').trim();
@@ -85,12 +86,19 @@ function videoLinks(orderId, patientName) {
   };
 }
 
-// The one rule that unlocks a booking: a PAID order of this site, for exactly ₹199 INR.
+// The fee this order was created for. Only our server makes "vic_" orders (with the secret
+// key) and it records the fee in the order's tags; older orders were all ₹199.
+function orderFee(order) {
+  const tagged = Number(order && order.order_tags && order.order_tags.fee);
+  return Number.isInteger(tagged) && tagged > 0 ? tagged : FEE;
+}
+
+// The one rule that unlocks a booking: a PAID order of this site, for its full fee, in INR.
 function isPaidConsultation(order) {
   return Boolean(order) &&
     typeof order.order_id === 'string' && ORDER_RE.test(order.order_id) &&
     order.order_status === 'PAID' &&
-    Number(order.order_amount) === FEE &&
+    Number(order.order_amount) === orderFee(order) &&
     order.order_currency === 'INR';
 }
 
@@ -138,13 +146,13 @@ async function sendEmail({ to, subject, html, text, replyTo, idempotencyKey }) {
   }
 }
 
-function layout(title, bodyHtml) {
+function layout(title, bodyHtml, help) {
   return `<!doctype html><html><body style="margin:0;background:#FBF9F4;font-family:Arial,Helvetica,sans-serif;color:#062E22">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px">
 <div style="background:#0B4F3A;color:#F3DF9B;border-radius:14px 14px 0 0;padding:16px 20px;font-weight:bold;font-size:18px">Vignesh Hospital, Salem</div>
 <div style="background:#ffffff;border:1px solid #e8dcb0;border-top:0;border-radius:0 0 14px 14px;padding:20px">
 <h1 style="font-size:20px;margin:0 0 14px">${escapeHtml(title)}</h1>${bodyHtml}</div>
-<p style="font-size:12px;color:#6b7280;margin-top:14px">Vignesh Hospital, No. 220/135, 2nd Agraharam, Car Street, Salem, Tamil Nadu 636001 · Hospital: +91 96263 61797 · Online consultation WhatsApp: ${HELP_WHATSAPP}<br>
+<p style="font-size:12px;color:#6b7280;margin-top:14px">Vignesh Hospital, No. 220/135, 2nd Agraharam, Car Street, Salem, Tamil Nadu 636001 · Hospital: +91 96263 61797 · Online consultation WhatsApp: ${help}<br>
 Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.</p>
 </div></body></html>`;
 }
@@ -168,7 +176,7 @@ ${button(b.doctorLink, 'Open doctor video link')}
 <p style="font-size:13px;word-break:break-all;color:#374151">Doctor link: ${escapeHtml(b.doctorLink)}</p>
 <div style="font-size:13px;background:#FBF9F4;border:1px solid #e8dcb0;border-radius:10px;padding:12px;margin-top:12px">
 <b>Lobby:</b> open the doctor link first and sign in (Google) → 🛡️ Security → “Enable lobby” → when ${escapeHtml(b.name)} (${escapeHtml(b.bookingId)}) asks to join, tap “Admit”.</div>
-<p style="font-size:13px;word-break:break-all;color:#6b7280">Patient link (already shown to the patient${b.email ? ' and emailed' : ''}): ${escapeHtml(b.patientLink)}</p>`);
+<p style="font-size:13px;word-break:break-all;color:#6b7280">Patient link (already shown to the patient${b.email ? ' and emailed' : ''}): ${escapeHtml(b.patientLink)}</p>`, b.help);
   const text = `New online booking ${b.bookingId}\nPatient: ${b.name}\nPhone: +91 ${b.phone}\n${b.email ? 'Email: ' + b.email + '\n' : ''}${b.concern ? 'Concern: ' + b.concern + '\n' : ''}Payment: ₹${b.amount} paid (Cashfree order ${b.orderId})\n\nDoctor link: ${b.doctorLink}\nPatient link: ${b.patientLink}`;
   return { subject, html, text };
 }
@@ -191,14 +199,14 @@ ${row(ta ? 'பேமெண்ட் எண்' : 'Payment reference', escapeHtm
 ${button(b.patientLink, ta ? 'வீடியோ காலில் இணைய' : 'Join the video call')}
 <p style="font-size:13px;word-break:break-all;color:#374151">${escapeHtml(b.patientLink)}</p>
 <div style="font-size:13px;background:#FBF9F4;border:1px solid #e8dcb0;border-radius:10px;padding:12px;margin-top:12px">${ta
-    ? `லிங்கை திறந்து “Ask to join” அழுத்தவும். டாக்டர் உங்களை அனுமதிக்கும் வரை காத்திருக்கவும். App எதுவும் தேவையில்லை. உதவிக்கு WhatsApp: ${HELP_WHATSAPP}`
-    : `Open the link and tap “Ask to join”, then wait for the doctor to admit you. No app is needed. For help, WhatsApp ${HELP_WHATSAPP}.`}</div>
+    ? `லிங்கை திறந்து “Ask to join” அழுத்தவும். டாக்டர் உங்களை அனுமதிக்கும் வரை காத்திருக்கவும். App எதுவும் தேவையில்லை. உதவிக்கு WhatsApp: ${b.help}`
+    : `Open the link and tap “Ask to join”, then wait for the doctor to admit you. No app is needed. For help, WhatsApp ${b.help}.`}</div>
 <p style="font-size:12px;color:#6b7280">${ta
     ? 'இந்த லிங்கை மற்றவர்களுடன் பகிர வேண்டாம். அவசர நிலைகளில் 108-ஐ அழைக்கவும்.'
-    : 'Please do not share this link. For emergencies, call 108.'} <a href="https://vigneshhospitals.in/policy.html">${ta ? 'கொள்கைகள்' : 'Policies'}</a></p>`);
+    : 'Please do not share this link. For emergencies, call 108.'} <a href="https://vigneshhospitals.in/policy.html">${ta ? 'கொள்கைகள்' : 'Policies'}</a></p>`, b.help);
   const text = ta
-    ? `வணக்கம் ${b.name},\nஉங்கள் ஆன்லைன் ஆலோசனை உறுதிசெய்யப்பட்டது. Booking ID: ${b.bookingId}\nகட்டணம்: ₹${b.amount}\nவீடியோ கால் லிங்க்: ${b.patientLink}\nஉதவிக்கு WhatsApp: ${HELP_WHATSAPP}`
-    : `Hello ${b.name},\nYour online consultation is confirmed. Booking ID: ${b.bookingId}\nFee: ₹${b.amount}\nVideo call link: ${b.patientLink}\nHelp (WhatsApp): ${HELP_WHATSAPP}`;
+    ? `வணக்கம் ${b.name},\nஉங்கள் ஆன்லைன் ஆலோசனை உறுதிசெய்யப்பட்டது. Booking ID: ${b.bookingId}\nகட்டணம்: ₹${b.amount}\nவீடியோ கால் லிங்க்: ${b.patientLink}\nஉதவிக்கு WhatsApp: ${b.help}`
+    : `Hello ${b.name},\nYour online consultation is confirmed. Booking ID: ${b.bookingId}\nFee: ₹${b.amount}\nVideo call link: ${b.patientLink}\nHelp (WhatsApp): ${b.help}`;
   return { subject, html, text };
 }
 
@@ -206,7 +214,9 @@ ${button(b.patientLink, ta ? 'வீடியோ காலில் இணைய
 // makes repeat calls within 24 hours send nothing new. Returns which emails went out.
 async function sendBookingEmails(b) {
   const result = { hospital: false, patient: false };
-  const hospitalTo = (process.env.HOSPITAL_EMAIL || '').trim();
+  const settings = await store.getSettings();
+  b = Object.assign({ help: formatWhatsapp(settings.whatsapp) }, b);
+  const hospitalTo = settings.hospitalEmail || (process.env.HOSPITAL_EMAIL || '').trim();
   const jobs = [];
   if (validEmail(hospitalTo)) {
     const m = hospitalEmail(b);
@@ -224,6 +234,17 @@ async function sendBookingEmails(b) {
   return result;
 }
 
+// Everything that happens once a payment is confirmed (from the page check or the webhook):
+// the emails (sent once) and the booking record for the admin panel (saved once).
+async function recordPaidBooking(order) {
+  const booking = bookingFromOrder(order);
+  const [emailed] = await Promise.all([
+    sendBookingEmails(booking),
+    store.saveBooking(booking).catch((e) => console.error('Saving booking failed', booking.orderId, e.message))
+  ]);
+  return { booking, emailed };
+}
+
 function sendJson(res, status, data) {
   res.statusCode = status;
   res.setHeader('content-type', 'application/json; charset=utf-8');
@@ -232,6 +253,6 @@ function sendJson(res, status, data) {
 }
 
 module.exports = {
-  FEE, ORDER_RE, cashfree, cashfreeMode, newOrderId, bookingIdOf, isPaidConsultation,
-  bookingFromOrder, sendBookingEmails, sendJson, validEmail, hospitalEmail, patientEmail, env
+  FEE, ORDER_RE, cashfree, cashfreeMode, newOrderId, bookingIdOf, isPaidConsultation, orderFee,
+  bookingFromOrder, sendBookingEmails, recordPaidBooking, sendJson, validEmail, hospitalEmail, patientEmail, env
 };

@@ -1035,7 +1035,8 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.paymentSessionId) {
-          if (data.error === 'phone') showPayError('சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும் (← திருத்து).', 'Please enter a valid 10-digit mobile number (← Edit).');
+          if (data.error === 'closed') showPayError('ஆன்லைன் முன்பதிவு தற்போது நிறுத்தப்பட்டுள்ளது. விவரங்களுக்கு WhatsApp 98512 34547-ல் தொடர்பு கொள்ளவும்.', 'Online booking is paused right now. Please WhatsApp 98512 34547 for details.');
+          else if (data.error === 'phone') showPayError('சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும் (← திருத்து).', 'Please enter a valid 10-digit mobile number (← Edit).');
           else if (data.error === 'email') showPayError('மின்னஞ்சல் முகவரி சரியாக இல்லை. சரிசெய்யவும் அல்லது காலியாக விடவும் (← திருத்து).', 'The email address is not valid. Correct it or leave it empty (← Edit).');
           else if (data.error === 'name' || data.error === 'concern') showPayError('உங்கள் பெயர் மற்றும் உடல்நலப் பிரச்சனையை உள்ளிடவும் (← திருத்து).', 'Please enter your name and health concern (← Edit).');
           else showPayError('பேமெண்ட் தொடங்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும் அல்லது WhatsApp 98512 34547-ல் தொடர்பு கொள்ளவும்.', 'Could not start the payment. Please try again in a moment, or WhatsApp 98512 34547.');

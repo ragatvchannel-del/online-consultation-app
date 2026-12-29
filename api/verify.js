@@ -1,8 +1,8 @@
 // GET /api/verify?order_id=vic_... — asks Cashfree whether this order is paid.
-// Only a PAID "vic_" order for exactly ₹199 INR returns the video links.
-// It also sends the booking emails (once; repeats are ignored by Resend).
+// Only a PAID "vic_" order for its full fee in INR returns the video links.
+// It also sends the booking emails and saves the booking for the admin panel (each only once).
 
-const { ORDER_RE, cashfree, isPaidConsultation, bookingFromOrder, sendBookingEmails, sendJson } = require('./_lib');
+const { ORDER_RE, cashfree, isPaidConsultation, recordPaidBooking, sendJson } = require('./_lib');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' });
@@ -22,8 +22,7 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 200, { paid: false, status: order.order_status || 'UNKNOWN' });
   }
 
-  const booking = bookingFromOrder(order);
-  const emailed = await sendBookingEmails(booking);
+  const { booking, emailed } = await recordPaidBooking(order);
   return sendJson(res, 200, {
     paid: true,
     orderId: booking.orderId,
