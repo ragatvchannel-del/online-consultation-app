@@ -1,0 +1,40 @@
+// GET /api/verify?order_id=vic_... — asks Cashfree whether this order is paid.
+// Only a PAID "vic_" order for exactly ₹199 INR returns the video links.
+// It also sends the booking emails (once; repeats are ignored by Resend).
+
+const { ORDER_RE, cashfree, isPaidConsultation, bookingFromOrder, sendBookingEmails, sendJson } = require('./_lib');
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' });
+  const orderId = String((req.query && req.query.order_id) || '');
+  if (!ORDER_RE.test(orderId)) return sendJson(res, 400, { error: 'order_id' });
+
+  let order;
+  try {
+    order = await cashfree('/orders/' + encodeURIComponent(orderId));
+  } catch (error) {
+    if (error.status === 404) return sendJson(res, 404, { paid: false, status: 'NOT_FOUND' });
+    console.error('Verify failed:', orderId, error.message);
+    return sendJson(res, 502, { error: 'gateway' });
+  }
+
+  if (!isPaidConsultation(order)) {
+    return sendJson(res, 200, { paid: false, status: order.order_status || 'UNKNOWN' });
+  }
+
+  const booking = bookingFromOrder(order);
+  const emailed = await sendBookingEmails(booking);
+  return sendJson(res, 200, {
+    paid: true,
+    orderId: booking.orderId,
+    bookingId: booking.bookingId,
+    name: booking.name,
+    phone: booking.phone,
+    amount: booking.amount,
+    room: booking.room,
+    videoLink: booking.videoLink,
+    patientLink: booking.patientLink,
+    doctorLink: booking.doctorLink,
+    emailed
+  });
+};

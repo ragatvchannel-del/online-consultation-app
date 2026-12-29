@@ -1,0 +1,79 @@
+// POST /api/create-order — starts a ₹199 Cashfree order for one online consultation.
+// The amount is fixed here on the server; nothing the browser sends can change it.
+
+const { FEE, cashfree, cashfreeMode, newOrderId, bookingIdOf, sendJson, validEmail } = require('./_lib');
+
+// Where Cashfree may send the patient back to (the live site, or a Vercel preview for testing)
+function siteOrigin(req) {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+  if (host === 'vigneshhospitals.in' || host === 'www.vigneshhospitals.in') return 'https://vigneshhospitals.in';
+  if (/^[a-z0-9-]+\.vercel\.app$/.test(host)) return 'https://' + host;
+  return 'https://vigneshhospitals.in';
+}
+
+const clean = (value, max) => String(value || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+function cleanPhone(value) {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (digits.length > 10 && digits.startsWith('91')) digits = digits.slice(2);
+  if (digits.length > 10 && digits.startsWith('0')) digits = digits.slice(1);
+  return digits;
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
+
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const name = clean(body.name, 60);
+  const phone = cleanPhone(body.phone);
+  const email = clean(body.email, 100);
+  const concern = clean(body.concern, 150);
+  const lang = body.lang === 'en' ? 'en' : 'ta';
+
+  if (name.length < 2) return sendJson(res, 400, { error: 'name' });
+  if (!/^[6-9]\d{9}$/.test(phone)) return sendJson(res, 400, { error: 'phone' });
+  if (email && !validEmail(email)) return sendJson(res, 400, { error: 'email' });
+  if (!concern) return sendJson(res, 400, { error: 'concern' });
+
+  const origin = siteOrigin(req);
+  const orderId = newOrderId();
+  const order = {
+    order_id: orderId,
+    order_amount: FEE,
+    order_currency: 'INR',
+    customer_details: {
+      customer_id: 'vic_p' + phone,
+      customer_name: name,
+      customer_phone: phone,
+      ...(email ? { customer_email: email } : {})
+    },
+    order_meta: {
+      return_url: origin + '/?order_id={order_id}#booking',
+      notify_url: origin + '/api/cashfree-webhook'
+    },
+    order_note: 'Online doctor consultation fee',
+    order_tags: { site: 'vigneshhospitals.in', lang, concern }
+  };
+
+  try {
+    let created;
+    try {
+      created = await cashfree('/orders', { method: 'POST', body: order });
+    } catch (error) {
+      // If Cashfree refuses the free-text concern tag, try once more without it.
+      if (error.status !== 400) throw error;
+      console.warn('Retrying order without concern tag:', error.message);
+      order.order_tags = { site: 'vigneshhospitals.in', lang };
+      created = await cashfree('/orders', { method: 'POST', body: order });
+    }
+    return sendJson(res, 200, {
+      orderId,
+      bookingId: bookingIdOf(orderId),
+      paymentSessionId: created.payment_session_id,
+      mode: cashfreeMode()
+    });
+  } catch (error) {
+    console.error('Create order failed:', error.message);
+    return sendJson(res, 502, { error: 'gateway' });
+  }
+};

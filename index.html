@@ -369,8 +369,8 @@
           உங்கள் உடல்நலத்திற்கான சித்த & ஹோமியோபதி ஆலோசனை — இனி உங்கள் வீட்டிலிருந்தே!
         </h1>
 
-        <p class="text-emerald-100/95 text-sm md:text-base lg:text-lg 2xl:text-xl leading-relaxed max-w-3xl md:max-w-none" data-ta="டாக்டர் R. ராகவேந்திர பாலாஜி அவர்களிடம் தனிப்பட்ட இணையவழி வீடியோ அழைப்பில் உங்கள் உடல்நலப் பிரச்சனைகளை மனம்விட்டுப் பேசி ஆலோசனை பெறுங்கள். பேமெண்ட் முடிந்த உடனேயே WhatsApp-ல் தனிப்பட்ட வீடியோ கால் லிங்க் வரும்." data-en="Get a private video consultation with Dr. R. Ragavendra Balaji. Immediately after payment, both patient and doctor receive the private video call link on WhatsApp — no app download required.">
-          டாக்டர் R. ராகவேந்திர பாலாஜி அவர்களிடம் தனிப்பட்ட இணையவழி வீடியோ அழைப்பில் உங்கள் உடல்நலப் பிரச்சனைகளை மனம்விட்டுப் பேசி ஆலோசனை பெறுங்கள். பேமெண்ட் முடிந்த உடனேயே WhatsApp-ல் தனிப்பட்ட வீடியோ கால் லிங்க் வரும்.
+        <p class="text-emerald-100/95 text-sm md:text-base lg:text-lg 2xl:text-xl leading-relaxed max-w-3xl md:max-w-none" data-ta="டாக்டர் R. ராகவேந்திர பாலாஜி அவர்களிடம் தனிப்பட்ட இணையவழி வீடியோ அழைப்பில் உங்கள் உடல்நலப் பிரச்சனைகளை மனம்விட்டுப் பேசி ஆலோசனை பெறுங்கள். பேமெண்ட் முடிந்த உடனேயே தனிப்பட்ட வீடியோ கால் லிங்க் திரையில் காட்டப்படும்; WhatsApp மற்றும் மின்னஞ்சலிலும் பெறலாம்." data-en="Get a private video consultation with Dr. R. Ragavendra Balaji. Right after payment, your private video call link is shown on screen, and you can also get it on WhatsApp and email. No app download required.">
+          டாக்டர் R. ராகவேந்திர பாலாஜி அவர்களிடம் தனிப்பட்ட இணையவழி வீடியோ அழைப்பில் உங்கள் உடல்நலப் பிரச்சனைகளை மனம்விட்டுப் பேசி ஆலோசனை பெறுங்கள். பேமெண்ட் முடிந்த உடனேயே தனிப்பட்ட வீடியோ கால் லிங்க் திரையில் காட்டப்படும்; WhatsApp மற்றும் மின்னஞ்சலிலும் பெறலாம்.
         </p>
 
         <!-- Key Highlights Pills -->
@@ -581,84 +581,36 @@
             </button>
           </form>
 
-          <!-- ===== STEP 2: PAYMENT ===== -->
+          <!-- ===== STEP 2: PAYMENT (Cashfree) ===== -->
           <div id="step2Panel" class="hidden space-y-5">
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-gray-100">
               <h3 class="text-base sm:text-lg font-extrabold text-emeraldDeep" data-ta="2. பாதுகாப்பான கட்டணம் (₹199)" data-en="2. Secure Payment (₹199)">2. பாதுகாப்பான கட்டணம் (₹199)</h3>
               <button id="backToStep1" type="button" class="shrink-0 text-sm font-bold text-emeraldBrand hover:underline whitespace-nowrap">← <span data-ta="திருத்து" data-en="Edit">திருத்து</span></button>
             </div>
 
-            <!-- Payment method tabs -->
-            <div class="grid grid-cols-2 gap-2" role="tablist">
-              <button type="button" id="payTabQr" data-pay-tab="qr" role="tab" class="pay-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition">UPI / QR</button>
-              <button type="button" id="payTabApp" data-pay-tab="app" role="tab" class="pay-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition">GPay / PhonePe / Paytm</button>
+            <div class="rounded-2xl border-2 border-goldRoyal/50 bg-creamBg p-4 sm:p-6 space-y-4 text-center">
+              <div class="font-bold text-emeraldDeep text-sm sm:text-base">Vignesh Hospital – Online Consultation</div>
+              <div class="text-sm text-gray-700"><span data-ta="கட்டணம்:" data-en="Amount:">கட்டணம்:</span> <strong class="text-2xl text-emeraldBrand align-middle">₹199.00</strong></div>
+              <p class="text-xs sm:text-sm text-gray-600" data-ta="UPI (GPay, PhonePe, Paytm), டெபிட் / கிரெடிட் கார்டு அல்லது நெட் பேங்கிங் மூலம் செலுத்தலாம்." data-en="Pay by UPI (GPay, PhonePe, Paytm), debit / credit card or net banking.">UPI (GPay, PhonePe, Paytm), டெபிட் / கிரெடிட் கார்டு அல்லது நெட் பேங்கிங் மூலம் செலுத்தலாம்.</p>
+              <button id="payBtn" type="button" class="flex items-center justify-center gap-2 w-full py-4 px-4 rounded-xl gold-gradient text-emeraldDeep font-extrabold text-base shadow-xl hover:opacity-95 active:scale-[0.99] transition">
+                🔒 <span data-ta="₹199 பாதுகாப்பாகச் செலுத்து" data-en="Pay ₹199 Securely">₹199 பாதுகாப்பாகச் செலுத்து</span>
+              </button>
+              <p id="payError" class="hidden text-xs sm:text-sm font-semibold text-red-600" role="alert"></p>
+              <p class="text-[11px] text-emerald-700 font-semibold" data-ta="🛡️ பேமெண்ட் Cashfree Payments மூலம் பாதுகாப்பாக நடைபெறும். உங்கள் கார்டு விவரங்கள் அல்லது UPI PIN-ஐ நாங்கள் பார்ப்பதில்லை." data-en="🛡️ Payments are processed securely by Cashfree Payments. We never see your card details or UPI PIN.">🛡️ பேமெண்ட் Cashfree Payments மூலம் பாதுகாப்பாக நடைபெறும். உங்கள் கார்டு விவரங்கள் அல்லது UPI PIN-ஐ நாங்கள் பார்ப்பதில்லை.</p>
             </div>
+            <p class="text-[11px] text-center text-gray-500" data-ta="பணம் செலுத்தியதும் இந்தப் பக்கத்திற்கே திரும்பி வருவீர்கள்; உங்கள் வீடியோ கால் லிங்க் உடனே காட்டப்படும்." data-en="After paying you come back to this page, and your video call link is shown right away.">பணம் செலுத்தியதும் இந்தப் பக்கத்திற்கே திரும்பி வருவீர்கள்; உங்கள் வீடியோ கால் லிங்க் உடனே காட்டப்படும்.</p>
+          </div>
 
-            <!-- TAB: UPI / QR — official Paytm QR (GPay/PhonePe/Paytm all accept a scan of it) -->
-            <div id="payPanelQr" class="pay-panel rounded-2xl border-2 border-goldRoyal/50 bg-creamBg p-4 sm:p-5">
-              <div class="flex flex-col sm:flex-row gap-4 sm:gap-5 items-center sm:items-start">
-                <div class="shrink-0 text-center">
-                  <img src="upi-qr.jpg" alt="Vignesh Hospital Paytm UPI QR" width="831" height="1280" class="w-44 sm:w-40 h-auto rounded-xl border-2 border-goldRoyal shadow-sm bg-white" />
-                  <a href="upi-qr.jpg" download="Vignesh-Hospital-UPI-QR.jpg" class="md:hidden mt-2 inline-flex items-center justify-center gap-1.5 w-44 py-2.5 px-3 rounded-xl gold-gradient text-emeraldDeep font-extrabold text-xs shadow">
-                    ⬇️ <span data-ta="QR-ஐ சேமி" data-en="Save QR">QR-ஐ சேமி</span>
-                  </a>
-                </div>
-                <div class="min-w-0 w-full space-y-2 text-center sm:text-left">
-                  <div class="text-[11px] font-extrabold tracking-wider text-amber-700">UPI / QR CODE</div>
-                  <div class="font-bold text-emeraldDeep text-sm sm:text-base">Vignesh Hospital – Online Consultation</div>
-                  <div class="text-sm text-gray-700"><span data-ta="கட்டணம்:" data-en="Amount:">கட்டணம்:</span> <strong class="text-lg text-emeraldBrand">₹199.00</strong></div>
-                  <div class="text-[11px] text-emerald-700 font-semibold" data-ta="🛡️ பணம் நேரடியாக விக்னேஷ் ஹாஸ்பிடல் கணக்கிற்கு செல்லும்" data-en="🛡️ Payment goes directly to Vignesh Hospital's account">🛡️ பணம் நேரடியாக விக்னேஷ் ஹாஸ்பிடல் கணக்கிற்கு செல்லும்</div>
-                  <!-- Phone steps -->
-                  <div class="md:hidden text-left bg-white rounded-xl border border-gray-200 p-3 space-y-1 text-xs text-gray-700">
-                    <div data-ta="1. “QR-ஐ சேமி” அழுத்தவும் (iPhone: QR-ஐ நீண்ட நேரம் அழுத்தி Save)." data-en="1. Tap “Save QR” (iPhone: long-press the QR and Save).">1. “QR-ஐ சேமி” அழுத்தவும் (iPhone: QR-ஐ நீண்ட நேரம் அழுத்தி Save).</div>
-                    <div data-ta="2. GPay / PhonePe / Paytm → Scan QR → 🖼️ Gallery-ல் சேமித்த QR-ஐ தேர்வு செய்யவும்." data-en="2. GPay / PhonePe / Paytm → Scan QR → pick the saved QR from 🖼️ Gallery.">2. GPay / PhonePe / Paytm → Scan QR → 🖼️ Gallery-ல் சேமித்த QR-ஐ தேர்வு செய்யவும்.</div>
-                    <div data-ta="3. ₹199 உள்ளிட்டு செலுத்தவும்." data-en="3. Enter ₹199 and pay.">3. ₹199 உள்ளிட்டு செலுத்தவும்.</div>
-                  </div>
-                  <!-- Computer steps -->
-                  <div class="hidden md:block text-left bg-white rounded-xl border border-gray-200 p-3 space-y-1 text-xs text-gray-700">
-                    <div data-ta="1. உங்கள் மொபைலில் GPay / PhonePe / Paytm திறந்து இந்த QR-ஐ ஸ்கேன் செய்யவும்." data-en="1. Open GPay / PhonePe / Paytm on your phone and scan this QR.">1. உங்கள் மொபைலில் GPay / PhonePe / Paytm திறந்து இந்த QR-ஐ ஸ்கேன் செய்யவும்.</div>
-                    <div data-ta="2. ₹199 உள்ளிட்டு செலுத்தவும்." data-en="2. Enter ₹199 and pay.">2. ₹199 உள்ளிட்டு செலுத்தவும்.</div>
-                  </div>
-                </div>
-              </div>
+          <!-- ===== CHECKING THE PAYMENT (after coming back from Cashfree) ===== -->
+          <div id="checkPanel" class="hidden py-6 sm:py-10 text-center space-y-4" aria-live="polite">
+            <div id="checkSpinner" class="w-12 h-12 mx-auto rounded-full border-4 border-emeraldBrand/20 border-t-emeraldBrand animate-spin"></div>
+            <p id="checkTitle" class="text-base sm:text-lg font-extrabold text-emeraldDeep"></p>
+            <p id="checkText" class="text-sm text-gray-700 max-w-md mx-auto"></p>
+            <div id="checkActions" class="hidden flex flex-col sm:flex-row gap-2 justify-center max-w-md mx-auto">
+              <button id="checkAgainBtn" type="button" class="flex-1 py-3 px-4 rounded-xl emerald-gradient text-goldSoft font-bold text-sm shadow"><span data-ta="🔄 மீண்டும் சரிபார்" data-en="🔄 Check again">🔄 மீண்டும் சரிபார்</span></button>
+              <button id="retryPayBtn" type="button" class="flex-1 py-3 px-4 rounded-xl gold-gradient text-emeraldDeep font-bold text-sm shadow"><span data-ta="மீண்டும் செலுத்து" data-en="Try payment again">மீண்டும் செலுத்து</span></button>
             </div>
-
-            <!-- TAB: GPay / PhonePe / Paytm — opens the app with UPI ID + fixed ₹199 -->
-            <div id="payPanelApp" class="pay-panel hidden rounded-2xl border-2 border-goldRoyal/50 bg-creamBg p-4 sm:p-5">
-              <div id="payNowBox" class="hidden space-y-3">
-                <a id="payNowBtn" href="#" class="flex items-center justify-center gap-2 w-full py-4 px-4 rounded-xl gold-gradient text-emeraldDeep font-extrabold text-base shadow-xl active:scale-[0.99] transition">
-                  <span>⚡</span>
-                  <span data-ta="இப்போதே ₹199 செலுத்து (Pay Now)" data-en="Pay Now ₹199">இப்போதே ₹199 செலுத்து (Pay Now)</span>
-                </a>
-                <div class="text-center text-[11px] text-gray-500" data-ta="அல்லது உங்கள் App-ஐ நேரடியாகத் தேர்வு செய்யவும்:" data-en="Or choose your app directly:">அல்லது உங்கள் App-ஐ நேரடியாகத் தேர்வு செய்யவும்:</div>
-                <div class="grid grid-cols-3 gap-2 text-xs font-bold">
-                  <a id="payPaytmBtn" href="#" class="flex flex-col items-center justify-center gap-0.5 py-2.5 rounded-xl bg-white border-2 border-sky-400 text-sky-700 shadow-sm">
-                    <span class="text-sm font-extrabold">Paytm</span>
-                    <span class="text-[9px] font-semibold text-emerald-700" data-ta="பரிந்துரை" data-en="Recommended">பரிந்துரை</span>
-                  </a>
-                  <a id="payPhonePeBtn" href="#" class="flex items-center justify-center py-2.5 rounded-xl bg-white border-2 border-violet-400 text-violet-700 shadow-sm text-sm font-extrabold">PhonePe</a>
-                  <a id="payGpayBtn" href="#" class="flex items-center justify-center py-2.5 rounded-xl bg-white border-2 border-blue-300 text-blue-700 shadow-sm text-sm font-extrabold">GPay</a>
-                </div>
-                <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5" data-ta="ℹ️ சில App-கள் (குறிப்பாக GPay) இந்த முறையில் பிழை காட்டலாம். அப்படியானால் Paytm-ஐ பயன்படுத்தவும் அல்லது “UPI / QR” டேப்பில் உள்ள QR-ஐ ஸ்கேன் செய்யவும்." data-en="ℹ️ Some apps (especially GPay) may show an error with this method. If so, use Paytm, or scan the QR in the “UPI / QR” tab.">ℹ️ சில App-கள் (குறிப்பாக GPay) இந்த முறையில் பிழை காட்டலாம். அப்படியானால் Paytm-ஐ பயன்படுத்தவும் அல்லது “UPI / QR” டேப்பில் உள்ள QR-ஐ ஸ்கேன் செய்யவும்.</p>
-              </div>
-              <div id="payNowDesktopMsg" class="hidden text-center text-sm text-gray-700 py-4 space-y-2">
-                <div class="text-3xl">📱</div>
-                <p data-ta="இந்த வசதி மொபைலில் மட்டுமே வேலை செய்யும். கம்ப்யூட்டரில் இருந்தால் “UPI / QR” டேப்பில் உள்ள QR-ஐ உங்கள் மொபைலால் ஸ்கேன் செய்யவும்." data-en="This option works on mobile phones only. On a computer, scan the QR in the “UPI / QR” tab with your phone.">இந்த வசதி மொபைலில் மட்டுமே வேலை செய்யும். கம்ப்யூட்டரில் இருந்தால் “UPI / QR” டேப்பில் உள்ள QR-ஐ உங்கள் மொபைலால் ஸ்கேன் செய்யவும்.</p>
-              </div>
-            </div>
-
-            <!-- Payment proof: UPI transaction ID (UTR) -->
-            <div class="space-y-1.5">
-              <label for="utrInput" class="block text-sm font-extrabold text-emeraldDeep" data-ta="பணம் செலுத்திய பின் UPI Transaction ID (UTR) உள்ளிடவும் *" data-en="After paying, enter the UPI Transaction ID (UTR) *">பணம் செலுத்திய பின் UPI Transaction ID (UTR) உள்ளிடவும் *</label>
-              <input id="utrInput" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="எ.கா: 412345678901" data-ph-ta="எ.கா: 412345678901" data-ph-en="e.g. 412345678901" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-emeraldBrand focus:ring-2 focus:ring-emeraldBrand/20 outline-none text-base sm:text-sm font-mono tracking-wider" />
-              <p class="text-[11px] text-gray-500" data-ta="உங்கள் UPI App-ல் வரும் 12 இலக்க “UPI Ref No / UTR” எண்." data-en="The 12-digit “UPI Ref No / UTR” shown in your UPI app.">உங்கள் UPI App-ல் வரும் 12 இலக்க “UPI Ref No / UTR” எண்.</p>
-              <p id="utrError" class="hidden text-xs font-semibold text-red-600" data-ta="சரியான 12 இலக்க UTR எண்ணை உள்ளிடவும்." data-en="Please enter a valid 12-digit UTR number.">சரியான 12 இலக்க UTR எண்ணை உள்ளிடவும்.</p>
-            </div>
-
-            <button id="completePaymentBtn" type="button" class="w-full py-3.5 px-4 rounded-xl gold-gradient text-emeraldDeep font-extrabold text-sm sm:text-base shadow-lg hover:opacity-95 transition">
-              🔒 <span data-ta="பணம் செலுத்தினேன் — முன்பதிவை உறுதிசெய் (₹199)" data-en="I've Paid — Confirm Booking (₹199)">பணம் செலுத்தினேன் — முன்பதிவை உறுதிசெய் (₹199)</span>
-            </button>
-            <p class="text-[11px] text-center text-gray-500" data-ta="உங்கள் UTR எண்ணை சரிபார்த்த பிறகு டாக்டர் வீடியோ காலில் உங்களை அனுமதிப்பார்." data-en="The doctor verifies your UTR before admitting you to the video call.">உங்கள் UTR எண்ணை சரிபார்த்த பிறகு டாக்டர் வீடியோ காலில் உங்களை அனுமதிப்பார்.</p>
+            <a href="https://wa.me/919851234547" target="_blank" rel="noopener" class="inline-block text-xs font-semibold text-emeraldBrand underline"><span data-ta="உதவிக்கு WhatsApp: 98512 34547" data-en="Need help? WhatsApp 98512 34547">உதவிக்கு WhatsApp: 98512 34547</span></a>
           </div>
 
           <!-- ===== STEP 3: CONFIRMATION + VIDEO LINKS ===== -->
@@ -674,9 +626,9 @@
               <div class="flex justify-between gap-3"><span class="text-gray-600">Booking ID:</span><strong id="bookingIdDisplay" class="text-emeraldDeep font-mono"></strong></div>
               <div class="flex justify-between gap-3"><span class="text-gray-600" data-ta="பெயர்:" data-en="Name:">பெயர்:</span><strong id="confName" class="text-emeraldDeep text-right break-words min-w-0"></strong></div>
               <div class="flex justify-between gap-3"><span class="text-gray-600" data-ta="WhatsApp எண்:" data-en="WhatsApp No:">WhatsApp எண்:</span><strong id="patientPhoneBadge" class="text-emeraldDeep"></strong></div>
-              <div class="flex justify-between gap-3"><span class="text-gray-600">UTR:</span><strong id="confUtr" class="text-emeraldDeep font-mono"></strong></div>
+              <div class="flex justify-between gap-3"><span class="text-gray-600 shrink-0" data-ta="பேமெண்ட் எண்:" data-en="Payment ref:">பேமெண்ட் எண்:</span><strong id="confOrderId" class="text-emeraldDeep font-mono text-xs sm:text-sm text-right break-all min-w-0"></strong></div>
               <div class="flex justify-between gap-3 items-center"><span class="text-gray-600" data-ta="கட்டணம்:" data-en="Fee:">கட்டணம்:</span>
-                <span class="text-right"><strong class="text-emeraldBrand">₹199</strong> <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold" data-ta="சரிபார்ப்பில்" data-en="Verification pending">சரிபார்ப்பில்</span></span>
+                <span class="text-right"><strong class="text-emeraldBrand">₹199</strong> <span class="ml-1 px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[11px] font-bold" data-ta="செலுத்தப்பட்டது ✓" data-en="Paid ✓">செலுத்தப்பட்டது ✓</span></span>
               </div>
             </div>
 
@@ -684,9 +636,10 @@
             <div class="text-center space-y-2">
               <a id="sendDoctorWaBtnMain" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 w-full max-w-md py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition">
                 <span>📲</span>
-                <span data-ta="WhatsApp-ல் உறுதிப்படுத்தவும் (98512 34547)" data-en="Confirm on WhatsApp (98512 34547)">WhatsApp-ல் உறுதிப்படுத்தவும் (98512 34547)</span>
+                <span data-ta="WhatsApp-ல் தெரிவிக்கவும் (98512 34547)" data-en="Message us on WhatsApp (98512 34547)">WhatsApp-ல் தெரிவிக்கவும் (98512 34547)</span>
               </a>
-              <p class="text-[11px] sm:text-xs text-gray-600 max-w-md mx-auto" data-ta="⚠️ இந்த பட்டனை அழுத்தி WhatsApp-ல் Send செய்யவும். அப்போதுதான் டாக்டருக்கு உங்கள் பதிவு, பேமெண்ட் மற்றும் வீடியோ கால் லிங்க் கிடைக்கும்." data-en="⚠️ Tap this button and press Send in WhatsApp. Only then will the doctor receive your booking, payment and video call link.">⚠️ இந்த பட்டனை அழுத்தி WhatsApp-ல் Send செய்யவும். அப்போதுதான் டாக்டருக்கு உங்கள் பதிவு, பேமெண்ட் மற்றும் வீடியோ கால் லிங்க் கிடைக்கும்.</p>
+              <p class="text-[11px] sm:text-xs text-gray-600 max-w-md mx-auto" data-ta="✅ உங்கள் பதிவு மற்றும் வீடியோ கால் லிங்க் மருத்துவமனைக்குத் தானாக மின்னஞ்சலில் அனுப்பப்பட்டது. WhatsApp விருப்பத்திற்குரியது." data-en="✅ Your booking and video call link have been sent to the hospital automatically by email. WhatsApp is optional.">✅ உங்கள் பதிவு மற்றும் வீடியோ கால் லிங்க் மருத்துவமனைக்குத் தானாக மின்னஞ்சலில் அனுப்பப்பட்டது. WhatsApp விருப்பத்திற்குரியது.</p>
+              <p id="patientEmailNote" class="hidden text-[11px] sm:text-xs text-emerald-700 font-semibold max-w-md mx-auto" data-ta="📧 உறுதிப்படுத்தல் மற்றும் லிங்க் உங்கள் மின்னஞ்சலுக்கும் அனுப்பப்பட்டது." data-en="📧 The confirmation and link were also emailed to you.">📧 உறுதிப்படுத்தல் மற்றும் லிங்க் உங்கள் மின்னஞ்சலுக்கும் அனுப்பப்பட்டது.</p>
             </div>
 
             <div class="pt-2 border-t border-gray-100">
@@ -941,7 +894,7 @@
     let currentPatientLink = ''; // room link + patient name + auto "ask to join" (lobby)
     let currentDoctorLink = '';  // room link + doctor name
 
-    // Doctor WhatsApp number that receives every booking (with UTR + video link)
+    // Hospital WhatsApp number for the optional "message us" buttons on the confirmation
     const DOCTOR_WHATSAPP = '9851234547';
 
     // Language Toggle (text + placeholders + <html lang>)
@@ -957,6 +910,7 @@
         el.placeholder = el.getAttribute('data-ph-' + currentLang);
       });
       refreshOpenFaqs();
+      if (window.vicRerender) window.vicRerender();
     });
 
     // Phone inputs: keep digits only, accept pasted "+91 98765 43210"
@@ -1007,11 +961,10 @@
       document.getElementById('summaryPhone').textContent = document.getElementById('patientPhone').value.trim();
       document.getElementById('summaryIssue').textContent = document.getElementById('healthIssue').value.trim();
 
-      // Short, readable booking ID (kept if the patient goes back to edit details)
-      if (!currentBookingId) currentBookingId = 'VH-' + randomCode(6, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
-      document.getElementById('summaryBookingId').textContent = currentBookingId;
+      document.getElementById('summaryBookingId').textContent = currentBookingId || '-';
       document.getElementById('sidePatient').classList.remove('hidden');
-      setupPayNow();
+      payError.classList.add('hidden');
+      setPayBusy(false);
 
       step1Form.classList.add('hidden');
       step2Panel.classList.remove('hidden');
@@ -1026,175 +979,194 @@
       scrollToBooking();
     });
 
-    // ===== UPI PAYMENT (official Paytm QR shown in the page; money goes directly to Vignesh Hospital) =====
-    // Details copied from the hospital's official Paytm QR, plus a fixed amount
-    const UPI_ID = 'paytmqr6zgzem@ptys';
-    const UPI_NAME = 'Paytm';          // same payee name as inside the official QR
-    const CONSULT_FEE = '199.00';      // fixed amount, patient cannot change it
+    // ===== PAYMENT (Cashfree) =====
+    // The server creates the ₹199 order and later asks Cashfree whether it was paid.
+    // The video link is shown only after the server confirms the payment.
+    const payBtn = document.getElementById('payBtn');
+    const payError = document.getElementById('payError');
+    const checkPanel = document.getElementById('checkPanel');
+    const SAVED = 'vicBooking';
+    let currentOrderId = '';
+    const t = (ta, en) => currentLang === 'ta' ? ta : en;
+    const field = id => document.getElementById(id);
 
-    const ua = navigator.userAgent || '';
-    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isAndroid = /Android/i.test(ua);
-    const isMobileDevice = isIOS || isAndroid;
-
-    function upiParams() {
-      return 'pa=' + UPI_ID +
-        '&pn=' + encodeURIComponent(UPI_NAME) +
-        '&am=' + CONSULT_FEE +
-        '&cu=INR' +
-        '&tn=' + encodeURIComponent('Consultation ' + currentBookingId);
+    function showPanel(panel) {
+      [step1Form, step2Panel, checkPanel, step3Panel].forEach(p => p.classList.toggle('hidden', p !== panel));
     }
+    function setPayBusy(busy) {
+      payBtn.disabled = busy;
+      payBtn.classList.toggle('opacity-60', busy);
+      payBtn.classList.toggle('cursor-wait', busy);
+    }
+    function showPayError(ta, en) {
+      window.vicRerender = () => { payError.textContent = t(ta, en); };
+      window.vicRerender();
+      payError.classList.remove('hidden');
+    }
+    // Back button from the Cashfree page: make the button usable again
+    window.addEventListener('pageshow', () => setPayBusy(false));
 
-    // "Pay Now" buttons open the UPI app with UPI ID + ₹199 filled in.
-    // Android: upi:// shows the list of installed UPI apps. iPhone needs each app's own link.
-    // Payment method tabs (UPI / QR  |  GPay / PhonePe / Paytm)
-    function selectPayTab(name) {
-      document.querySelectorAll('.pay-tab').forEach(tab => {
-        const active = tab.dataset.payTab === name;
-        tab.setAttribute('aria-selected', active);
-        tab.classList.toggle('bg-emeraldBrand', active);
-        tab.classList.toggle('text-goldSoft', active);
-        tab.classList.toggle('border-emeraldBrand', active);
-        tab.classList.toggle('bg-gray-50', !active);
-        tab.classList.toggle('text-gray-700', !active);
-        tab.classList.toggle('border-gray-200', !active);
+    function loadCashfree() {
+      if (window.Cashfree) return Promise.resolve(window.Cashfree);
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+        script.onload = () => window.Cashfree ? resolve(window.Cashfree) : reject(new Error('Cashfree SDK'));
+        script.onerror = () => reject(new Error('Cashfree SDK'));
+        document.head.appendChild(script);
       });
-      document.getElementById('payPanelQr').classList.toggle('hidden', name !== 'qr');
-      document.getElementById('payPanelApp').classList.toggle('hidden', name !== 'app');
     }
-    document.querySelectorAll('.pay-tab').forEach(tab => {
-      tab.addEventListener('click', () => selectPayTab(tab.dataset.payTab));
-    });
 
-    function setupPayNow() {
-      const box = document.getElementById('payNowBox');
-      const desktopMsg = document.getElementById('payNowDesktopMsg');
-      if (!isMobileDevice) {          // computers: UPI apps can't open, so start on the QR tab
-        box.classList.add('hidden');
-        desktopMsg.classList.remove('hidden');
-        selectPayTab('qr');
-        return;
-      }
-      desktopMsg.classList.add('hidden');
-      selectPayTab('app');            // phones: start on the Pay Now tab
-      const q = upiParams();
-      const links = {
-        generic: 'upi://pay?' + q,
-        paytm: 'paytmmp://pay?' + q,
-        phonepe: 'phonepe://pay?' + q,
-        gpay: (isIOS ? 'gpay://upi/pay?' : 'tez://upi/pay?') + q
+    payBtn.addEventListener('click', async () => {
+      payError.classList.add('hidden');
+      const details = {
+        name: field('patientName').value.trim(),
+        phone: field('patientPhone').value.trim(),
+        email: field('patientEmail').value.trim(),
+        concern: field('healthIssue').value.trim(),
+        lang: currentLang
       };
-      document.getElementById('payNowBtn').href = isIOS ? links.paytm : links.generic;
-      document.getElementById('payPaytmBtn').href = links.paytm;
-      document.getElementById('payPhonePeBtn').href = links.phonepe;
-      document.getElementById('payGpayBtn').href = links.gpay;
-      box.classList.remove('hidden');
-    }
-
-    const utrInput = document.getElementById('utrInput');
-    const utrError = document.getElementById('utrError');
-
-    function cleanUtr(value) {
-      return value.replace(/\D/g, '').slice(0, 12);
-    }
-    utrInput.addEventListener('input', () => {
-      const cleaned = cleanUtr(utrInput.value);
-      if (cleaned !== utrInput.value) utrInput.value = cleaned;
-      utrError.classList.add('hidden');
-      utrInput.classList.remove('border-red-500');
+      setPayBusy(true);
+      try {
+        const res = await fetch('/api/create-order', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(details)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.paymentSessionId) {
+          if (data.error === 'phone') showPayError('சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும் (← திருத்து).', 'Please enter a valid 10-digit mobile number (← Edit).');
+          else if (data.error === 'email') showPayError('மின்னஞ்சல் முகவரி சரியாக இல்லை. சரிசெய்யவும் அல்லது காலியாக விடவும் (← திருத்து).', 'The email address is not valid. Correct it or leave it empty (← Edit).');
+          else if (data.error === 'name' || data.error === 'concern') showPayError('உங்கள் பெயர் மற்றும் உடல்நலப் பிரச்சனையை உள்ளிடவும் (← திருத்து).', 'Please enter your name and health concern (← Edit).');
+          else showPayError('பேமெண்ட் தொடங்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும் அல்லது WhatsApp 98512 34547-ல் தொடர்பு கொள்ளவும்.', 'Could not start the payment. Please try again in a moment, or WhatsApp 98512 34547.');
+          setPayBusy(false);
+          return;
+        }
+        sessionStorage.setItem(SAVED, JSON.stringify(Object.assign({}, details, { orderId: data.orderId })));
+        const Cashfree = await loadCashfree();
+        const result = await Cashfree({ mode: data.mode }).checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: '_self' });
+        if (result && result.error) {
+          showPayError('பேமெண்ட் பக்கத்தைத் திறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', 'The payment page could not be opened. Please try again.');
+          setPayBusy(false);
+        }
+      } catch (e) {
+        showPayError('இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.', 'Please check your internet connection and try again.');
+        setPayBusy(false);
+      }
     });
 
-    // Cryptographically secure random code (letters + digits, no look-alike characters)
-    function randomCode(length, alphabet = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789') {
-      const out = [];
-      const max = 256 - (256 % alphabet.length); // avoid modulo bias
-      const cryptoObj = window.crypto || window.msCrypto;
-      while (out.length < length) {
-        const bytes = new Uint8Array(length * 2);
-        if (cryptoObj && cryptoObj.getRandomValues) {
-          cryptoObj.getRandomValues(bytes);
-        } else {
-          for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-        }
-        for (const b of bytes) {
-          if (b < max && out.length < length) out.push(alphabet[b % alphabet.length]);
-        }
-      }
-      return out.join('');
+    function savedDetails() {
+      try { return JSON.parse(sessionStorage.getItem(SAVED) || 'null'); } catch (e) { return null; }
+    }
+    // Refill the form after coming back from Cashfree (same browser tab)
+    function restoreDetails() {
+      const saved = savedDetails();
+      if (!saved) return null;
+      field('patientName').value = saved.name || '';
+      field('patientPhone').value = saved.phone || '';
+      field('patientEmail').value = saved.email || '';
+      field('healthIssue').value = saved.concern || '';
+      if (saved.lang && saved.lang !== currentLang) langToggle.click();
+      return saved;
     }
 
-    // Step 2 -> Step 3 (Generate Video Link & WhatsApp URLs)
-    document.getElementById('completePaymentBtn').addEventListener('click', () => {
-      // Payment proof: 12-digit UPI reference number (UTR)
-      if (!/^\d{12}$/.test(utrInput.value)) {
-        utrError.classList.remove('hidden');
-        utrInput.classList.add('border-red-500');
-        utrInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        utrInput.focus({ preventScroll: true });
-        return;
-      }
-      // Long unguessable room code for the video link
-      const roomName = 'VigneshHospital-' + currentBookingId + '-' + randomCode(20);
-      currentVideoLink = 'https://meet.jit.si/' + roomName;
-      buildPersonalLinks();
+    // Ask the server (which asks Cashfree) whether the order is paid.
+    // UPI can take a few seconds to settle, so keep checking for about 15 seconds.
+    async function checkPayment(orderId, attempt = 0) {
+      currentOrderId = orderId;
+      showPanel(checkPanel);
+      setStepTab(2);
+      field('checkSpinner').classList.remove('hidden');
+      field('checkActions').classList.add('hidden');
+      window.vicRerender = () => {
+        field('checkTitle').textContent = t('உங்கள் பேமெண்ட் சரிபார்க்கப்படுகிறது...', 'Checking your payment...');
+        field('checkText').textContent = t('இந்தப் பக்கத்தை மூட வேண்டாம்.', 'Please keep this page open.');
+      };
+      window.vicRerender();
+      let data = null;
+      try {
+        const res = await fetch('/api/verify?order_id=' + encodeURIComponent(orderId), { cache: 'no-store' });
+        data = await res.json();
+      } catch (e) {}
+      if (data && data.paid) return showConfirmed(data);
+      const pending = !data || data.status === 'ACTIVE' || data.error === 'gateway';
+      if (pending && attempt < 5) return setTimeout(() => checkPayment(orderId, attempt + 1), 3000);
 
-      document.getElementById('bookingIdDisplay').textContent = currentBookingId;
-      document.getElementById('confName').textContent = document.getElementById('patientName').value.trim();
-      document.getElementById('confUtr').textContent = utrInput.value;
-      document.getElementById('patientPhoneBadge').textContent = '+91 ' + document.getElementById('patientPhone').value.trim();
-      document.getElementById('patientVideoLinkText').textContent = currentVideoLink;
-      document.getElementById('doctorVideoLinkText').textContent = currentVideoLink;
-      document.getElementById('modalRoomLabel').textContent = 'Room ID: ' + roomName;
-      document.getElementById('modalLaunchLink').href = currentDoctorLink;
+      field('checkSpinner').classList.add('hidden');
+      field('checkActions').classList.remove('hidden');
+      window.vicRerender = () => {
+        field('checkTitle').textContent = t('பேமெண்ட் உறுதியாகவில்லை', 'Payment not confirmed');
+        field('checkText').textContent = pending
+          ? t('உங்கள் பேமெண்ட் இன்னும் உறுதியாகவில்லை. பணம் கழிக்கப்பட்டிருந்தால், சில நிமிடங்கள் கழித்து “மீண்டும் சரிபார்” அழுத்தவும் அல்லது பேமெண்ட் எண் ' + orderId + ' உடன் WhatsApp செய்யவும். பணம் கழிக்கப்படவில்லை என்றால் மீண்டும் செலுத்தலாம்.',
+              'Your payment is not confirmed yet. If money was deducted, tap “Check again” in a few minutes or WhatsApp us with payment ref ' + orderId + '. If no money was deducted, you can try the payment again.')
+          : t('பேமெண்ட் முடியவில்லை அல்லது ரத்து செய்யப்பட்டது. மீண்டும் செலுத்தலாம்.', 'The payment was not completed or was cancelled. You can try again.');
+      };
+      window.vicRerender();
+    }
 
-      updateWhatsappLinks();
+    function showConfirmed(data) {
+      window.vicRerender = null;
+      const saved = savedDetails() || {};
+      currentOrderId = data.orderId;
+      currentBookingId = data.bookingId;
+      currentVideoLink = data.videoLink;
+      currentPatientLink = data.patientLink;
+      currentDoctorLink = data.doctorLink;
 
-      step2Panel.classList.add('hidden');
-      step3Panel.classList.remove('hidden');
+      field('bookingIdDisplay').textContent = data.bookingId;
+      field('confName').textContent = data.name;
+      field('confOrderId').textContent = data.orderId;
+      field('patientPhoneBadge').textContent = '+91 ' + data.phone;
+      field('patientVideoLinkText').textContent = data.videoLink;
+      field('doctorVideoLinkText').textContent = data.videoLink;
+      field('modalRoomLabel').textContent = 'Room ID: ' + data.room;
+      field('modalLaunchLink').href = data.doctorLink;
+      field('patientEmailNote').classList.toggle('hidden', !(data.emailed && data.emailed.patient));
+
+      field('summaryName').textContent = data.name;
+      field('summaryPhone').textContent = data.phone;
+      field('summaryIssue').textContent = saved.concern || '-';
+      field('summaryBookingId').textContent = data.bookingId;
+      field('sidePatient').classList.remove('hidden');
+
+      updateWhatsappLinks(data.name, data.phone, saved.concern || '');
+      showPanel(step3Panel);
       setStepTab(3);
+      scrollToBooking();
+    }
+
+    field('checkAgainBtn').addEventListener('click', () => checkPayment(currentOrderId));
+    field('retryPayBtn').addEventListener('click', () => {
+      const saved = restoreDetails();
+      if (!saved) { resetBooking(); return; }
+      field('summaryName').textContent = saved.name;
+      field('summaryPhone').textContent = saved.phone;
+      field('summaryIssue').textContent = saved.concern;
+      field('sidePatient').classList.remove('hidden');
+      if (location.search) history.replaceState(null, '', location.pathname + '#booking');
+      payError.classList.add('hidden');
+      setPayBusy(false);
+      showPanel(step2Panel);
+      setStepTab(2);
       scrollToBooking();
     });
 
-    // Jitsi reads settings from the part of the link after "#". Values are JSON, so names are quoted.
-    // - prejoinConfig.enabled: show the camera/mic check screen before joining
-    // - lobby.autoKnock: when the doctor has the lobby on, the patient asks to join automatically
-    // - userInfo.displayName: the name the doctor sees in the "wants to join" request
-    function jitsiLink(settings) {
-      const hash = Object.entries(settings)
-        .map(([key, value]) => key + '=' + encodeURIComponent(JSON.stringify(value)))
-        .join('&');
-      return currentVideoLink + '#' + hash;
-    }
-    function buildPersonalLinks() {
-      if (!currentVideoLink) return;
-      const pName = document.getElementById('patientName').value.trim() || 'Patient';
-      currentPatientLink = jitsiLink({
-        'config.prejoinConfig.enabled': true,
-        'config.lobby.autoKnock': true,
-        'userInfo.displayName': pName + ' - ' + currentBookingId
-      });
-      currentDoctorLink = jitsiLink({
-        'config.prejoinConfig.enabled': true,
-        'userInfo.displayName': 'Dr. R. Ragavendra Balaji'
-      });
+    function updateWhatsappLinks(pName, pPhone, issue) {
+      const patientMsg = 'வணக்கம் ' + pName + '!\n\nவிக்னேஷ் ஹாஸ்பிடல் (சேலம்) ஆன்லைன் மருத்துவ ஆலோசனை பதிவு உறுதியானது.\nBooking ID: ' + currentBookingId + '\nகட்டணம்: ₹199 (Payment: ' + currentOrderId + ')\nமருத்துவர்: டாக்டர் R. ராகவேந்திர பாலாஜி\n\nநேரடி வீடியோ காலில் இணைய:\n' + currentPatientLink + '\n\n⏳ லிங்கை திறந்த பின் "Ask to join" அழுத்தவும். டாக்டர் உங்களை அனுமதிக்கும் வரை சிறிது நேரம் காத்திருக்கவும்.';
+      field('sendPatientWaBtn').href = 'https://wa.me/91' + pPhone + '?text=' + encodeURIComponent(patientMsg);
+
+      const doctorMsg = '🔔 புதிய ஆன்லைன் ஆலோசனை (' + currentBookingId + ')\n\nநோயாளி: ' + pName + '\nWhatsApp: +91 ' + pPhone + (issue ? '\nபிரச்சனை: ' + issue : '') + '\n\n💰 பேமெண்ட்: ₹199 ஆன்லைனில் செலுத்தப்பட்டது (Cashfree) ✅\nPayment: ' + currentOrderId + '\n\nடாக்டர் வீடியோ கால் லிங்க்:\n' + currentDoctorLink + '\n\n🔒 லாபி (Lobby) ஆன் செய்ய:\n1. லிங்கை திறந்து Google மூலம் Sign in செய்யவும்\n2. 🛡️ Security பட்டன் → "Enable lobby" ஆன் செய்யவும்\n3. நோயாளி ' + pName + ' (' + currentBookingId + ') கோரிக்கை வந்ததும் "Admit" அழுத்தவும்';
+      const doctorWaLink = 'https://wa.me/91' + DOCTOR_WHATSAPP + '?text=' + encodeURIComponent(doctorMsg);
+      field('sendDoctorWaBtn').href = doctorWaLink;
+      field('sendDoctorWaBtnMain').href = doctorWaLink;
     }
 
-    function updateWhatsappLinks() {
-      if (!currentVideoLink) return;
-      buildPersonalLinks();
-      const pName = document.getElementById('patientName').value.trim();
-      const pPhone = document.getElementById('patientPhone').value.trim();
-      const issue = document.getElementById('healthIssue').value.trim();
-      const docPhone = DOCTOR_WHATSAPP;
-      const utr = utrInput.value.trim();
-
-      const patientMsg = `வணக்கம் ${pName}!\n\nவிக்னேஷ் ஹாஸ்பிடல் (சேலம்) ஆன்லைன் மருத்துவ ஆலோசனை பதிவு உறுதியானது.\nBooking ID: ${currentBookingId}\nUPI UTR: ${utr} (₹199)\nமருத்துவர்: டாக்டர் R. ராகவேந்திர பாலாஜி\n\nநேரடி வீடியோ காலில் இணைய:\n${currentPatientLink}\n\n⏳ லிங்கை திறந்த பின் "Ask to join" அழுத்தவும். டாக்டர் உங்களை அனுமதிக்கும் வரை சிறிது நேரம் காத்திருக்கவும்.`;
-      document.getElementById('sendPatientWaBtn').href = `https://wa.me/91${pPhone}?text=${encodeURIComponent(patientMsg)}`;
-
-      const doctorMsg = `🔔 புதிய ஆன்லைன் ஆலோசனை (${currentBookingId})\n\nநோயாளி: ${pName}\nWhatsApp: +91 ${pPhone}\nபிரச்சனை: ${issue}\n\n💰 பேமெண்ட்: ₹199 UPI\nUTR: ${utr}\n⚠️ Paytm Business App-ல் இந்த UTR-க்கு ₹199 வந்ததா என சரிபார்த்த பின்பே நோயாளியை அனுமதிக்கவும்.\n\nடாக்டர் வீடியோ கால் லிங்க்:\n${currentDoctorLink}\n\n🔒 லாபி (Lobby) ஆன் செய்ய:\n1. லிங்கை திறந்து Google மூலம் Sign in செய்யவும்\n2. 🛡️ Security பட்டன் → "Enable lobby" ஆன் செய்யவும்\n3. நோயாளி ${pName} (${currentBookingId}) கோரிக்கை வந்ததும் "Admit" அழுத்தவும்`;
-      const doctorWaLink = `https://wa.me/91${docPhone}?text=${encodeURIComponent(doctorMsg)}`;
-      document.getElementById('sendDoctorWaBtn').href = doctorWaLink;
-      document.getElementById('sendDoctorWaBtnMain').href = doctorWaLink;
+    // Coming back from Cashfree: ?order_id=vic_... in the address
+    const returnedOrderId = new URLSearchParams(location.search).get('order_id') || '';
+    if (/^vic_[A-Z2-9]{14}$/.test(returnedOrderId)) {
+      restoreDetails();
+      checkPayment(returnedOrderId);
+      bookingSection.scrollIntoView({ block: 'start' });
     }
 
     // Copy link — works on https and also when the page is opened as a local file
@@ -1245,17 +1217,19 @@
     });
 
     function resetBooking() {
-      step3Panel.classList.add('hidden');
-      step1Form.classList.remove('hidden');
+      showPanel(step1Form);
       step1Form.reset();
       currentBookingId = '';
+      currentOrderId = '';
       currentVideoLink = '';
       currentPatientLink = '';
       currentDoctorLink = '';
-      utrInput.value = '';
+      window.vicRerender = null;
+      sessionStorage.removeItem(SAVED);
+      if (location.search) history.replaceState(null, '', location.pathname + '#booking');
       document.getElementById('sidePatient').classList.add('hidden');
-      utrError.classList.add('hidden');
-      utrInput.classList.remove('border-red-500');
+      payError.classList.add('hidden');
+      setPayBusy(false);
       setStepTab(1);
       scrollToBooking();
     }
