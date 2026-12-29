@@ -1256,6 +1256,7 @@
     // ===== Install as app (PWA) =====
     const installAppBtn = document.getElementById('installAppBtn');
     const iosInstallModal = document.getElementById('iosInstallModal');
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     let deferredInstall = null;
     function showInstallBtn(show) {
