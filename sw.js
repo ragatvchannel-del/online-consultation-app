@@ -1,6 +1,6 @@
 // Service worker: makes the site installable as an app and lets it open on a weak connection.
 // Bump CACHE when files change so old copies are cleared.
-const CACHE = 'vh-consult-v3';
+const CACHE = 'vh-consult-v4';
 const CORE = [
   './', './index.html', './policy.html', './manifest.webmanifest',
   './logo.png', './favicon-32.png', './favicon-192.png', './icon-512.png',
@@ -23,8 +23,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   const url = new URL(req.url);
-  // Payment checks must always reach the server, never a saved copy
-  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  // Payment checks and video links must always reach the server, never a saved copy
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname === '/join') return;
   event.respondWith(
     fetch(req)
       .then(res => {

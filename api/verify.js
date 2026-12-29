@@ -30,10 +30,9 @@ module.exports = async function handler(req, res) {
     name: booking.name,
     phone: booking.phone,
     amount: booking.amount,
-    room: booking.room,
-    videoLink: booking.videoLink,
+    // Only the patient's own link. The doctor link (room owner) goes to the hospital email
+    // and the admin panel, never to the patient's browser.
     patientLink: booking.patientLink,
-    doctorLink: booking.doctorLink,
     emailed
   });
 };

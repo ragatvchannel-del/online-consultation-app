@@ -65,9 +65,43 @@ function randomCode(length) {
 const newOrderId = () => ORDER_PREFIX + randomCode(14);
 const bookingIdOf = (orderId) => 'VIC-' + orderId.slice(4, 10);
 
-// The video room is derived from the order with a server secret, so the page, the webhook
-// and the emails always agree on it, it cannot be guessed, and nothing needs to be stored.
-function videoLinks(orderId, patientName) {
+// ---------- Video links ----------
+// Every booking gets two links on this site: /join?o=<order>&w=p (patient) and &w=d (doctor),
+// signed with a server secret so they cannot be guessed or changed. Opening one checks with
+// Cashfree that the booking is paid, then opens the booking's private Daily room
+// (api/join.js). Links work for LINK_DAYS days after the order was made.
+const LINK_DAYS = 30;
+
+function joinKey(orderId, who) {
+  return crypto.createHmac('sha256', env('CASHFREE_SECRET_KEY')).update('join:' + who + ':' + orderId).digest('base64url').slice(0, 16);
+}
+
+function joinKeyOk(orderId, who, key) {
+  const a = Buffer.from(String(key || ''));
+  const b = Buffer.from(joinKey(orderId, who));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+const dailyRoomName = (orderId) => 'vic-' + orderId.slice(4).toLowerCase();
+
+// The site the order was made from (live site, or a Vercel preview while testing).
+function siteOriginOf(order) {
+  try {
+    const host = new URL(order.order_meta.return_url).host.toLowerCase();
+    if (host === 'vigneshhospitals.in' || host === 'www.vigneshhospitals.in') return 'https://vigneshhospitals.in';
+    if (/^[a-z0-9-]+\.vercel\.app$/.test(host)) return 'https://' + host;
+  } catch {}
+  return 'https://vigneshhospitals.in';
+}
+
+function videoLinks(orderId, origin) {
+  const link = (who) => origin + '/join?o=' + orderId + '&w=' + who + '&k=' + joinKey(orderId, who);
+  const patientLink = link('p');
+  return { room: dailyRoomName(orderId), videoLink: patientLink, patientLink, doctorLink: link('d') };
+}
+
+// Jitsi room for the same booking: used only if Daily is not set up (DAILY_API_KEY/DAILY_DOMAIN).
+function jitsiLinks(orderId, patientName) {
   const digest = crypto.createHmac('sha256', env('CASHFREE_SECRET_KEY')).update('room:' + orderId).digest('base64url');
   const room = 'VigneshHospital-' + bookingIdOf(orderId) + '-' + digest.replace(/[^A-Za-z0-9]/g, '').slice(0, 22);
   const base = 'https://meet.jit.si/' + room;
@@ -115,7 +149,7 @@ function bookingFromOrder(order) {
     concern: String(tags.concern || ''),
     lang: tags.lang === 'en' ? 'en' : 'ta',
     amount: Number(order.order_amount),
-    ...videoLinks(order.order_id, name)
+    ...videoLinks(order.order_id, siteOriginOf(order))
   };
 }
 
@@ -175,7 +209,7 @@ ${row('Cashfree order', escapeHtml(b.orderId))}
 ${button(b.doctorLink, 'Open doctor video link')}
 <p style="font-size:13px;word-break:break-all;color:#374151">Doctor link: ${escapeHtml(b.doctorLink)}</p>
 <div style="font-size:13px;background:#FBF9F4;border:1px solid #e8dcb0;border-radius:10px;padding:12px;margin-top:12px">
-<b>Lobby:</b> open the doctor link first and sign in (Google) → 🛡️ Security → “Enable lobby” → when ${escapeHtml(b.name)} (${escapeHtml(b.bookingId)}) asks to join, tap “Admit”.</div>
+<b>Video call:</b> open the doctor link at the consultation time (no sign-in needed). It is a private room: only ${escapeHtml(b.name)} (${escapeHtml(b.bookingId)}) with the patient link, and you with this link, can enter. Links work for ${LINK_DAYS} days after payment. The doctor link is also in the admin panel.</div>
 <p style="font-size:13px;word-break:break-all;color:#6b7280">Patient link (already shown to the patient${b.email ? ' and emailed' : ''}): ${escapeHtml(b.patientLink)}</p>`, b.help);
   const text = `New online booking ${b.bookingId}\nPatient: ${b.name}\nPhone: +91 ${b.phone}\n${b.email ? 'Email: ' + b.email + '\n' : ''}${b.concern ? 'Concern: ' + b.concern + '\n' : ''}Payment: ₹${b.amount} paid (Cashfree order ${b.orderId})\n\nDoctor link: ${b.doctorLink}\nPatient link: ${b.patientLink}`;
   return { subject, html, text };
@@ -199,8 +233,8 @@ ${row(ta ? 'பேமெண்ட் எண்' : 'Payment reference', escapeHtm
 ${button(b.patientLink, ta ? 'வீடியோ காலில் இணைய' : 'Join the video call')}
 <p style="font-size:13px;word-break:break-all;color:#374151">${escapeHtml(b.patientLink)}</p>
 <div style="font-size:13px;background:#FBF9F4;border:1px solid #e8dcb0;border-radius:10px;padding:12px;margin-top:12px">${ta
-    ? `லிங்கை திறந்து “Ask to join” அழுத்தவும். டாக்டர் உங்களை அனுமதிக்கும் வரை காத்திருக்கவும். App எதுவும் தேவையில்லை. உதவிக்கு WhatsApp: ${b.help}`
-    : `Open the link and tap “Ask to join”, then wait for the doctor to admit you. No app is needed. For help, WhatsApp ${b.help}.`}</div>
+    ? `ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து “Join” அழுத்தவும். டாக்டர் உங்களுடன் இணைவார். App எதுவும் தேவையில்லை. இந்த லிங்க் பணம் செலுத்திய நாளிலிருந்து ${LINK_DAYS} நாட்கள் வேலை செய்யும். உதவிக்கு WhatsApp: ${b.help}`
+    : `At your consultation time, open the link, allow camera and microphone, and tap “Join”. The doctor will join you. No app is needed. The link works for ${LINK_DAYS} days after payment. For help, WhatsApp ${b.help}.`}</div>
 <p style="font-size:12px;color:#6b7280">${ta
     ? 'இந்த லிங்கை மற்றவர்களுடன் பகிர வேண்டாம். அவசர நிலைகளில் 108-ஐ அழைக்கவும்.'
     : 'Please do not share this link. For emergencies, call 108.'} <a href="https://vigneshhospitals.in/policy.html">${ta ? 'கொள்கைகள்' : 'Policies'}</a></p>`, b.help);
@@ -253,6 +287,6 @@ function sendJson(res, status, data) {
 }
 
 module.exports = {
-  FEE, ORDER_RE, cashfree, cashfreeMode, newOrderId, bookingIdOf, isPaidConsultation, orderFee,
+  FEE, ORDER_RE, LINK_DAYS, joinKeyOk, dailyRoomName, jitsiLinks, DOCTOR_NAME, cashfree, cashfreeMode, newOrderId, bookingIdOf, isPaidConsultation, orderFee,
   bookingFromOrder, sendBookingEmails, recordPaidBooking, sendJson, validEmail, hospitalEmail, patientEmail, env
 };
