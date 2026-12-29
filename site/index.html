@@ -303,6 +303,27 @@
     ::selection { background: #F3DF9B; color: #062E22; }
     :focus-visible { outline: 2px solid #D4AF37; outline-offset: 3px; border-radius: 6px; }
 
+    /* ===== Health concerns: raised (embossed) cards; the ones in the middle of the screen light up ===== */
+    .concern {
+      position: relative; overflow: hidden; border: 1px solid rgba(212, 175, 55, .45);
+      background: linear-gradient(145deg, #FFFFFF 0%, #FBF9F4 60%, #F1EEE4 100%);
+      box-shadow: inset 2px 2px 3px #fff, inset -2px -2px 5px rgba(120, 95, 30, .16), -5px -5px 12px #fff, 6px 8px 18px rgba(70, 60, 30, .20);
+    }
+    .concern::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #C59B27, #F3DF9B, #C59B27); opacity: .55; transition: opacity .35s ease; }
+    .concern h3 { text-shadow: 0 1px 0 #fff, 0 2px 3px rgba(0, 0, 0, .14); }
+    .concern-icon {
+      width: 3.5rem; height: 3.5rem; border-radius: 1rem; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, #FFFFFF, #F1EEE4); border: 1px solid rgba(212, 175, 55, .5);
+      box-shadow: inset 1px 1px 2px #fff, inset -2px -2px 4px rgba(120, 95, 30, .18), 3px 4px 8px rgba(70, 60, 30, .22);
+    }
+    .concern, .js-reveal .concern.reveal { transition: opacity .6s ease, transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease, border-color .4s ease; transition-delay: var(--d, 0ms); }
+    .concern.lit, .concern:hover, .js-reveal .concern.reveal.in.lit, .js-reveal .concern.reveal.in:hover {
+      transform: translateY(-4px) scale(1.012); transition-delay: 0ms; border-color: #D4AF37;
+      box-shadow: inset 2px 2px 3px #fff, inset -2px -2px 6px rgba(160, 125, 30, .24), 0 0 0 2px rgba(212, 175, 55, .65), 0 14px 30px rgba(150, 115, 25, .34);
+    }
+    .concern.lit::before, .concern:hover::before { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .concern, .concern.lit, .concern:hover { transform: none !important; transition: none !important; } }
+
     /* ===== Booking card (popup) ===== */
     #bookingModal { position: fixed; inset: 0; margin: auto; width: min(32rem, calc(100vw - 1.5rem)); height: fit-content; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; overflow: visible; outline: none; z-index: 60; }
     #bookingModal::backdrop { background: rgba(3, 24, 18, .72); }
@@ -465,39 +486,39 @@
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 xl:gap-6">
-      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
-        <div class="text-2xl mb-2">🦴</div>
-        <h3 class="font-bold text-emeraldDeep text-base" data-ta="மூட்டு, முதுகு, கழுத்து வலி" data-en="Joint, Back & Neck Pain">மூட்டு, முதுகு, கழுத்து வலி</h3>
+      <div class="concern rounded-2xl p-5 md:p-6">
+        <div class="concern-icon text-2xl mb-3" aria-hidden="true">🦴</div>
+        <h3 class="font-extrabold text-emeraldDeep text-base md:text-lg" data-ta="மூட்டு, முதுகு, கழுத்து வலி" data-en="Joint, Back & Neck Pain">மூட்டு, முதுகு, கழுத்து வலி</h3>
         <p class="text-sm text-gray-600 mt-2" data-ta="மூட்டு வலி, முதுகு வலி, கழுத்து வலி, உடல் வலி, தலைவலி தொடர்பான ஆலோசனை." data-en="Consultation for joint pain, back pain, neck pain, body aches, and headaches.">மூட்டு வலி, முதுகு வலி, கழுத்து வலி, உடல் வலி, தலைவலி தொடர்பான ஆலோசனை.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
-        <div class="text-2xl mb-2">🤧</div>
-        <h3 class="font-bold text-emeraldDeep text-base" data-ta="சளி, இருமல், சைனஸ்" data-en="Cold, Cough & Sinus">சளி, இருமல், சைனஸ்</h3>
+      <div class="concern rounded-2xl p-5 md:p-6">
+        <div class="concern-icon text-2xl mb-3" aria-hidden="true">🤧</div>
+        <h3 class="font-extrabold text-emeraldDeep text-base md:text-lg" data-ta="சளி, இருமல், சைனஸ்" data-en="Cold, Cough & Sinus">சளி, இருமல், சைனஸ்</h3>
         <p class="text-sm text-gray-600 mt-2" data-ta="அடிக்கடி சளி, இருமல், சைனஸ், மூக்கடைப்பு, தொண்டை வலி தொடர்பான ஆலோசனை." data-en="Recurring cold, cough, sinusitis, nasal congestion, and throat discomfort.">அடிக்கடி சளி, இருமல், சைனஸ், மூக்கடைப்பு, தொண்டை வலி தொடர்பான ஆலோசனை.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
-        <div class="text-2xl mb-2">🌿</div>
-        <h3 class="font-bold text-emeraldDeep text-base" data-ta="செரிமானம், மலச்சிக்கல், மூலநோய்" data-en="Digestion, Constipation & Piles">செரிமானம், மலச்சிக்கல், மூலநோய்</h3>
+      <div class="concern rounded-2xl p-5 md:p-6">
+        <div class="concern-icon text-2xl mb-3" aria-hidden="true">🌿</div>
+        <h3 class="font-extrabold text-emeraldDeep text-base md:text-lg" data-ta="செரிமானம், மலச்சிக்கல், மூலநோய்" data-en="Digestion, Constipation & Piles">செரிமானம், மலச்சிக்கல், மூலநோய்</h3>
         <p class="text-sm text-gray-600 mt-2" data-ta="வயிற்று உபாதைகள், செரிமானப் பிரச்சனைகள், மலச்சிக்கல், மூலநோய், தோல் பிரச்சனைகள்." data-en="Digestive issues, constipation, piles, and skin-related concerns.">வயிற்று உபாதைகள், செரிமானப் பிரச்சனைகள், மலச்சிக்கல், மூலநோய், தோல் பிரச்சனைகள்.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
-        <div class="text-2xl mb-2">🩺</div>
-        <h3 class="font-bold text-emeraldDeep text-base" data-ta="சர்க்கரை நோய் & இரத்த அழுத்தம்" data-en="Diabetes & Blood Pressure">சர்க்கரை நோய் & இரத்த அழுத்தம்</h3>
+      <div class="concern rounded-2xl p-5 md:p-6">
+        <div class="concern-icon text-2xl mb-3" aria-hidden="true">🩺</div>
+        <h3 class="font-extrabold text-emeraldDeep text-base md:text-lg" data-ta="சர்க்கரை நோய் & இரத்த அழுத்தம்" data-en="Diabetes & Blood Pressure">சர்க்கரை நோய் & இரத்த அழுத்தம்</h3>
         <p class="text-sm text-gray-600 mt-2" data-ta="சர்க்கரை நோய் மற்றும் இரத்த அழுத்தம் மேலாண்மை தொடர்பான வழிகாட்டுதல்." data-en="Guidance and supportive consultation for diabetes and blood pressure care.">சர்க்கரை நோய் மற்றும் இரத்த அழுத்தம் மேலாண்மை தொடர்பான வழிகாட்டுதல்.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
-        <div class="text-2xl mb-2">🌸</div>
-        <h3 class="font-bold text-emeraldDeep text-base" data-ta="PCOD, மாதவிடாய் & பெண்கள் நலம்" data-en="PCOD, Periods & Women's Health">PCOD, மாதவிடாய் & பெண்கள் நலம்</h3>
+      <div class="concern rounded-2xl p-5 md:p-6">
+        <div class="concern-icon text-2xl mb-3" aria-hidden="true">🌸</div>
+        <h3 class="font-extrabold text-emeraldDeep text-base md:text-lg" data-ta="PCOD, மாதவிடாய் & பெண்கள் நலம்" data-en="PCOD, Periods & Women's Health">PCOD, மாதவிடாய் & பெண்கள் நலம்</h3>
         <p class="text-sm text-gray-600 mt-2" data-ta="PCOD, மாதவிடாய் சுழற்சி மற்றும் ஹார்மோன் சமநிலையின்மை தொடர்பான ஆலோசனை." data-en="PCOD, irregular menstrual cycles, hormonal imbalance, and women's wellness.">PCOD, மாதவிடாய் சுழற்சி மற்றும் ஹார்மோன் சமநிலையின்மை தொடர்பான ஆலோசனை.</p>
       </div>
-      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
-        <div class="text-2xl mb-2">✨</div>
-        <h3 class="font-bold text-emeraldDeep text-base" data-ta="முடி உதிர்தல் & பொது ஆரோக்கியம்" data-en="Hair Care & General Wellness">முடி உதிர்தல் & பொது ஆரோக்கியம்</h3>
+      <div class="concern rounded-2xl p-5 md:p-6">
+        <div class="concern-icon text-2xl mb-3" aria-hidden="true">✨</div>
+        <h3 class="font-extrabold text-emeraldDeep text-base md:text-lg" data-ta="முடி உதிர்தல் & பொது ஆரோக்கியம்" data-en="Hair Care & General Wellness">முடி உதிர்தல் & பொது ஆரோக்கியம்</h3>
         <p class="text-sm text-gray-600 mt-2" data-ta="முடி உதிர்தல், தோல் பராமரிப்பு, குழந்தையின்மை மற்றும் பொது உடல்நல ஆலோசனை." data-en="Hair fall, skin care, fertility support, and holistic wellness guidance.">முடி உதிர்தல், தோல் பராமரிப்பு, குழந்தையின்மை மற்றும் பொது உடல்நல ஆலோசனை.</p>
       </div>
-      <div class="sm:col-span-2 lg:col-span-3 bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-goldRoyal/25 hover:border-goldRoyal hover:shadow-lg hover:-translate-y-0.5 transition duration-300">
-        <div class="text-2xl mb-2">🤝</div>
-        <h3 class="font-bold text-emeraldDeep text-base" data-ta="பாலியல் பிரச்சனைகள் & ஆண்கள் நலம் (Men’s Wellness)" data-en="Sexual Problems & Men’s Wellness">பாலியல் பிரச்சனைகள் & ஆண்கள் நலம் (Men’s Wellness)</h3>
+      <div class="sm:col-span-2 lg:col-span-3 concern rounded-2xl p-5 md:p-6">
+        <div class="concern-icon text-2xl mb-3" aria-hidden="true">🤝</div>
+        <h3 class="font-extrabold text-emeraldDeep text-base md:text-lg" data-ta="பாலியல் பிரச்சனைகள் & ஆண்கள் நலம் (Men’s Wellness)" data-en="Sexual Problems & Men’s Wellness">பாலியல் பிரச்சனைகள் & ஆண்கள் நலம் (Men’s Wellness)</h3>
         <p class="text-sm text-gray-600 mt-2" data-ta="விந்தணு இன்மை (Azoospermia), விறைப்புத்தன்மை குறைபாடு (Erectile Dysfunction), நரம்புத் தளர்ச்சி மற்றும் ஆண்கள் நலம் தொடர்பான தனிப்பட்ட, ரகசியமான ஆலோசனை." data-en="Private and confidential consultation for azoospermia, erectile dysfunction, nervous weakness, and men’s wellness.">விந்தணு இன்மை (Azoospermia), விறைப்புத்தன்மை குறைபாடு (Erectile Dysfunction), நரம்புத் தளர்ச்சி மற்றும் ஆண்கள் நலம் தொடர்பான தனிப்பட்ட, ரகசியமான ஆலோசனை.</p>
       </div>
     </div>
@@ -1276,6 +1297,14 @@
         io.observe(el);
       });
     })();
+
+    // Health concerns: highlight the cards passing through the middle of the screen
+    if ('IntersectionObserver' in window) {
+      const lit = new IntersectionObserver((entries) => {
+        entries.forEach((e) => e.target.classList.toggle('lit', e.isIntersecting));
+      }, { rootMargin: '-42% 0px -42% 0px' });
+      document.querySelectorAll('.concern').forEach((c) => lit.observe(c));
+    }
 
     // Register the service worker (needed for "Install app"); only works over https / localhost
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
