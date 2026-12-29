@@ -1,18 +1,22 @@
 // /api/admin?a=... — the admin panel's server side.
 //   POST a=login {username, password}   GET a=me   POST a=logout
 //   GET a=settings   POST a=settings {...}   GET a=bookings   POST a=deleteBooking {orderId}
+//   GET a=call&o=<order id>   the doctor's video link for one booking
 //
 // The admin username and password hash are Vercel environment variables:
 //   ADMIN_USERNAME        e.g. admin@vigneshhospitals.in
 //   ADMIN_PASSWORD_HASH   made with: node scripts/admin-password.js
 // The password itself is never stored anywhere. After 5 wrong tries from one address,
-// login is blocked for 15 minutes. A login lasts 8 hours.
+// login is blocked for 15 minutes. A login lasts 8 hours, or 30 days when
+// "Keep me logged in" is ticked.
 
 const crypto = require('node:crypto');
 const store = require('./_store');
+const { THEMES, FONTS } = require('./_themes');
 const { sendJson, ORDER_RE } = require('./_lib');
 
 const SESSION_HOURS = 8;
+const REMEMBER_HOURS = 30 * 24;
 const COOKIE = 'vic_admin';
 
 function adminConfig() {
@@ -37,8 +41,8 @@ function passwordMatches(password, stored) {
 // logs every session out.
 const sessionKey = (cfg) => crypto.createHash('sha256').update('vic-admin-session:' + cfg.hash).digest();
 
-function makeSession(cfg) {
-  const body = Buffer.from(JSON.stringify({ u: cfg.username, exp: Date.now() + SESSION_HOURS * 3600 * 1000 })).toString('base64url');
+function makeSession(cfg, hours) {
+  const body = Buffer.from(JSON.stringify({ u: cfg.username, exp: Date.now() + hours * 3600 * 1000 })).toString('base64url');
   return body + '.' + crypto.createHmac('sha256', sessionKey(cfg)).update(body).digest('base64url');
 }
 
@@ -101,7 +105,8 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 401, { error: 'wrong' });
       }
       await store.clearLoginFails(ip);
-      setCookie(res, makeSession(cfg), SESSION_HOURS * 3600);
+      const hours = body.remember === true ? REMEMBER_HOURS : SESSION_HOURS;
+      setCookie(res, makeSession(cfg, hours), hours * 3600);
       return sendJson(res, 200, { ok: true, username: cfg.username });
     }
 
@@ -119,7 +124,7 @@ module.exports = async function handler(req, res) {
 
     if (action === 'settings' && req.method === 'GET') {
       const settings = await store.getSettings({ fresh: true });
-      return sendJson(res, 200, { settings, hospitalEmailDefault: (process.env.HOSPITAL_EMAIL || '').trim() });
+      return sendJson(res, 200, { settings, hospitalEmailDefault: (process.env.HOSPITAL_EMAIL || '').trim(), themes: THEMES, fonts: FONTS });
     }
 
     if (action === 'settings' && req.method === 'POST') {
@@ -134,6 +139,13 @@ module.exports = async function handler(req, res) {
     if (action === 'bookings' && req.method === 'GET') {
       const offset = Math.max(0, Math.floor(Number(req.query.offset)) || 0);
       return sendJson(res, 200, await store.listBookings(offset));
+    }
+
+    // Used by the link in the hospital's WhatsApp message: only a logged-in admin gets the doctor link.
+    if (action === 'call' && req.method === 'GET') {
+      const orderId = String(req.query.o || '');
+      const booking = ORDER_RE.test(orderId) ? await store.getBooking(orderId) : null;
+      return booking ? sendJson(res, 200, { doctorLink: booking.doctorLink }) : sendJson(res, 404, { error: 'not_found' });
     }
 
     if (action === 'deleteBooking' && req.method === 'POST') {

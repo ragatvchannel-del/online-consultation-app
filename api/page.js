@@ -7,6 +7,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { getSettings, DEFAULT_SETTINGS } = require('./_store');
+const { isTheme, isFont, applyLook } = require('./_themes');
 
 const PAGES = { index: 'index.html', policy: 'policy.html' };
 const templates = {};
@@ -57,13 +58,16 @@ function render(name, s) {
     html = html.replace('<form id="step1Form" class="space-y-4">', notice + '<form id="step1Form" class="hidden space-y-4">');
   }
 
-  return html;
+  return applyLook(html, s.theme, s.font);
 }
 
 module.exports = async function handler(req, res) {
   const name = String((req.query && req.query.p) || 'index');
   if (!PAGES[name]) { res.statusCode = 404; return res.end('Not found'); }
-  const settings = await getSettings();
+  const settings = { ...await getSettings() };
+  // The admin panel's Preview button: /?theme=…&font=… shows a look without saving it
+  if (isTheme(req.query.theme)) settings.theme = req.query.theme;
+  if (isFont(req.query.font)) settings.font = req.query.font;
   let html;
   try {
     html = render(name, settings);

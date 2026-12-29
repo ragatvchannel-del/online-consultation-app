@@ -62,6 +62,14 @@
     .actions .btn, .actions button { padding:6px 10px; font-size:13px; }
     .danger { background:#fff; color:var(--red); border:1px solid #fca5a5; }
     #tab-settings { max-width:1000px; }
+    .picks { display:grid; grid-template-columns:repeat(auto-fill, minmax(138px, 1fr)); gap:10px; margin-top:8px; }
+    .pick { position:relative; padding:0; overflow:hidden; background:#fff; border:2px solid var(--line); color:var(--deep); text-align:left; font-size:12px; font-weight:600; }
+    .pick .swatch { display:block; height:52px; border-bottom:4px solid #D4AF37; }
+    .pick .label { display:block; padding:7px 9px; }
+    .pick.on { border-color:var(--green); box-shadow:0 0 0 2px var(--green); }
+    .pick.on::after { content:'✓'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:#fff; color:var(--green); text-align:center; line-height:22px; font-weight:800; }
+    #fontPicks { grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); }
+    #fontPicks .sample { display:block; padding:10px 9px 0; font-size:18px; line-height:1.5; font-weight:400; }
     .login { max-width:380px; margin:48px auto; }
     .section-title { font-size:14px; font-weight:800; color:var(--green); margin:20px 0 0; padding-top:14px; border-top:1px solid #f0ead2; }
     .section-title:first-of-type { border-top:0; padding-top:0; margin-top:4px; }
@@ -81,6 +89,8 @@
       <input id="username" type="text" autocomplete="username" required />
       <label for="password">Password</label>
       <input id="password" type="password" autocomplete="current-password" required />
+      <label class="switch" style="font-size:14px"><input type="checkbox" id="remember" /> Keep me logged in for 30 days</label>
+      <div class="hint">Tick only on your own phone or computer.</div>
       <div style="margin-top:16px"><button class="primary" type="submit" id="loginBtn">Log in</button></div>
       <div class="msg err" id="loginMsg"></div>
     </form>
@@ -140,6 +150,18 @@
           <div><label for="bannerTa">Banner text (Tamil)</label><textarea id="bannerTa" maxlength="300"></textarea></div>
           <div><label for="bannerEn">Banner text (English)</label><textarea id="bannerEn" maxlength="300"></textarea></div>
         </div>
+
+        <div class="section-title">🎨 Website theme</div>
+        <div class="hint">Every theme has the gold line. Choose one, press Preview to see it, then Save changes.</div>
+        <label>Colour themes</label>
+        <div class="picks" id="colorPicks"></div>
+        <label>Doctor and medical themes</label>
+        <div class="picks" id="doctorPicks"></div>
+
+        <div class="section-title">🔤 Website font</div>
+        <div class="picks" id="fontPicks"></div>
+        <input type="hidden" id="theme" /><input type="hidden" id="font" />
+        <div style="margin-top:12px"><a class="btn ghost small" id="previewLink" target="_blank" rel="noopener">👁 Preview on the website</a></div>
 
         <div class="section-title">📞 Contact</div>
         <div class="grid2">
@@ -207,7 +229,7 @@
       e.preventDefault();
       $('loginBtn').disabled = true;
       $('loginMsg').textContent = '';
-      const { status, data } = await api('login', { body: { username: $('username').value, password: $('password').value } });
+      const { status, data } = await api('login', { body: { username: $('username').value, password: $('password').value, remember: $('remember').checked } });
       $('loginBtn').disabled = false;
       $('password').value = '';
       if (status === 200) return enterPanel(data.username);
@@ -221,7 +243,20 @@
       location.reload();
     });
 
-    function enterPanel(username) {
+    // /admin?call=<order id> comes from the hospital's WhatsApp message: go straight to the video call
+    const callId = new URLSearchParams(location.search).get('call') || '';
+    async function openCall() {
+      show('setup');
+      $('setupMsg').innerHTML = '<h2>🎥 Opening the video call…</h2>';
+      const { status, data } = await api('call&o=' + encodeURIComponent(callId));
+      if (status === 200 && data.doctorLink) { location.replace(data.doctorLink); return true; }
+      history.replaceState(null, '', '/admin');
+      if (status !== 401) alert('This booking was not found. Please open the call from the bookings list.');
+      return false;
+    }
+
+    async function enterPanel(username) {
+      if (callId && location.search && await openCall()) return;
       $('whoName').textContent = username;
       show('panel');
       loadBookings();
@@ -431,12 +466,57 @@
     $('refreshBtn').addEventListener('click', loadBookings);
 
     // ---------- Settings ----------
-    const FIELDS = ['fee', 'closedMessageTa', 'closedMessageEn', 'bannerTa', 'bannerEn', 'whatsapp', 'hospitalEmail'];
+    const FIELDS = ['theme', 'font', 'fee', 'closedMessageTa', 'closedMessageEn', 'bannerTa', 'bannerEn', 'whatsapp', 'hospitalEmail'];
     const SWITCHES = ['bookingsOpen', 'bannerOn'];
+
+    // Theme and font choices (the lists come from the server)
+    function choose(id, value) {
+      $(id).value = value;
+      document.querySelectorAll('.pick[data-for="' + id + '"]').forEach((x) => {
+        x.classList.toggle('on', x.dataset.value === value);
+        x.setAttribute('aria-pressed', x.dataset.value === value);
+      });
+      $('previewLink').href = '/?theme=' + $('theme').value + '&font=' + $('font').value;
+    }
+    function pick(id, value, name) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'pick';
+      el.dataset.for = id;
+      el.dataset.value = value;
+      el.innerHTML = '<span></span><span class="label"></span>';
+      el.lastChild.textContent = name;
+      el.addEventListener('click', () => choose(id, value));
+      return el;
+    }
+    function buildPicks(themes, fonts) {
+      if ($('colorPicks').children.length) return;
+      for (const t of themes) {
+        const el = pick('theme', t.id, t.name);
+        el.firstChild.className = 'swatch';
+        el.firstChild.style.background = 'linear-gradient(145deg,' + t.deep + ',' + t.brand + ' 60%,' + t.light + ')';
+        if (t.icon) el.firstChild.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" style="display:block;margin:0 auto;padding-top:8px" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="' + t.icon + '"/></svg>';
+        $(t.group === 'doctor' ? 'doctorPicks' : 'colorPicks').appendChild(el);
+      }
+      const sample = 'விக்னேஷ் Vignesh ₹199';
+      for (const f of fonts) {
+        const link = document.createElement('link'); // only the letters of the sample are downloaded
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?' + f.query.replace(/:wght@[\d;]+/g, '') + '&text=' + encodeURIComponent(sample) + '&display=swap';
+        document.head.appendChild(link);
+        const el = pick('font', f.id, f.name);
+        el.firstChild.className = 'sample';
+        el.firstChild.textContent = sample;
+        el.firstChild.style.fontFamily = f.families.map((n) => '"' + n + '"').join(',') + ',sans-serif';
+        $('fontPicks').appendChild(el);
+      }
+    }
 
     function fillSettings(s) {
       FIELDS.forEach((k) => { $(k).value = s[k] == null ? '' : s[k]; });
       SWITCHES.forEach((k) => { $(k).checked = Boolean(s[k]); });
+      choose('theme', s.theme);
+      choose('font', s.font);
       savedFee = Number(s.fee);
       $('updatedAt').textContent = s.updatedAt ? 'Last saved: ' + istTime(s.updatedAt) : 'Using the original settings (not changed yet).';
     }
@@ -445,6 +525,7 @@
       const { status, data } = await api('settings');
       if (needLogin(status)) return;
       if (status !== 200) { $('saveMsg').className = 'msg err'; $('saveMsg').textContent = 'Could not load settings. Please refresh.'; return; }
+      buildPicks(data.themes, data.fonts);
       fillSettings(data.settings);
       if (data.hospitalEmailDefault) $('emailHint').textContent = 'Leave empty to use ' + data.hospitalEmailDefault + ' (set in Vercel).';
     }

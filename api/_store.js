@@ -7,6 +7,8 @@
 // UPSTASH_REDIS_REST_TOKEN). If the database cannot be reached, the site keeps working with
 // the last settings it read, or the defaults below.
 
+const { isTheme, isFont } = require('./_themes');
+
 const DEFAULT_SETTINGS = Object.freeze({
   fee: 199,                       // consultation fee in INR
   bookingsOpen: true,
@@ -17,6 +19,8 @@ const DEFAULT_SETTINGS = Object.freeze({
   bannerEn: '',
   whatsapp: '9851234547',         // online consultation WhatsApp number (10 digits)
   hospitalEmail: '',              // empty = use the HOSPITAL_EMAIL environment variable
+  theme: 'emerald',               // website colours and font: ids from _themes.js
+  font: 'default',
   updatedAt: ''
 });
 
@@ -85,6 +89,14 @@ function validateSettings(input, current) {
     if (email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return { error: 'hospitalEmail' };
     s.hospitalEmail = email;
   }
+  if ('theme' in input) {
+    if (!isTheme(input.theme)) return { error: 'theme' };
+    s.theme = input.theme;
+  }
+  if ('font' in input) {
+    if (!isFont(input.font)) return { error: 'font' };
+    s.font = input.font;
+  }
   if (s.bannerOn && !s.bannerTa && !s.bannerEn) return { error: 'banner' };
   return { settings: s };
 }
@@ -150,6 +162,12 @@ async function readConcern(orderId) {
   return concern || '';
 }
 
+// One saved booking, or null.
+async function getBooking(orderId) {
+  const [row] = await redis([['GET', KEYS.booking(orderId)]]);
+  return row && row !== DELETED ? JSON.parse(row) : null;
+}
+
 // Removes a booking from the admin list (for test bookings). Cashfree's own record is untouched.
 // The record is replaced by a "deleted" marker so a later payment check (the patient reopening
 // the page, or a webhook retry) cannot save it again.
@@ -179,5 +197,5 @@ async function clearLoginFails(ip) {
 
 module.exports = {
   DEFAULT_SETTINGS, storeReady, getSettings, saveSettings, validateSettings,
-  saveBooking, listBookings, deleteBooking, saveConcern, readConcern, loginBlocked, recordLoginFail, clearLoginFails
+  saveBooking, listBookings, getBooking, deleteBooking, saveConcern, readConcern, loginBlocked, recordLoginFail, clearLoginFails
 };
