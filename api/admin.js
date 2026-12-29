@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
     const detail = !(process.env.ADMIN_USERNAME || '').trim() ? 'ADMIN_USERNAME is empty or missing in this deployment.'
       : !rawHash ? 'ADMIN_PASSWORD_HASH is empty or missing in this deployment.'
       : !rawHash.startsWith('scrypt:') ? 'ADMIN_PASSWORD_HASH does not start with "scrypt:".'
-      : 'ADMIN_PASSWORD_HASH starts with "scrypt:" but the rest is not in the expected form (' + rawHash.split(':').length + ' parts separated by ":", expected 3; ' + rawHash.length + ' characters, expected about 98).';
+      : 'ADMIN_PASSWORD_HASH starts with "scrypt:" but the rest is not in the expected form (' + rawHash.split(':').length + ' parts separated by ":", expected 3; ' + rawHash.length + ' characters, expected 76).';
     return sendJson(res, 503, { error: 'not_configured', detail });
   }
   if (!store.storeReady()) return sendJson(res, 503, { error: 'no_database' });
