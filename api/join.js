@@ -4,9 +4,9 @@
 //   2. asks Cashfree that the order is a paid consultation,
 //   3. makes (or reuses) the booking's private Daily room and a personal join token,
 //   4. sends the browser to the room. The doctor joins as the room owner.
-// If Daily is not set up yet, it sends the browser to the booking's Jitsi room instead.
+// If Daily is not set up or does not answer, it shows a page with the WhatsApp button.
 
-const { ORDER_RE, LINK_DAYS, cashfree, isPaidConsultation, joinKeyOk, dailyRoomName, jitsiLinks, bookingIdOf, DOCTOR_NAME } = require('./_lib');
+const { ORDER_RE, LINK_DAYS, cashfree, isPaidConsultation, joinKeyOk, dailyRoomName, bookingIdOf, DOCTOR_NAME } = require('./_lib');
 const { dailyReady, ensureRoom, joinUrl } = require('./_daily');
 const { getSettings } = require('./_store');
 
@@ -80,12 +80,8 @@ module.exports = async function handler(req, res) {
   const name = String((order.customer_details && order.customer_details.customer_name) || 'Patient');
   const displayName = who === 'd' ? DOCTOR_NAME : name + ' - ' + bookingIdOf(orderId);
 
-  if (!dailyReady()) {
-    const j = jitsiLinks(orderId, name);
-    return redirect(res, who === 'd' ? j.doctorLink : j.patientLink);
-  }
-
   try {
+    if (!dailyReady()) throw new Error('DAILY_API_KEY or DAILY_DOMAIN is not set');
     const room = await ensureRoom(dailyRoomName(orderId), linkEnds);
     const url = await joinUrl(room, { userName: displayName, owner: who === 'd', exp: Math.min(now + 4 * 3600, linkEnds) });
     return redirect(res, url);

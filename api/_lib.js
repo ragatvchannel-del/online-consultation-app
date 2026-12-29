@@ -100,26 +100,6 @@ function videoLinks(orderId, origin) {
   return { room: dailyRoomName(orderId), videoLink: patientLink, patientLink, doctorLink: link('d') };
 }
 
-// Jitsi room for the same booking: used only if Daily is not set up (DAILY_API_KEY/DAILY_DOMAIN).
-function jitsiLinks(orderId, patientName) {
-  const digest = crypto.createHmac('sha256', env('CASHFREE_SECRET_KEY')).update('room:' + orderId).digest('base64url');
-  const room = 'VigneshHospital-' + bookingIdOf(orderId) + '-' + digest.replace(/[^A-Za-z0-9]/g, '').slice(0, 22);
-  const base = 'https://meet.jit.si/' + room;
-  // Jitsi reads these settings from the part after "#"; values are JSON.
-  const withSettings = (settings) => base + '#' + Object.entries(settings)
-    .map(([key, value]) => key + '=' + encodeURIComponent(JSON.stringify(value))).join('&');
-  return {
-    room,
-    videoLink: base,
-    patientLink: withSettings({
-      'config.prejoinConfig.enabled': true,
-      'config.lobby.autoKnock': true,
-      'userInfo.displayName': (patientName || 'Patient') + ' - ' + bookingIdOf(orderId)
-    }),
-    doctorLink: withSettings({ 'config.prejoinConfig.enabled': true, 'userInfo.displayName': DOCTOR_NAME })
-  };
-}
-
 // The fee this order was created for. Only our server makes "vic_" orders (with the secret
 // key) and it records the fee in the order's tags; older orders were all ₹199.
 function orderFee(order) {
@@ -287,6 +267,6 @@ function sendJson(res, status, data) {
 }
 
 module.exports = {
-  FEE, ORDER_RE, LINK_DAYS, joinKeyOk, dailyRoomName, jitsiLinks, DOCTOR_NAME, cashfree, cashfreeMode, newOrderId, bookingIdOf, isPaidConsultation, orderFee,
+  FEE, ORDER_RE, LINK_DAYS, joinKeyOk, dailyRoomName, DOCTOR_NAME, cashfree, cashfreeMode, newOrderId, bookingIdOf, isPaidConsultation, orderFee,
   bookingFromOrder, sendBookingEmails, recordPaidBooking, sendJson, validEmail, hospitalEmail, patientEmail, env
 };
