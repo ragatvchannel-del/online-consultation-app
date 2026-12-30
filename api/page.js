@@ -39,9 +39,11 @@ function render(name, s) {
     const ta = escapeHtml(s.bannerTa || s.bannerEn);
     const en = escapeHtml(s.bannerEn || s.bannerTa);
     const style = 'background:#F3DF9B;color:#062E22;font-weight:700;font-size:14px;line-height:1.4;text-align:center;padding:10px 16px';
+    // The dot is outside the text, because the language button replaces the text
+    const dot = '<style>@keyframes vicBlink{50%{opacity:.15}}.vic-dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#DC2626;margin-right:10px;vertical-align:-2px;animation:vicBlink 1.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.vic-dot{animation:none}}</style><span class="vic-dot" aria-hidden="true"></span>';
     const banner = name === 'index'
-      ? `<div role="status" style="${style}" data-ta="📢 ${ta}" data-en="📢 ${en}">📢 ${ta}</div>`
-      : `<div role="status" style="${style}">📢 <span class="lang-ta">${ta}</span><span class="lang-en">${en}</span></div>`;
+      ? `<div role="status" style="${style}">${dot}<span data-ta="${ta}" data-en="${en}">${ta}</span></div>`
+      : `<div role="status" style="${style}">${dot}<span class="lang-ta">${ta}</span><span class="lang-en">${en}</span></div>`;
     html = html.replace(/<body([^>]*)>/, (m) => m + '\n  ' + banner);
   }
 
