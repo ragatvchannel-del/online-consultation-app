@@ -324,6 +324,40 @@
     .concern.lit::before { opacity: 1; }
     @media (prefers-reduced-motion: reduce) { .concern, .concern.lit { transform: none !important; transition: none !important; } }
 
+    /* ===== First screen: sized from the window height, so the photo and buttons show without scrolling =====
+       --top = banner + header, --rest = everything in the doctor card except the photo */
+    #hero { --vh: 1vh; --top: 6.5rem; --bar: 4.5rem; --pad: .75rem; --rest: 15.1rem; }
+    #doctorCard h2 { font-size: clamp(.95rem, 4.3vw, 1.25rem); }
+    @supports (height: 1svh) { #hero { --vh: 1svh; } }
+    #heroGrid { padding-top: var(--pad); }
+    #heroPhoto {
+      --h: clamp(9rem, calc(100 * var(--vh) - var(--top) - var(--bar) - 2 * var(--pad) - var(--rest)), 24rem);
+      height: var(--h); width: min(100%, calc(var(--h) * 1.2));
+    }
+    @media (min-width: 768px) {
+      #hero { --top: 7.75rem; --bar: 0rem; --pad: 2rem; --rest: 18rem; }
+      #heroGrid { padding-bottom: var(--pad); }
+    }
+    @media (min-width: 1024px) {
+      #hero { --pad: clamp(.75rem, calc(2.6 * var(--vh)), 4rem); --rest: 18.75rem; }
+      #heroPhoto { --h: clamp(12rem, calc(100 * var(--vh) - var(--top) - 2 * var(--pad) - var(--rest)), 42rem); width: min(100%, max(calc(var(--h) * .75), min(20rem, calc(var(--h) * 1.25)))); }
+      #heroText > * + * { margin-top: clamp(.6rem, calc(1.9 * var(--vh)), 1.5rem); }
+      #heroText h1 { font-size: min(3.1vw, calc(4.7 * var(--vh)), 3.75rem); line-height: 1.4; }
+      #heroText p { font-size: clamp(.875rem, min(1.6vw, calc(2.35 * var(--vh))), 1.25rem); line-height: 1.6; }
+    }
+    @media (min-width: 1280px) { #hero { --rest: 14.25rem; } }
+    @media (min-width: 1024px) and (max-height: 800px) {
+      #hero { --rest: 17.75rem; }
+      #doctorCard > div { padding: .75rem 1rem; }
+      #doctorCard h2 { font-size: 1.125rem; line-height: 1.4; }
+    }
+    @media (min-width: 1280px) and (max-height: 800px) { #hero { --rest: 12.75rem; } }
+    @media (min-width: 1600px) {
+      #hero { --rest: 12.75rem; }
+      #heroText h1 { font-size: min(3.1vw, calc(5.4 * var(--vh)), 3.75rem); }
+      #heroText p { font-size: clamp(.875rem, calc(2.5 * var(--vh)), 1.25rem); }
+    }
+
     /* ===== Booking card (popup) ===== */
     #bookingModal { position: fixed; inset: 0; margin: auto; width: min(32rem, calc(100vw - 1.5rem)); height: fit-content; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; overflow: visible; outline: none; z-index: 60; }
     #bookingModal::backdrop { background: rgba(3, 24, 18, .72); }
@@ -388,21 +422,21 @@
   </header>
 
   <!-- HERO SECTION -->
-  <section class="emerald-gradient text-white relative overflow-hidden">
+  <section id="hero" class="emerald-gradient text-white relative overflow-hidden">
     <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#D4AF37 1px, transparent 1px); background-size: 24px 24px;"></div>
-    <div class="wrap pt-4 pb-8 sm:py-10 md:py-14 lg:py-20 2xl:py-24 relative z-10 grid md:grid-cols-12 gap-8 lg:gap-12 2xl:gap-20 items-center">
+    <div id="heroGrid" class="wrap pb-8 relative z-10 grid md:grid-cols-12 gap-8 lg:gap-12 2xl:gap-20 items-start xl:items-center">
       <!-- Left Content -->
-      <div class="md:col-span-7 space-y-5 text-center md:text-left">
+      <div id="heroText" class="md:col-span-7 space-y-5 text-center md:text-left">
         <div class="inline-flex items-start gap-2 px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-goldRoyal/20 border border-goldRoyal/50 text-goldSoft text-xs md:text-sm font-semibold text-left">
           <span class="shrink-0">●</span>
           <span data-ta="₹199 இணையவழி சித்த & ஹோமியோபதி மருத்துவ ஆலோசனை" data-en="₹199 Online Siddha & Homeopathy Video Consultation">₹199 இணையவழி சித்த & ஹோமியோபதி மருத்துவ ஆலோசனை</span>
         </div>
 
-        <h1 class="text-[1.45rem] leading-snug sm:text-3xl md:text-3xl lg:text-4xl xl:text-[2.75rem] 2xl:text-[3.4rem] lg:leading-tight font-extrabold" data-ta="உங்கள் உடல்நலத்திற்கான சித்த & ஹோமியோபதி ஆலோசனை — இனி உங்கள் வீட்டிலிருந்தே!" data-en="Trusted Siddha & Homeopathy Consultation — Now Right From Your Home!">
+        <h1 class="text-[1.45rem] leading-snug sm:text-3xl font-extrabold" data-ta="உங்கள் உடல்நலத்திற்கான சித்த & ஹோமியோபதி ஆலோசனை — இனி உங்கள் வீட்டிலிருந்தே!" data-en="Trusted Siddha & Homeopathy Consultation — Now Right From Your Home!">
           உங்கள் உடல்நலத்திற்கான சித்த & ஹோமியோபதி ஆலோசனை — இனி உங்கள் வீட்டிலிருந்தே!
         </h1>
 
-        <p class="text-emerald-100/95 text-sm md:text-base lg:text-lg 2xl:text-xl leading-relaxed max-w-3xl md:max-w-none" data-ta="டாக்டர் R. ராகவேந்திர பாலாஜி அவர்களிடம் தனிப்பட்ட இணையவழி வீடியோ அழைப்பில் உங்கள் உடல்நலப் பிரச்சனைகளை மனம்விட்டுப் பேசி ஆலோசனை பெறுங்கள். பேமெண்ட் முடிந்த உடனேயே தனிப்பட்ட வீடியோ கால் லிங்க் திரையில் காட்டப்படும்; WhatsApp மற்றும் மின்னஞ்சலிலும் பெறலாம்." data-en="Get a private video consultation with Dr. R. Ragavendra Balaji. Right after payment, your private video call link is shown on screen, and you can also get it on WhatsApp and email. No app download required.">
+        <p class="text-emerald-100/95 text-sm md:text-base leading-relaxed max-w-3xl md:max-w-none" data-ta="டாக்டர் R. ராகவேந்திர பாலாஜி அவர்களிடம் தனிப்பட்ட இணையவழி வீடியோ அழைப்பில் உங்கள் உடல்நலப் பிரச்சனைகளை மனம்விட்டுப் பேசி ஆலோசனை பெறுங்கள். பேமெண்ட் முடிந்த உடனேயே தனிப்பட்ட வீடியோ கால் லிங்க் திரையில் காட்டப்படும்; WhatsApp மற்றும் மின்னஞ்சலிலும் பெறலாம்." data-en="Get a private video consultation with Dr. R. Ragavendra Balaji. Right after payment, your private video call link is shown on screen, and you can also get it on WhatsApp and email. No app download required.">
           டாக்டர் R. ராகவேந்திர பாலாஜி அவர்களிடம் தனிப்பட்ட இணையவழி வீடியோ அழைப்பில் உங்கள் உடல்நலப் பிரச்சனைகளை மனம்விட்டுப் பேசி ஆலோசனை பெறுங்கள். பேமெண்ட் முடிந்த உடனேயே தனிப்பட்ட வீடியோ கால் லிங்க் திரையில் காட்டப்படும்; WhatsApp மற்றும் மின்னஞ்சலிலும் பெறலாம்.
         </p>
 
@@ -414,10 +448,10 @@
         </div>
 
         <div class="pt-2 flex flex-col sm:flex-row md:flex-col lg:flex-row sm:justify-center md:justify-start gap-3">
-          <a href="#booking" class="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-xl gold-gradient text-emeraldDeep font-extrabold text-sm sm:text-base text-center shadow-xl hover:scale-[1.01] transition">
+          <a href="#booking" class="inline-flex items-center justify-center gap-2 px-6 sm:px-7 lg:px-4 min-[1700px]:px-7 py-3.5 rounded-xl gold-gradient text-emeraldDeep font-extrabold text-sm sm:text-base lg:text-sm min-[1700px]:text-base text-center shadow-xl hover:scale-[1.01] transition">
             <span data-ta="₹199 செலுத்தி ஆலோசனை பெறுங்கள் →" data-en="Pay ₹199 & Book Consultation →">₹199 செலுத்தி ஆலோசனை பெறுங்கள் →</span>
           </a>
-          <a href="#how-video-works" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border border-goldRoyal/50 text-goldSoft font-semibold text-sm text-center hover:bg-white/10 transition">
+          <a href="#how-video-works" class="inline-flex items-center justify-center gap-2 px-5 lg:px-3 min-[1700px]:px-5 py-3.5 rounded-xl border border-goldRoyal/50 text-goldSoft font-semibold text-sm lg:text-[13px] min-[1700px]:text-sm text-center hover:bg-white/10 transition">
             <span data-ta="வீடியோ கால் எப்படி வேலை செய்யும்?" data-en="How Video Call Works?">வீடியோ கால் எப்படி வேலை செய்யும்?</span>
           </a>
         </div>
@@ -425,22 +459,22 @@
 
       <!-- Doctor card: first on phones, right side on bigger screens -->
       <div id="doctorCard" class="order-first md:order-none md:col-span-5">
-        <div class="glass-card rounded-2xl p-4 md:p-5 lg:p-7 text-center shadow-2xl border-2 border-goldRoyal/60 text-emeraldDeep max-w-sm mx-auto md:max-w-none lg:max-w-[34rem] lg:mr-0">
-          <div class="w-full max-w-[min(15rem,28vh)] sm:max-w-[20rem] md:max-w-none lg:max-w-[22rem] 2xl:max-w-[26rem] aspect-square sm:aspect-[3/4] mx-auto rounded-2xl overflow-hidden border-4 border-goldRoyal shadow-xl bg-emeraldDeep/10">
-            <img src="doctor.jpg" srcset="doctor-640.jpg 640w, doctor.jpg 960w" sizes="(min-width: 1024px) 352px, (min-width: 768px) 40vw, 320px" alt="Dr. R. Ragavendra Balaji, BHMS, MD — Siddha & Homeopathy doctor, Vignesh Hospital Salem" width="960" height="1280" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-top" />
+        <div class="glass-card rounded-2xl p-3 md:p-5 text-center shadow-2xl border-2 border-goldRoyal/60 text-emeraldDeep max-w-md mx-auto md:max-w-none lg:max-w-[36rem] lg:mr-0">
+          <div id="heroPhoto" class="mx-auto rounded-2xl overflow-hidden border-4 border-goldRoyal shadow-xl bg-emeraldDeep/10">
+            <img src="doctor.jpg" srcset="doctor-640.jpg 640w, doctor.jpg 960w" sizes="(min-width: 1024px) 480px, 400px" alt="Dr. R. Ragavendra Balaji, BHMS, MD — Siddha & Homeopathy doctor, Vignesh Hospital Salem" width="960" height="1280" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-top" />
           </div>
 
-          <h2 class="mt-2 sm:mt-3 md:mt-4 text-base sm:text-xl font-extrabold text-emeraldDeep" data-ta="டாக்டர் R. ராகவேந்திர பாலாஜி" data-en="Dr. R. Ragavendra Balaji">டாக்டர் R. ராகவேந்திர பாலாஜி</h2>
+          <h2 class="mt-2 md:mt-3 text-lg sm:text-xl font-extrabold text-emeraldDeep" data-ta="டாக்டர் R. ராகவேந்திர பாலாஜி" data-en="Dr. R. Ragavendra Balaji">டாக்டர் R. ராகவேந்திர பாலாஜி</h2>
           <p class="text-sm font-bold text-emeraldBrand">BHMS, MD</p>
-          <p class="text-xs font-bold text-amber-700 mt-0.5" data-ta="சித்த & ஹோமியோபதி மருத்துவர் • விக்னேஷ் ஹாஸ்பிடல், சேலம்" data-en="Siddha & Homeopathy Physician • Vignesh Hospital, Salem">சித்த & ஹோமியோபதி மருத்துவர் • விக்னேஷ் ஹாஸ்பிடல், சேலம்</p>
+          <p class="text-[11px] min-[360px]:text-xs font-bold text-amber-700 mt-0.5" data-ta="சித்த & ஹோமியோபதி மருத்துவர் • விக்னேஷ் ஹாஸ்பிடல், சேலம்" data-en="Siddha & Homeopathy Physician • Vignesh Hospital, Salem">சித்த & ஹோமியோபதி மருத்துவர் • விக்னேஷ் ஹாஸ்பிடல், சேலம்</p>
 
-          <div class="mt-3 md:mt-4 grid lg:grid-cols-2 gap-2 text-xs">
+          <div class="mt-2.5 md:mt-3 grid xl:grid-cols-[1.35fr_1fr] gap-2 text-xs">
             <a href="#booking" class="block gold-gradient rounded-xl p-2.5 text-emeraldDeep shadow-md hover:opacity-95 active:scale-[0.99] transition">
-              <span class="block font-extrabold text-sm min-[360px]:text-[15px] lg:text-sm" data-ta="₹199 செலுத்தி பதிவு செய் →" data-en="Pay ₹199 & Book →">₹199 செலுத்தி பதிவு செய் →</span>
+              <span class="block font-extrabold text-sm min-[360px]:text-base xl:text-[15px] 2xl:text-base xl:whitespace-nowrap" data-ta="₹199 செலுத்தி பதிவு செய் →" data-en="Pay ₹199 & Book →">₹199 செலுத்தி பதிவு செய் →</span>
               <span class="block font-semibold" data-ta="ஆலோசனைக் கட்டணம்" data-en="Consultation Fee">ஆலோசனைக் கட்டணம்</span>
             </a>
-            <div class="bg-amber-50 rounded-xl p-2 md:p-2.5 border border-goldRoyal/30 min-w-0">
-              <a href="https://vigneshhospitals.com" target="_blank" rel="noopener" class="block font-extrabold text-amber-800 text-[13px] md:text-xs lg:text-sm whitespace-nowrap underline decoration-goldRoyal/60 underline-offset-2 hover:text-amber-900">vigneshhospitals.com</a>
+            <div class="bg-amber-50 rounded-xl px-2 py-1.5 xl:py-2.5 border border-goldRoyal/30 min-w-0 flex flex-row-reverse flex-wrap xl:flex-col items-center justify-center gap-x-2">
+              <a href="https://vigneshhospitals.com" target="_blank" rel="noopener" class="block font-extrabold text-amber-800 text-[13px] md:text-xs lg:text-[13px] 2xl:text-sm whitespace-nowrap underline decoration-goldRoyal/60 underline-offset-2 hover:text-amber-900">vigneshhospitals.com</a>
               <div class="text-gray-600" data-ta="நேரடி வருகைக்கு" data-en="In-person visits">நேரடி வருகைக்கு</div>
             </div>
           </div>
