@@ -21,7 +21,7 @@ const IST = 5.5 * 3600 * 1000;
 const MINUTE = 60 * 1000;
 const HOLD_SECONDS = 20 * 60;      // a time stays reserved this long while the patient pays
 const PAY_MINUTES = 17;            // Cashfree stops taking the payment a little before that
-const LEAD_MINUTES = 10;           // a time can be booked until this long before it starts
+const LEAD_MINUTES = 5;            // a time can be booked until this long before it starts
 const EARLY_MINUTES = 5;           // links open this long before the start
 const OVERRUN_MINUTES = 30;        // a call already running may go on this long after the end
 
