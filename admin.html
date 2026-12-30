@@ -54,9 +54,11 @@
     table.list .num { text-align:right; font-variant-numeric:tabular-nums; }
     table.list .id { font-family:ui-monospace, Consolas, monospace; font-weight:700; }
     table.list .name { font-weight:700; }
+    table.list .phone { color:inherit; text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; }
+    table.list .phone:hover { color:var(--green); text-decoration-color:currentColor; }
     table.list .soft { color:var(--muted); }
     table.list .cut { overflow:hidden; text-overflow:ellipsis; max-width:190px; }
-    table.list .concern { max-width:225px; cursor:pointer; }
+    table.list .concern { max-width:205px; cursor:pointer; }
     table.list .concern.full { white-space:normal; min-width:260px; overflow-wrap:anywhere; }
     .actions { display:flex; gap:6px; }
     .actions .btn, .actions button { padding:6px 10px; font-size:13px; }
@@ -369,14 +371,24 @@
     // Milliseconds at which an appointment ends (its id is Indian time: YYYYMMDDHHMM)
     const slotEnd = (b) => Date.parse(b.slot.slice(0, 4) + '-' + b.slot.slice(4, 6) + '-' + b.slot.slice(6, 8) + 'T' + b.slot.slice(8, 10) + ':' + b.slot.slice(10) + ':00+05:30') + b.slotMin * 60000;
     const shortWhen = (b) => b.when.en.replace(/^\w+, /, '').replace(/ \d{4},/, ',').replace(/ –.*/, '');
-    // WhatsApp chat with the patient; with an appointment, the time and the link are already typed
-    function waLink(b) {
-      let text = '';
-      if (b.when && !b.slotLost) text = b.lang === 'en'
-        ? 'Hello ' + b.name + ',\nVignesh Hospital online consultation (' + b.bookingId + ')\n📅 Time: ' + b.when.en + '\n🎥 Video call: ' + b.commonLink + '\n(The link works only at that time)'
-        : 'வணக்கம் ' + b.name + ',\nவிக்னேஷ் ஹாஸ்பிடல் ஆன்லைன் ஆலோசனை (' + b.bookingId + ')\n📅 நேரம்: ' + b.when.ta + '\n🎥 வீடியோ கால்: ' + b.commonLink + '\n(இந்த லிங்க் அந்த நேரத்தில் மட்டும் வேலை செய்யும்)';
-      return 'https://wa.me/91' + b.phone + (text ? '?text=' + encodeURIComponent(text) : '');
+    // WhatsApp chat with the patient, with a message that is ready to send: Tamil, then English
+    function waText(b) {
+      const message = (ta, en, link) => 'வணக்கம் / Hello ' + b.name + ',\nவிக்னேஷ் ஹாஸ்பிடல், சேலம் / Vignesh Hospital, Salem\nBooking ID: ' + b.bookingId
+        + '\n\n' + ta + '\n\n' + en + (link ? '\n\n🎥 ' + b.commonLink : '');
+      const ends = b.when && !b.slotLost ? slotEnd(b) : 0;
+      const starts = ends - b.slotMin * 60000;
+      if (ends && Date.now() < starts - 15 * 60000) { // the appointment is still to come
+        return message('டாக்டருடன் உங்கள் ஆன்லைன் வீடியோ ஆலோசனை நேரம்:\n📅 ' + b.when.ta + '\nஇந்த நேரத்தில் நீங்கள் தயாராக இருப்பீர்களா? "ஆம்" என்று பதில் அனுப்பவும். அந்த நேரத்தில் கீழே உள்ள லிங்கைத் திறக்கவும் (அப்போது மட்டும் வேலை செய்யும்).',
+          'Your online video consultation with the doctor is at:\n📅 ' + b.when.en + '\nWill you be available at this time? Please reply YES. Then open the link below at that time (it works only at that time).', true);
+      }
+      if (b.slotLost || (ends && Date.now() >= ends)) { // needs a new time; the link is closed now
+        return message('உங்கள் ஆன்லைன் வீடியோ ஆலோசனைக்குப் புதிய நேரம் ஒதுக்க விரும்புகிறோம். எந்த நாள், எந்த நேரம் உங்களுக்கு வசதியாக இருக்கும்? இங்கே பதில் அனுப்பவும்.',
+          'We would like to fix a new time for your online video consultation. Which day and time are you available? Please reply here.', false);
+      }
+      return message('உங்கள் ஆன்லைன் வீடியோ ஆலோசனைக்கு டாக்டர் தயாராக உள்ளார். நீங்கள் இப்போது தயாரா? தயார் என்றால், கீழே உள்ள லிங்கைத் தட்டி இணையவும்.',
+        'The doctor is ready for your online video consultation. Are you available now? If yes, please tap the link below to join.', true);
     }
+    const waLink = (b) => 'https://wa.me/91' + b.phone + '?text=' + encodeURIComponent(waText(b));
 
     function renderBookings() {
       const today = istDay(Date.now());
@@ -396,16 +408,16 @@
       box.innerHTML = '';
       if (!list.length) { box.innerHTML = '<p class="hint">No bookings here yet.</p>'; return; }
       box.innerHTML = `<div class="tablewrap"><table class="list">
-        <thead><tr><th class="num">S.No</th><th>Booking ID</th><th>Date &amp; time</th><th>Appointment</th><th>Name</th><th>WhatsApp</th><th>Email</th><th>Health concern</th><th class="num">Fee</th><th>Language</th><th>Actions</th></tr></thead>
+        <thead><tr><th class="num">S.No</th><th>Booking ID</th><th>Date &amp; time</th><th>Appointment</th><th>Name</th><th>Mobile No</th><th>Email</th><th>Health concern</th><th class="num">Fee</th><th>Language</th><th>Actions</th></tr></thead>
         <tbody></tbody></table></div>`;
       const rows = box.querySelector('tbody');
       list.forEach((b, i) => {
         const el = document.createElement('tr');
         el.innerHTML = `
-          <td class="num soft"></td><td class="id"></td><td class="when"></td><td><button type="button" class="appt" title="Change the appointment time"></button></td><td class="name cut"></td><td class="phone"></td>
+          <td class="num soft"></td><td class="id"></td><td class="when"></td><td><button type="button" class="appt" title="Change the appointment time"></button></td><td class="name cut"></td><td><a class="phone" title="Call this number"></a></td>
           <td class="email cut"></td><td class="concern cut"></td><td class="num fee"></td><td class="lang"></td>
           <td><div class="actions">
-            <a class="btn wa" target="_blank" rel="noopener" title="Open WhatsApp chat with the patient">💬 WhatsApp</a>
+            <a class="btn wa" target="_blank" rel="noopener" title="WhatsApp the patient: the message is already typed">💬 WhatsApp</a>
             <a class="btn primary doctor" target="_blank" rel="noopener" title="Join the video call as the doctor">🎥 Doctor link</a>
             <button type="button" class="ghost copy" title="Copy the patient's video link">📋 Patient link</button>
             <button type="button" class="danger del" title="Delete from this list" aria-label="Delete booking">🗑</button>
@@ -420,14 +432,16 @@
         appt.classList.toggle('lost', Boolean(b.slotLost));
         appt.addEventListener('click', () => openMove(b));
         put('.name', b.name).title = b.name;
-        put('.phone', '+91 ' + b.phone);
+        put('.phone', '+91 ' + b.phone).href = 'tel:+91' + b.phone;
         put('.email', b.email).title = b.email || '';
         const concern = put('.concern', b.concern);
         concern.title = b.concern || 'Not received';
         concern.addEventListener('click', () => concern.classList.toggle('full')); // tap to read a long one
         put('.fee', '₹' + b.amount);
         put('.lang', langName(b));
-        el.querySelector('.wa').href = waLink(b);
+        const wa = el.querySelector('.wa');
+        wa.href = waLink(b);
+        wa.addEventListener('click', () => { wa.href = waLink(b); }); // the message depends on the time now
         el.querySelector('.doctor').href = b.doctorLink;
         el.querySelector('.copy').addEventListener('click', (e) => {
           navigator.clipboard.writeText(b.patientLink).then(() => { e.target.textContent = '✓ Copied'; }, () => prompt('Copy this link:', b.patientLink));
@@ -451,7 +465,7 @@
     const COLUMNS = [
       ['S.No', 7, (b, i) => i + 1], ['Booking ID', 14, (b) => b.bookingId], ['Date & time', 21, (b) => new Date(b.paidAt)],
       ['Appointment', 40, (b) => (b.slotLost ? 'New time needed' : b.when ? b.when.en : '')],
-      ['Name', 24, (b) => b.name], ['WhatsApp', 15, (b) => b.phone], ['Email', 30, (b) => b.email],
+      ['Name', 24, (b) => b.name], ['Mobile No', 15, (b) => b.phone], ['Email', 30, (b) => b.email],
       ['Health concern', 48, (b) => b.concern], ['Fee (INR)', 11, (b) => Number(b.amount)], ['Language', 11, langName],
       ['Payment ID', 24, (b) => b.orderId]
     ];
