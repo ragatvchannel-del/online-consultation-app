@@ -218,7 +218,7 @@
         </form>
         </details>
 
-        <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">📅 Times on the website <button class="ghost small" type="button" id="slotRefresh">↻ Refresh</button></div>
+        <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">📅 Times on the website <span class="row"><button class="danger small" type="button" id="slotClear">🗑 Clear all</button><button class="ghost small" type="button" id="slotRefresh">↻ Refresh</button></span></div>
         <div id="slotList"></div>
       </section>
 
@@ -634,6 +634,7 @@
       $('slotsOn').checked = on;
       $('slotsWarn').classList.toggle('hidden', !on || free > 0);
       $('slotsWarn').textContent = 'There are no free times now, so patients cannot book. Add times below, or switch this off.';
+      $('slotClear').classList.toggle('hidden', !slots.some((s) => !s.past && !s.booked && !s.paying));
       const box = $('slotList');
       box.innerHTML = slots.length ? '' : '<p class="hint">No times added yet.</p>';
       const days = new Map();
@@ -665,10 +666,14 @@
     }
 
     async function removeSlots(ids) {
-      const { status, data } = await api('removeSlots', { body: { ids } });
-      if (needLogin(status)) return;
-      if (status !== 200) alert('Could not remove. Please try again.');
-      else if (data.kept) alert('A patient has just taken one of these times, so it stays.');
+      let kept = 0;
+      for (let i = 0; i < ids.length; i += 500) {
+        const { status, data } = await api('removeSlots', { body: { ids: ids.slice(i, i + 500) } });
+        if (needLogin(status)) return;
+        if (status !== 200) { alert('Could not remove all of them. Please try again.'); break; }
+        kept += data.kept;
+      }
+      if (kept) alert('A patient has just taken one of these times, so it stays.');
       loadSlots();
     }
 
@@ -679,6 +684,14 @@
       await loadSlots();
     }
     $('slotsOn').addEventListener('change', (e) => setSlotsOn(e.target.checked));
+    $('slotClear').addEventListener('click', async () => {
+      await loadSlots(); // the latest list, in case a patient has just booked
+      const free = slotData.slots.filter((s) => !s.past && !s.booked && !s.paying);
+      if (!free.length || !confirm('Clear all ' + free.length + ' free times on every day?\n\nPatients cannot book until you add times again. Booked times stay.' + (slotData.week ? '\n\nYour weekly timings stay saved: press "Save weekly timings" to bring the times back. New days will still open by themselves.' : ''))) return;
+      $('slotClear').disabled = true;
+      await removeSlots(free.map((s) => s.id));
+      $('slotClear').disabled = false;
+    });
     $('slotRefresh').addEventListener('click', loadSlots);
 
     // ---------- Weekly timings, and leave ----------
