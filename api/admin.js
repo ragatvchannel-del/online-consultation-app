@@ -21,6 +21,7 @@ const { THEMES, FONTS } = require('./_themes');
 const { sendJson, ORDER_RE, videoLinks, sendMovedEmail } = require('./_lib');
 const slots = require('./_slots');
 const push = require('./_push');
+const { planReminder } = require('./_queue');
 
 const SESSION_HOURS = 8;
 const REMEMBER_HOURS = 30 * 24;
@@ -235,7 +236,8 @@ module.exports = async function handler(req, res) {
         sendMovedEmail(moved).catch((e) => { console.error('Email about the new time failed', orderId, e.message); return false; }),
         push.sendToDevices(push.patientDevices(orderId), {
           title: moved.lang === 'en' ? '📅 Your new consultation time' : '📅 உங்கள் புதிய ஆலோசனை நேரம்', body: when, url: moved.patientLink, tag: orderId + '-time'
-        }).catch((e) => console.error('Notification about the new time failed', orderId, e.message))
+        }).catch((e) => console.error('Notification about the new time failed', orderId, e.message)),
+        planReminder(slot).catch((e) => console.error('Planning the reminder failed', orderId, e.message))
       ]);
       return sendJson(res, 200, { ok: true, emailed, booking: forPanel(moved) });
     }

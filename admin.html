@@ -139,7 +139,7 @@
 
       <div class="card row" id="bellCard" style="padding:10px 16px">
         <button class="primary small" type="button" id="bellBtn">🔔 Turn on notifications</button>
-        <span class="hint" style="margin:0;flex:1;min-width:200px" id="bellMsg">This phone or computer will ring when a patient opens the video call. Do this once on each device.</span>
+        <span class="hint" style="margin:0;flex:1;min-width:200px" id="bellMsg">This phone or computer will ring 10 minutes before each appointment and when a patient opens the video call. Do this once on each device.</span>
       </div>
 
       <section id="tab-bookings" class="card">
@@ -923,7 +923,7 @@
     function bellResult(result) {
       $('bellBtn').classList.toggle('hidden', result === 'on');
       $('bellMsg').textContent = {
-        on: '🔔 Notifications are on for this device: it rings when a patient opens the video call.',
+        on: '🔔 Notifications are on for this device: it rings 10 minutes before each appointment and when a patient opens the video call.',
         blocked: 'Notifications are blocked in this browser. Allow them for vigneshhospitals.in in the browser settings, then press the button again.',
         unsupported: 'This browser cannot show notifications. On iPhone: Share → Add to Home Screen, then open the panel from there.',
         failed: 'Could not turn notifications on. Please press the button again.'

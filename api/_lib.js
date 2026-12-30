@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const store = require('./_store');
 const slots = require('./_slots');
 const push = require('./_push');
+const { planReminder } = require('./_queue');
 
 const FEE = 199;                       // fee of orders made before the fee became an admin setting
 const ORDER_PREFIX = 'vic_';           // this site's orders; the hospital software uses "vh_"
@@ -307,6 +308,34 @@ async function tellOther(b, clicked) {
   await Promise.race([Promise.all([safely(pushIt), safely(mailIt)]), new Promise((r) => setTimeout(r, 4000))]);
 }
 
+// Reminds both sides shortly before the appointment: an email and a notification each. Never throws.
+async function sendReminder(b) {
+  const settings = await store.getSettings();
+  const ta = b.lang === 'ta';
+  const minutes = Math.max(1, Math.round((slots.startOf(b.slot) - Date.now()) / slots.MINUTE));
+  const time = slots.timeText(b.slot);
+  const one = async (who, to, devices, message, label) => {
+    const jobs = [push.sendToDevices(devices, { ...message, tag: b.orderId + '-remind' })];
+    if (validEmail(to)) jobs.push(sendEmail({
+      to, subject: message.title + ' (' + b.bookingId + ')',
+      html: layout(message.title, `<p style="font-size:14px">${escapeHtml(message.body)}</p>${button(message.url, label)}`, formatWhatsapp(settings.whatsapp)),
+      text: message.title + '\n' + message.body + '\n' + message.url,
+      idempotencyKey: 'vic-remind-' + who + '-' + b.orderId + '-' + b.slot
+    }));
+    for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.error('Reminder failed', who, b.orderId, r.reason.message);
+  };
+  await Promise.all([
+    one('d', settings.hospitalEmail || (process.env.HOSPITAL_EMAIL || '').trim(), push.ADMIN_DEVICES, {
+      title: `⏰ ${b.name}: video call in ${minutes} minutes`, body: `${time.en} · ${b.bookingId} · +91 ${b.phone}. Tap to open the call.`, url: b.doctorLink
+    }, 'Open doctor video link'),
+    one('p', b.email, push.patientDevices(b.orderId), ta ? {
+      title: `⏰ உங்கள் ஆலோசனை இன்னும் ${minutes} நிமிடத்தில்`, body: `நேரம்: ${time.ta}. லிங்க் ${slots.EARLY_MINUTES} நிமிடம் முன்பே திறக்கும் (${b.bookingId}).`, url: b.patientLink
+    } : {
+      title: `⏰ Your consultation is in ${minutes} minutes`, body: `Time: ${time.en}. The link opens ${slots.EARLY_MINUTES} minutes before (${b.bookingId}).`, url: b.patientLink
+    }, ta ? 'வீடியோ காலில் இணைய' : 'Join the video call')
+  ]);
+}
+
 // Everything that happens once a payment is confirmed (from the page check or the webhook):
 // the appointment time is booked, the emails (sent once) and the booking record for the admin panel (saved once).
 async function recordPaidBooking(order) {
@@ -330,7 +359,8 @@ async function recordPaidBooking(order) {
   const old = saved.deleted || (saved.booking && Date.now() - Date.parse(saved.booking.paidAt) > 23 * 3600 * 1000);
   const [emailed] = await Promise.all([
     old ? { hospital: false, patient: false } : sendBookingEmails(booking),
-    store.saveBooking(booking).catch((e) => console.error('Saving booking failed', booking.orderId, e.message))
+    store.saveBooking(booking).catch((e) => console.error('Saving booking failed', booking.orderId, e.message)),
+    booking.slot && !booking.slotLost && !saved.deleted && planReminder(booking.slot).catch((e) => console.error('Planning the reminder failed', booking.orderId, e.message))
   ]);
   return { booking, emailed };
 }
@@ -344,5 +374,5 @@ function sendJson(res, status, data) {
 
 module.exports = {
   FEE, ORDER_RE, LINK_DAYS, joinKeyOk, dailyRoomName, DOCTOR_NAME, cashfree, cashfreeMode, newOrderId, bookingIdOf, isPaidConsultation, orderFee,
-  videoLinks, sendMovedEmail, tellOther, bookingFromOrder, sendBookingEmails, recordPaidBooking, sendJson, validEmail, hospitalEmail, patientEmail, env
+  videoLinks, sendMovedEmail, tellOther, sendReminder, bookingFromOrder, sendBookingEmails, recordPaidBooking, sendJson, validEmail, hospitalEmail, patientEmail, env
 };

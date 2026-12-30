@@ -58,8 +58,22 @@
   "functions": {
     "api/page.js": {
       "includeFiles": "site/**"
+    },
+    "api/remind.js": {
+      "experimentalTriggers": [
+        {
+          "type": "queue/v2beta",
+          "topic": "vic-reminders"
+        }
+      ]
     }
   },
+  "crons": [
+    {
+      "path": "/api/remind-plan",
+      "schedule": "30 18 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/admin(.*)",
