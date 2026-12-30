@@ -7,6 +7,7 @@ const store = require('./_store');
 const slots = require('./_slots');
 const push = require('./_push');
 const { planReminder } = require('./_queue');
+const telegram = require('./_telegram');
 
 const FEE = 199;                       // fee of orders made before the fee became an admin setting
 const ORDER_PREFIX = 'vic_';           // this site's orders; the hospital software uses "vh_"
@@ -290,7 +291,11 @@ async function tellOther(b, clicked) {
     : ta ? { title: '🔔 டாக்டர் வீடியோ காலில் வந்துவிட்டார்', body: 'இணைய இங்கே தட்டவும் (' + b.bookingId + ')', url: b.patientLink, tag: b.orderId }
       : { title: '🔔 The doctor has joined the video call', body: 'Tap here to join (' + b.bookingId + ')', url: b.patientLink, tag: b.orderId };
   const pushIt = async () => {
-    if (await store.firstTime('push:' + clicked + ':' + b.orderId, 300)) await push.sendToDevices(byPatient ? push.ADMIN_DEVICES : push.patientDevices(b.orderId), message);
+    if (!await store.firstTime('push:' + clicked + ':' + b.orderId, 300)) return;
+    await Promise.all([
+      push.sendToDevices(byPatient ? push.ADMIN_DEVICES : push.patientDevices(b.orderId), message),
+      byPatient && telegram.sendToDoctor(message.title + '\n' + b.bookingId + ' · +91 ' + b.phone, { label: '🎥 Join the video call', url: b.doctorLink })
+    ]);
   };
   const mailIt = async () => {
     const settings = await store.getSettings();
@@ -325,6 +330,7 @@ async function sendReminder(b) {
     for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.error('Reminder failed', who, b.orderId, r.reason.message);
   };
   await Promise.all([
+    telegram.sendToDoctor(`⏰ ${b.name}: video call in ${minutes} minutes\n${time.en} · ${b.bookingId} · +91 ${b.phone}`, { label: '🎥 Open the video call', url: b.doctorLink }),
     one('d', settings.hospitalEmail || (process.env.HOSPITAL_EMAIL || '').trim(), push.ADMIN_DEVICES, {
       title: `⏰ ${b.name}: video call in ${minutes} minutes`, body: `${time.en} · ${b.bookingId} · +91 ${b.phone}. Tap to open the call.`, url: b.doctorLink
     }, 'Open doctor video link'),
@@ -334,6 +340,13 @@ async function sendReminder(b) {
       title: `⏰ Your consultation is in ${minutes} minutes`, body: `Time: ${time.en}. The link opens ${slots.EARLY_MINUTES} minutes before (${b.bookingId}).`, url: b.patientLink
     }, ta ? 'வீடியோ காலில் இணைய' : 'Join the video call')
   ]);
+}
+
+// New booking on the doctor's Telegram. The health concern is left out on purpose: it stays in the admin panel.
+function tellNewBooking(b) {
+  const when = slots.slotText(b.slot, b.slotMin).en;
+  return telegram.sendToDoctor(`🆕 New booking: ${b.name} (₹${b.amount} paid)\n${when ? (b.slotLost ? '⚠️ ' + when + ' was already taken. Please choose a new time in the admin panel.' : '📅 ' + when) + '\n' : ''}${b.bookingId} · +91 ${b.phone}`,
+    { label: '📋 Open the admin panel', url: 'https://vigneshhospitals.in/admin' });
 }
 
 // Everything that happens once a payment is confirmed (from the page check or the webhook):
@@ -359,7 +372,7 @@ async function recordPaidBooking(order) {
   const old = saved.deleted || (saved.booking && Date.now() - Date.parse(saved.booking.paidAt) > 23 * 3600 * 1000);
   const [emailed] = await Promise.all([
     old ? { hospital: false, patient: false } : sendBookingEmails(booking),
-    store.saveBooking(booking).catch((e) => console.error('Saving booking failed', booking.orderId, e.message)),
+    store.saveBooking(booking).then((isNew) => isNew && tellNewBooking(booking)).catch((e) => console.error('Saving booking failed', booking.orderId, e.message)),
     booking.slot && !booking.slotLost && !saved.deleted && planReminder(booking.slot).catch((e) => console.error('Planning the reminder failed', booking.orderId, e.message))
   ]);
   return { booking, emailed };

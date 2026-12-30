@@ -7,6 +7,7 @@
 //   POST a=slotsOn {on}       patients must choose a time, or not
 //   POST a=moveBooking {orderId, slot}   gives a booking another time and tells the patient
 //   POST a=push {sub}         notifications on this device when a patient opens the call
+//   GET a=telegram   POST a=telegram {do: link | check | test | remove, id}   the doctor's Telegram alerts
 //
 // The admin username and password hash are Vercel environment variables:
 //   ADMIN_USERNAME        e.g. admin@vigneshhospitals.in
@@ -22,6 +23,7 @@ const { sendJson, ORDER_RE, videoLinks, sendMovedEmail } = require('./_lib');
 const slots = require('./_slots');
 const push = require('./_push');
 const { planReminder } = require('./_queue');
+const telegram = require('./_telegram');
 
 const SESSION_HOURS = 8;
 const REMEMBER_HOURS = 30 * 24;
@@ -246,6 +248,22 @@ module.exports = async function handler(req, res) {
       const { sub } = await readBody(req);
       if (!await push.saveDevice(push.ADMIN_DEVICES, sub, 0)) return sendJson(res, 400, { error: 'subscription' });
       return sendJson(res, 200, { ok: true });
+    }
+
+    if (action === 'telegram') {
+      if (req.method === 'GET') return sendJson(res, 200, { ready: telegram.ready(), chats: telegram.ready() ? await telegram.chats() : [] });
+      const body = await readBody(req);
+      if (!telegram.ready()) return sendJson(res, 400, { error: 'not_set_up' });
+      try {
+        if (body.do === 'link') return sendJson(res, 200, { url: await telegram.connectLink() });
+        if (body.do === 'check') return sendJson(res, 200, { connected: await telegram.finishConnecting() });
+        if (body.do === 'test') return sendJson(res, 200, { sent: await telegram.sendToDoctor('🔔 Test alert from the Vignesh Hospital admin panel. Telegram alerts are working.') });
+        if (body.do === 'remove') { await telegram.removeChat(body.id); return sendJson(res, 200, { ok: true }); }
+      } catch (e) {
+        console.error('Telegram setup:', e.message);
+        return sendJson(res, 502, { error: e.full ? 'full' : e.status === 401 || e.status === 404 ? 'token' : 'telegram' });
+      }
+      return sendJson(res, 400, { error: 'do' });
     }
 
     return sendJson(res, 404, { error: 'unknown' });
