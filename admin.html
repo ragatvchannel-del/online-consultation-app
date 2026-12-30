@@ -73,8 +73,20 @@
     #fontPicks { grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); }
     #fontPicks .sample { display:block; padding:10px 9px 0; font-size:18px; line-height:1.5; font-weight:400; }
     #tab-timings { max-width:1000px; }
+    #weekForm, #leaveForm { margin-top:20px; padding-top:14px; border-top:1px solid #f0ead2; }
     .grid4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:0 14px; }
     @media (max-width:760px) { .grid4 { grid-template-columns:1fr 1fr; } }
+    .wday { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:10px 0; border-top:1px solid #f0ead2; }
+    .wday .dayname { display:flex; align-items:center; gap:8px; width:130px; margin:0; font-size:14px; cursor:pointer; }
+    .wday .dayname input { width:18px; height:18px; accent-color:var(--green); }
+    .ranges { display:flex; flex-wrap:wrap; align-items:center; gap:8px; flex:1; min-width:250px; }
+    .range { display:inline-flex; align-items:center; gap:6px; }
+    .range input[type=time] { width:124px; padding:7px 8px; font-size:14px; }
+    .range button { padding:4px 6px; background:none; color:var(--red); }
+    .off { color:var(--muted); font-weight:700; font-size:14px; }
+    details.extra { margin-top:20px; padding-top:14px; border-top:1px solid #f0ead2; }
+    details.extra summary { cursor:pointer; font-size:14px; font-weight:800; color:var(--green); }
+    .warnbox { margin-top:14px; padding:12px; border-radius:10px; background:#FEF3C7; border:1px solid #FCD34D; font-size:14px; }
     .weekdays { display:flex; flex-wrap:wrap; gap:8px; }
     .weekdays label { display:flex; align-items:center; gap:6px; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--cream); cursor:pointer; }
     .weekdays input { width:16px; height:16px; accent-color:var(--green); }
@@ -160,8 +172,37 @@
         <div class="hint">On: each time can be booked by one patient only, and that patient's video link works only at that time. Off: patients book without a time, and the link works for 30 days.</div>
         <div class="msg err hidden" id="slotsWarn"></div>
 
+        <div class="warnbox hidden" id="outsideBox"></div>
+
+        <form id="weekForm">
+          <div class="section-title">🗓️ Weekly timings</div>
+          <div class="hint">Tick the days the doctor is available and set the timings for each day. New days open by themselves, so you do this only once.</div>
+          <div id="weekRows" style="margin-top:8px"></div>
+          <div class="grid2" style="max-width:520px">
+            <div><label for="weekMinutes">Minutes for each patient</label><input id="weekMinutes" type="number" min="5" max="240" step="5" value="15" required /></div>
+            <div><label for="weekAhead">Patients can book up to</label><select id="weekAhead"><option value="7">7 days ahead</option><option value="14" selected>14 days ahead</option><option value="30">30 days ahead</option></select></div>
+          </div>
+          <div class="row" style="margin-top:14px"><button class="primary" type="submit" id="weekSave">Save weekly timings</button><span class="msg" style="margin:0" id="weekMsg"></span></div>
+        </form>
+
+        <form id="leaveForm">
+          <div class="section-title">🏖️ Leave or different timings on a date</div>
+          <div class="grid2" style="max-width:520px">
+            <div><label for="leaveFrom">From date</label><input id="leaveFrom" type="date" required /></div>
+            <div><label for="leaveTo">To date</label><input id="leaveTo" type="date" required /></div>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="switch" style="margin:0;font-size:14px"><input type="radio" name="leaveKind" value="leave" checked /> Leave (no bookings)</label>
+            <label class="switch" style="margin:0;font-size:14px"><input type="radio" name="leaveKind" value="hours" /> Different timings</label>
+          </div>
+          <div class="ranges hidden" id="leaveRanges" style="margin-top:10px"></div>
+          <div class="row" style="margin-top:14px"><button class="primary" type="submit" id="leaveSave">Save these dates</button><span class="msg" style="margin:0" id="leaveMsg"></span></div>
+          <div class="chips" id="leaveList" style="margin-top:12px"></div>
+        </form>
+
+        <details class="extra">
+        <summary>➕ Add a few extra times (only for special cases)</summary>
         <form id="slotForm">
-          <div class="section-title">➕ Add times</div>
           <div class="grid4">
             <div><label for="slotFrom">From date</label><input id="slotFrom" type="date" required /></div>
             <div><label for="slotTo">To date</label><input id="slotTo" type="date" required /></div>
@@ -175,6 +216,7 @@
           <div class="hint">Example: 10:00 to 13:00 with 30 minutes makes 6 times a day. For morning and evening, add twice.</div>
           <div class="row" style="margin-top:14px"><button class="primary" type="submit" id="slotAddBtn">Add times</button><span class="msg" style="margin:0" id="slotAddMsg"></span></div>
         </form>
+        </details>
 
         <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">📅 Times on the website <button class="ghost small" type="button" id="slotRefresh">↻ Refresh</button></div>
         <div id="slotList"></div>
@@ -581,6 +623,9 @@
       if (status !== 200) { $('slotList').innerHTML = '<p class="msg err">Could not load the times. Please refresh.</p>'; return; }
       slotData = data;
       renderSlotList();
+      if (!weekEdited) fillWeek();
+      renderLeave();
+      renderOutside();
     }
 
     function renderSlotList() {
@@ -635,6 +680,179 @@
     }
     $('slotsOn').addEventListener('change', (e) => setSlotsOn(e.target.checked));
     $('slotRefresh').addEventListener('click', loadSlots);
+
+    // ---------- Weekly timings, and leave ----------
+    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    let weekEdited = false; // do not overwrite what is being typed when the list refreshes
+    let weekDays = [[], [], [], [], [], [], []];
+
+    // Editor for one day's ranges. Changes the array itself, then calls changed().
+    function drawRanges(box, ranges, changed) {
+      box.innerHTML = '';
+      ranges.forEach((r, i) => {
+        const el = document.createElement('span');
+        el.className = 'range';
+        el.innerHTML = '<input type="time" required aria-label="From" /> to <input type="time" required aria-label="To" /><button type="button" aria-label="Remove these timings">✕</button>';
+        el.querySelectorAll('input').forEach((input, n) => { input.value = r[n]; input.addEventListener('input', () => { r[n] = input.value; changed(false); }); });
+        el.querySelector('button').addEventListener('click', () => { ranges.splice(i, 1); changed(true); });
+        box.appendChild(el);
+      });
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'ghost small'; more.textContent = '＋ Add timing';
+      more.addEventListener('click', () => { ranges.push(ranges.length ? ['17:00', '20:00'] : ['10:00', '13:00']); changed(true); });
+      box.appendChild(more);
+    }
+
+    function drawWeek() {
+      $('weekRows').innerHTML = '';
+      [1, 2, 3, 4, 5, 6, 0].forEach((d) => {
+        const row = document.createElement('div');
+        row.className = 'wday';
+        row.innerHTML = '<label class="dayname"><input type="checkbox" /> <span></span></label><div class="ranges"></div><button type="button" class="ghost small copyday">Copy to all days</button>';
+        row.querySelector('.dayname span').textContent = DAY_NAMES[d];
+        const on = row.querySelector('input'), box = row.querySelector('.ranges');
+        on.checked = weekDays[d].length > 0;
+        on.addEventListener('change', () => { weekDays[d] = on.checked ? [['10:00', '13:00']] : []; weekEdited = true; drawWeek(); });
+        if (on.checked) drawRanges(box, weekDays[d], (redraw) => { weekEdited = true; if (redraw) drawWeek(); });
+        else box.innerHTML = '<span class="off">Closed</span>';
+        row.querySelector('.copyday').classList.toggle('hidden', !on.checked);
+        row.querySelector('.copyday').addEventListener('click', () => { weekDays = weekDays.map(() => weekDays[d].map((r) => [...r])); weekEdited = true; drawWeek(); });
+        $('weekRows').appendChild(row);
+      });
+    }
+
+    // The saved timetable; the first time, a proposal made from the times already on the website
+    function fillWeek() {
+      const w = slotData.week;
+      if (w) {
+        weekDays = w.days.map((day) => day.map((r) => [...r]));
+        $('weekMinutes').value = w.minutes;
+        $('weekAhead').value = w.ahead;
+      } else if (slotData.slots.length) {
+        const hm = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+        const dates = new Map();
+        slotData.slots.forEach((s) => { const d = s.id.slice(0, 8); dates.set(d, [...(dates.get(d) || []), s]); });
+        const seen = new Set();
+        weekDays = weekDays.map(() => []);
+        dates.forEach((list, d) => {
+          const wd = new Date(d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6) + 'T00:00:00Z').getUTCDay();
+          if (seen.has(wd)) return;
+          seen.add(wd);
+          const ranges = [];
+          list.forEach((s) => {
+            const a = +s.id.slice(8, 10) * 60 + +s.id.slice(10), last = ranges[ranges.length - 1];
+            if (last && last[1] === a) last[1] = a + s.m; else ranges.push([a, a + s.m]);
+          });
+          weekDays[wd] = ranges.slice(0, 6).map((r) => [hm(r[0]), hm(Math.min(r[1], 1439))]);
+        });
+        $('weekMinutes').value = slotData.slots[0].m;
+      } else weekDays = weekDays.map((x, d) => (d ? [['10:00', '13:00']] : []));
+      drawWeek();
+    }
+
+    const WEEK_ERRORS = {
+      minutes: 'Minutes for each patient must be from 5 to 240.', dates: 'Check the dates.', too_many: 'That makes too many times. Use more minutes for each patient, or fewer days ahead.',
+    };
+    async function saveWeek(week, msg, button) {
+      button.disabled = true;
+      msg.textContent = '';
+      const first = !slotData.week && !slotData.on;
+      const { status, data } = await api('saveWeek', { body: week });
+      button.disabled = false;
+      if (needLogin(status)) return false;
+      msg.className = 'msg ' + (status === 200 ? 'ok' : 'err');
+      if (status !== 200) {
+        msg.textContent = data.error === 'ranges' ? 'Check the timings for ' + (data.date ? niceDate(data.date) : DAY_NAMES[data.day]) + ': the end must be after the start with room for one patient, and timings must not overlap.' : WEEK_ERRORS[data.error] || 'Could not save. Please try again.';
+        return false;
+      }
+      if (first) await setSlotsOn(true);
+      return true;
+    }
+
+    $('weekForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!weekDays.some((d) => d.length) && !confirm('Every day is closed, so patients cannot book. Save anyway?')) return;
+      if (!slotData.week && slotData.slots.some((s) => !s.past && !s.booked) && !confirm('The free times on the website now will be replaced by these weekly timings. Booked times stay. Continue?')) return;
+      const ok = await saveWeek({ minutes: Number($('weekMinutes').value), ahead: Number($('weekAhead').value), days: weekDays, special: slotData.week ? slotData.week.special : {} }, $('weekMsg'), $('weekSave'));
+      if (!ok) return;
+      weekEdited = false;
+      $('weekMsg').textContent = '✓ Saved. The website shows these timings now.';
+      loadSlots();
+    });
+    ['weekMinutes', 'weekAhead'].forEach((id) => $(id).addEventListener('input', () => { weekEdited = true; }));
+
+    const niceDate = (d) => new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' });
+    const clock12 = (t) => ((+t.slice(0, 2) % 12) || 12) + t.slice(2) + (+t.slice(0, 2) < 12 ? ' AM' : ' PM');
+    const leaveHours = [['10:00', '13:00']];
+    const drawLeaveHours = () => drawRanges($('leaveRanges'), leaveHours, (redraw) => { if (redraw) drawLeaveHours(); });
+    drawLeaveHours();
+    $('leaveFrom').value = $('leaveTo').value = $('leaveFrom').min = $('leaveTo').min = istDay(Date.now());
+    $('leaveFrom').addEventListener('change', () => { if ($('leaveTo').value < $('leaveFrom').value) $('leaveTo').value = $('leaveFrom').value; });
+    const leaveKind = () => document.querySelector('[name=leaveKind]:checked').value;
+    document.querySelectorAll('[name=leaveKind]').forEach((x) => x.addEventListener('change', () => {
+      $('leaveRanges').classList.toggle('hidden', leaveKind() !== 'hours');
+      $('leaveRanges').querySelectorAll('input').forEach((i) => { i.disabled = leaveKind() !== 'hours'; });
+    }));
+
+    $('leaveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = $('leaveMsg');
+      const stop = (text) => { msg.className = 'msg err'; msg.textContent = text; };
+      if (!slotData.week) return stop('Save the weekly timings first.');
+      const from = $('leaveFrom').value, to = $('leaveTo').value;
+      if (to < from) return stop('The "To date" cannot be before the "From date".');
+      const ranges = leaveKind() === 'hours' ? leaveHours : [];
+      if (leaveKind() === 'hours' && !ranges.length) return stop('Add the timings, or choose Leave.');
+      const special = { ...slotData.week.special };
+      let n = 0;
+      for (let t = Date.parse(from + 'T00:00:00Z'); t <= Date.parse(to + 'T00:00:00Z'); t += 86400000) {
+        if (++n > 92) return stop('Please choose at most 3 months at a time.');
+        special[new Date(t).toISOString().slice(0, 10)] = ranges;
+      }
+      if (!await saveWeek({ ...slotData.week, special }, msg, $('leaveSave'))) return;
+      msg.textContent = '✓ Saved for ' + niceDate(from) + (to === from ? '' : ' to ' + niceDate(to)) + '.';
+      loadSlots();
+    });
+
+    function renderLeave() {
+      const special = slotData.week ? slotData.week.special : {};
+      $('leaveList').innerHTML = '';
+      Object.keys(special).filter((d) => d >= istDay(Date.now())).sort().forEach((d) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = niceDate(d) + ' · ' + (special[d].length ? special[d].map((r) => clock12(r[0]) + ' to ' + clock12(r[1])).join(', ') : 'Leave');
+        const x = document.createElement('button');
+        x.type = 'button'; x.textContent = '✕'; x.title = 'Use the weekly timings again'; x.setAttribute('aria-label', 'Remove ' + chip.textContent);
+        x.addEventListener('click', async () => {
+          const rest = { ...special };
+          delete rest[d];
+          if (await saveWeek({ ...slotData.week, special: rest }, $('leaveMsg'), x)) { $('leaveMsg').textContent = '✓ ' + niceDate(d) + ' uses the weekly timings again.'; loadSlots(); }
+        });
+        chip.appendChild(x);
+        $('leaveList').appendChild(chip);
+      });
+    }
+
+    // Patients who are booked at a time the doctor is no longer available
+    function renderOutside() {
+      const list = slotData.slots.filter((s) => s.outside && !s.past);
+      const box = $('outsideBox');
+      box.classList.toggle('hidden', !list.length);
+      box.innerHTML = '<b>⚠ These patients are booked outside the doctor\'s timings.</b> Their booking stays until you change it:';
+      list.forEach((s) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.style.marginTop = '8px';
+        row.innerHTML = '<span></span><button type="button" class="primary small">Change time</button>';
+        row.firstChild.textContent = s.text + ' · ' + s.booked.name + ' (' + s.booked.bookingId + ')';
+        row.lastChild.addEventListener('click', async () => {
+          if (!bookings.some((b) => b.orderId === s.booked.orderId)) await loadBookings();
+          const b = bookings.find((x) => x.orderId === s.booked.orderId);
+          if (b) openMove(b);
+        });
+        box.appendChild(row);
+      });
+    }
 
     const SLOT_ERRORS = {
       dates: 'Check the dates: the "To date" cannot be before the "From date".', times: 'The end time must be later than the start time, with room for at least one patient.',

@@ -3,6 +3,7 @@
 //   GET a=settings   POST a=settings {...}   GET a=bookings   POST a=deleteBooking {orderId}
 //   GET a=call&o=<order id>   the doctor's video link for one booking
 //   GET a=slots   POST a=addSlots {from, to, start, end, minutes, days}   POST a=removeSlots {ids}
+//   POST a=saveWeek {minutes, ahead, days, special}   the weekly timetable and leave dates
 //   POST a=slotsOn {on}       patients must choose a time, or not
 //   POST a=moveBooking {orderId, slot}   gives a booking another time and tells the patient
 //   POST a=push {sub}         notifications on this device when a patient opens the call
@@ -88,7 +89,8 @@ function forPanel(b) {
 }
 
 // Today's and later times, with who booked them
-async function slotList() {
+async function slotList(week) {
+  await slots.fillAhead();
   const today = slots.dayStart();
   const list = await slots.withState((await slots.allSlots()).filter((s) => slots.startOf(s.id) >= today));
   const names = new Map((await store.getBookings(list.filter((s) => s.order).map((s) => s.order))).map((b) => [b.orderId, b]));
@@ -97,7 +99,9 @@ async function slotList() {
     return {
       id: s.id, m: s.m, day: slots.dayText(s.id).en, time: slots.timeText(s.id).en, text: slots.slotText(s.id, s.m).en,
       past: slots.startOf(s.id) <= Date.now(), paying: Boolean(s.held && !s.order),
-      booked: s.order ? { name: b ? b.name : 'Booked', bookingId: b ? b.bookingId : '' } : null
+      booked: s.order ? { name: b ? b.name : 'Booked', bookingId: b ? b.bookingId : '', orderId: s.order } : null,
+      // booked, but outside the doctor's timings now (for example on a leave day)
+      outside: Boolean(week && s.order && !slots.fitsWeek(week, s.id, s.m))
     };
   });
 }
@@ -188,8 +192,14 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'slots' && req.method === 'GET') {
+      const week = await slots.getWeek();
       const settings = await store.getSettings({ fresh: true });
-      return sendJson(res, 200, { on: Boolean(settings.slotsOn), slots: await slotList() });
+      return sendJson(res, 200, { on: Boolean(settings.slotsOn), week, slots: await slotList(week) });
+    }
+
+    if (action === 'saveWeek' && req.method === 'POST') {
+      const result = await slots.saveWeek(await readBody(req));
+      return sendJson(res, result.error ? 400 : 200, result);
     }
 
     if (action === 'slotsOn' && req.method === 'POST') {
