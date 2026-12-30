@@ -303,9 +303,10 @@
     ::selection { background: #F3DF9B; color: #062E22; }
     :focus-visible { outline: 2px solid #D4AF37; outline-offset: 3px; border-radius: 6px; }
 
-    /* ===== Health concerns: raised (embossed) cards; the ones in the middle of the screen light up ===== */
+    /* ===== Health concerns: raised (embossed) cards; they lift on mouse hover, or when tapped on a phone ===== */
     .concern {
-      position: relative; overflow: hidden; border: 1px solid rgba(212, 175, 55, .45);
+      position: relative; overflow: hidden; border: 1px solid rgba(212, 175, 55, .45); -webkit-tap-highlight-color: transparent;
+      transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease, border-color .3s ease;
       background: linear-gradient(145deg, #FFFFFF 0%, #FBF9F4 60%, #F1EEE4 100%);
       box-shadow: inset 2px 2px 3px #fff, inset -2px -2px 5px rgba(120, 95, 30, .16), -5px -5px 12px #fff, 6px 8px 18px rgba(70, 60, 30, .20);
     }
@@ -316,13 +317,12 @@
       background: linear-gradient(145deg, #FFFFFF, #F1EEE4); border: 1px solid rgba(212, 175, 55, .5);
       box-shadow: inset 1px 1px 2px #fff, inset -2px -2px 4px rgba(120, 95, 30, .18), 3px 4px 8px rgba(70, 60, 30, .22);
     }
-    .concern, .js-reveal .concern.reveal { transition: opacity .6s ease, transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease, border-color .4s ease; transition-delay: var(--d, 0ms); }
-    .concern.lit, .concern:hover, .js-reveal .concern.reveal.in.lit, .js-reveal .concern.reveal.in:hover {
-      transform: translateY(-4px) scale(1.012); transition-delay: 0ms; border-color: #D4AF37;
+    .concern.lit {
+      transform: translateY(-4px) scale(1.012); border-color: #D4AF37;
       box-shadow: inset 2px 2px 3px #fff, inset -2px -2px 6px rgba(160, 125, 30, .24), 0 0 0 2px rgba(212, 175, 55, .65), 0 14px 30px rgba(150, 115, 25, .34);
     }
-    .concern.lit::before, .concern:hover::before { opacity: 1; }
-    @media (prefers-reduced-motion: reduce) { .concern, .concern.lit, .concern:hover { transform: none !important; transition: none !important; } }
+    .concern.lit::before { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .concern, .concern.lit { transform: none !important; transition: none !important; } }
 
     /* ===== Booking card (popup) ===== */
     #bookingModal { position: fixed; inset: 0; margin: auto; width: min(32rem, calc(100vw - 1.5rem)); height: fit-content; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; overflow: visible; outline: none; z-index: 60; }
@@ -1415,7 +1415,7 @@
       if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const targets = document.querySelectorAll([
         '#how-video-works h2', '#how-video-works .grid > div',
-        '#concerns > .text-center', '#concerns > .grid > div',
+        '#concerns > .text-center',
         '#pricing .wrap > div',
         '#about > div', '#faq > h2', '#faq .faq-item'
       ].join(','));
@@ -1432,13 +1432,20 @@
       });
     })();
 
-    // Health concerns: highlight the cards passing through the middle of the screen
-    if ('IntersectionObserver' in window) {
-      const lit = new IntersectionObserver((entries) => {
-        entries.forEach((e) => e.target.classList.toggle('lit', e.isIntersecting));
-      }, { rootMargin: '-42% 0px -42% 0px' });
-      document.querySelectorAll('.concern').forEach((c) => lit.observe(c));
-    }
+    // Health concerns: highlight a card while the mouse is on it. On a touch screen a tap
+    // highlights it until another place is tapped; scrolling past never does.
+    const concerns = document.querySelectorAll('.concern');
+    const lightUp = (card) => concerns.forEach((c) => c.classList.toggle('lit', c === card));
+    let lastTouch = 0;
+    document.addEventListener('touchstart', () => { lastTouch = Date.now(); }, { passive: true });
+    document.addEventListener('touchend', () => { lastTouch = Date.now(); }, { passive: true });
+    const byTouch = () => Date.now() - lastTouch < 1000;
+    concerns.forEach((card) => {
+      card.addEventListener('mouseenter', () => { if (!byTouch()) lightUp(card); });
+      card.addEventListener('mouseleave', () => { if (!byTouch()) lightUp(null); });
+      card.addEventListener('click', () => { if (byTouch()) lightUp(card); });
+    });
+    document.addEventListener('click', (e) => { if (byTouch() && !e.target.closest('.concern')) lightUp(null); });
 
     // Register the service worker (needed for "Install app"); only works over https / localhost
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
