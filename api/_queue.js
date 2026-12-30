@@ -1,7 +1,8 @@
 // Wakes this site at an exact minute, with Vercel Queues (included in the free plan). A wake-up
 // carries no information: api/remind.js looks in the database for what is due, so a changed or
 // deleted booking never gets a wrong reminder. The requests are the ones Vercel's own
-// @vercel/queue package makes.
+// @vercel/queue package makes. A message goes to the version of the site that sent it, also
+// after a newer one is live; the daily check (api/remind-plan.js) plans again with the newest.
 
 const slots = require('./_slots');
 
@@ -33,8 +34,7 @@ const wakeIn = (seconds, key) => call(process.env.VERCEL_REGION || 'iad1', TOPIC
   'content-type': 'application/json',
   'vqs-delay-seconds': String(seconds),
   'vqs-retention-seconds': String(seconds + 1800),
-  'vqs-idempotency-key': key,
-  'vqs-routing': 'follow', 'vqs-routing-source': 'explicit' // delivered to the version that is live at that time
+  'vqs-idempotency-key': key
 }, '{}');
 
 // Plans the reminder for a booked time. Later than MAX_DELAY: the daily check plans it.
