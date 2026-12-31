@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Vignesh Hospital" />
   <title>Privacy, Refund & Cancellation, Terms | Vignesh Hospital Salem — Online Siddha & Homeopathy Consultation</title>
-  <meta name="description" content="Privacy policy, refund and cancellation policy, terms and contact details for Vignesh Hospital's ₹199 online video consultation." />
+  <meta name="description" content="Privacy policy, refund and cancellation policy, terms and contact details for Vignesh Hospital's online video consultation." />
   <link rel="canonical" href="https://vigneshhospitals.in/policy.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Vignesh Hospital" />
@@ -81,7 +81,7 @@
     .policy ul { list-style: disc; padding-left: 1.25rem; margin-top: 0.25rem; }
     .policy li { margin-bottom: 0.3rem; }
     .policy section { scroll-margin-top: 5rem; }
-    [data-lang="en"] .lang-ta, [data-lang="ta"] .lang-en { display: none; }
+    [data-lang="en"] .lang-ta, [data-lang="ta"] .lang-en, [data-lang="en"] [lang="ta"] { display: none !important; }
 
     /* ===== Typography: Latin text in Plus Jakarta Sans, Tamil falls back to Noto Sans Tamil ===== */
     body {
@@ -109,7 +109,7 @@
     ::-webkit-scrollbar-thumb:hover { background: #062E22; }
   </style>
 </head>
-<body data-lang="ta">
+<body data-lang="en">
 
   <header class="sticky top-0 z-40 emerald-gradient text-white shadow-lg border-b-2 border-goldRoyal">
     <div class="wrap py-3 flex items-center justify-between gap-3">
@@ -118,7 +118,7 @@
         <span class="shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white ring-2 ring-goldRoyal overflow-hidden flex items-center justify-center"><img src="logo.png" alt="Vignesh Hospital logo" width="256" height="256" class="w-full h-full object-contain p-0.5" /></span>
         <span class="truncate"><span class="lang-ta">விக்னேஷ் ஹாஸ்பிடல் — முகப்பு</span><span class="lang-en">Vignesh Hospital — Home</span></span>
       </a>
-      <button id="langToggle" type="button" class="shrink-0 px-3 py-1.5 min-h-[36px] rounded-full text-xs font-semibold border border-goldRoyal/60 bg-white/10 hover:bg-white/20 transition text-goldSoft">English</button>
+      <button id="langToggle" type="button" class="shrink-0 px-3 py-1.5 min-h-[36px] rounded-full text-xs font-semibold border border-goldRoyal/60 bg-white/10 hover:bg-white/20 transition text-goldSoft">தமிழ்</button>
     </div>
   </header>
 
@@ -134,10 +134,10 @@
 
     <!-- Quick links -->
     <nav class="mt-5 flex flex-wrap gap-2 text-xs font-bold">
-      <a href="#privacy" class="px-3 py-1.5 rounded-full bg-emeraldBrand text-goldSoft">Privacy Policy · <span lang="ta">தனியுரிமை</span></a>
-      <a href="#refund" class="px-3 py-1.5 rounded-full bg-emeraldBrand text-goldSoft">Refunds & Cancellations · <span lang="ta">ரீஃபண்ட் & ரத்து</span></a>
-      <a href="#terms" class="px-3 py-1.5 rounded-full bg-emeraldBrand text-goldSoft">Terms & Conditions · <span lang="ta">விதிமுறைகள்</span></a>
-      <a href="#contact" class="px-3 py-1.5 rounded-full bg-emeraldBrand text-goldSoft">Contact Us · <span lang="ta">தொடர்புக்கு</span></a>
+      <a href="#privacy" class="px-3 py-1.5 rounded-full bg-emeraldBrand text-goldSoft">Privacy Policy<span lang="ta"> · தனியுரிமை</span></a>
+      <a href="#refund" class="px-3 py-1.5 rounded-full bg-emeraldBrand text-goldSoft">Refunds & Cancellations<span lang="ta"> · ரீஃபண்ட் & ரத்து</span></a>
+      <a href="#terms" class="px-3 py-1.5 rounded-full bg-emeraldBrand text-goldSoft">Terms & Conditions<span lang="ta"> · விதிமுறைகள்</span></a>
+      <a href="#contact" class="px-3 py-1.5 rounded-full bg-emeraldBrand text-goldSoft">Contact Us<span lang="ta"> · தொடர்புக்கு</span></a>
     </nav>
 
     <!-- Price & payment scope -->
@@ -392,7 +392,10 @@
       document.body.dataset.lang = next;
       document.documentElement.lang = next;
       toggle.textContent = next === 'ta' ? 'English' : 'தமிழ்';
+      try { sessionStorage.setItem('vicLang', next); } catch {}
     });
+    // Opens in English, or in Tamil if that was chosen in this tab
+    try { if (sessionStorage.getItem('vicLang') === 'ta') toggle.click(); } catch {}
 
     // Register the service worker (needed for "Install app"); only works over https / localhost
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {

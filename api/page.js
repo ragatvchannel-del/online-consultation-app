@@ -42,7 +42,7 @@ function render(name, s) {
     // The dot is outside the text, because the language button replaces the text
     const dot = '<style>@keyframes vicBlink{50%{opacity:.15}}.vic-dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#DC2626;margin-right:10px;vertical-align:-2px;animation:vicBlink 1.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.vic-dot{animation:none}}</style><span class="vic-dot" aria-hidden="true"></span>';
     const banner = name === 'index'
-      ? `<div role="status" style="${style}">${dot}<span data-ta="${ta}" data-en="${en}">${ta}</span></div>`
+      ? `<div role="status" style="${style}">${dot}<span data-ta="${ta}" data-en="${en}">${en}</span></div>`
       : `<div role="status" style="${style}">${dot}<span class="lang-ta">${ta}</span><span class="lang-en">${en}</span></div>`;
     html = html.replace(/<body([^>]*)>/, (m) => m + '\n  ' + banner);
   }
@@ -53,7 +53,7 @@ function render(name, s) {
     const wa = 'https://wa.me/91' + s.whatsapp;
     const notice = `<div id="bookingsPaused" class="text-center space-y-4 py-6">
             <div class="text-4xl">⏸️</div>
-            <p class="text-base sm:text-lg font-extrabold text-emeraldDeep" data-ta="${ta}" data-en="${en}">${ta}</p>
+            <p class="text-base sm:text-lg font-extrabold text-emeraldDeep" data-ta="${ta}" data-en="${en}">${en}</p>
             <a href="${wa}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm shadow">💬 WhatsApp +91 ${s.whatsapp.slice(0, 5)} ${s.whatsapp.slice(5)}</a>
           </div>
           `;

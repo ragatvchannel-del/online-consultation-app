@@ -1,6 +1,6 @@
 // Service worker: makes the site installable as an app and lets it open on a weak connection.
 // Bump CACHE when files change so old copies are cleared.
-const CACHE = 'vh-consult-v12';
+const CACHE = 'vh-consult-v13';
 const CORE = [
   './', './index.html', './policy.html', './manifest.webmanifest',
   './logo.png', './favicon-32.png', './favicon-192.png', './icon-512.png',
