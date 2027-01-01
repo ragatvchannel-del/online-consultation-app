@@ -794,9 +794,9 @@
                 🔒 <span data-ta="₹199 பாதுகாப்பாகச் செலுத்து" data-en="Pay ₹199 Securely">Pay ₹199 Securely</span>
               </button>
               <p id="payError" class="hidden text-xs sm:text-sm font-semibold text-red-600" role="alert"></p>
+              <p class="text-xs sm:text-sm font-bold text-emeraldDeep bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-2 leading-snug" data-ta="GPay / PhonePe / Paytm-ல் செலுத்திய பிறகு, இந்த இணையதளத்திற்குத் திரும்பி வரவும். உங்கள் வீடியோ லிங்க் இங்கே இருக்கும்." data-en="After paying in GPay / PhonePe / Paytm, come back to this website. Your video link will be here.">After paying in GPay / PhonePe / Paytm, come back to this website. Your video link will be here.</p>
               <p class="text-[11px] text-emerald-700 font-semibold" data-ta="🛡️ பேமெண்ட் Cashfree Payments மூலம் பாதுகாப்பாக நடைபெறும். உங்கள் கார்டு விவரங்கள் அல்லது UPI PIN-ஐ நாங்கள் பார்ப்பதில்லை." data-en="🛡️ Payments are processed securely by Cashfree Payments. We never see your card details or UPI PIN.">🛡️ Payments are processed securely by Cashfree Payments. We never see your card details or UPI PIN.</p>
             </div>
-            <p class="text-[11px] text-center text-gray-500" data-ta="பணம் செலுத்தியதும் இந்தப் பக்கத்திற்கே திரும்பி வருவீர்கள்; உங்கள் வீடியோ கால் லிங்க் உடனே காட்டப்படும்." data-en="After paying you come back to this page, and your video call link is shown right away.">After paying you come back to this page, and your video call link is shown right away.</p>
           </div>
 
           <!-- ===== CHECKING THE PAYMENT (after coming back from Cashfree) ===== -->
@@ -1183,6 +1183,7 @@
           return;
         }
         sessionStorage.setItem(SAVED, JSON.stringify(Object.assign({}, details, { orderId: data.orderId, hold: data.hold || '' })));
+        rememberOrder({ orderId: data.orderId, at: Date.now(), concern: details.concern });
         const Cashfree = await loadCashfree();
         const result = await Cashfree({ mode: data.mode }).checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: '_self' });
         if (result && result.error) {
@@ -1246,7 +1247,10 @@
 
     function showConfirmed(data) {
       window.vicRerender = null;
-      const saved = savedDetails() || {};
+      const saved = [savedDetails(), ...myOrders()].find(x => x && x.orderId === data.orderId) || {};
+      // Opened in a new tab or from the email: the language the patient booked in
+      if (data.lang === 'ta' && currentLang !== 'ta' && !sessionStorage.getItem('vicLang')) langToggle.click();
+      shownOrders.add(data.orderId);
       currentOrderId = data.orderId;
       currentBookingId = data.bookingId;
       currentPatientLink = data.patientLink;
@@ -1300,9 +1304,9 @@
     });
 
     // Ticks a WhatsApp step once it was tapped (WhatsApp does not tell us whether Send was pressed)
-    // and makes the next one stand out. Kept for this tab: the phone may reload the page on return.
+    // and makes the next one stand out. Kept: the phone may reload the page on return.
     const waSteps = ['sendDoctorWaBtnMain', 'sendPatientWaBtn'];
-    const waSent = () => (sessionStorage.getItem('vicWaSent:' + currentOrderId) || '').split(',');
+    const waSent = () => (kept('vicWaSent:' + currentOrderId) || '').split(',');
     function showWaSteps() {
       const sent = waSent(), next = waSteps.find(id => !sent.includes(id));
       waSteps.forEach((id, i) => {
@@ -1313,7 +1317,7 @@
       });
     }
     waSteps.forEach(id => field(id).addEventListener('click', () => {
-      sessionStorage.setItem('vicWaSent:' + currentOrderId, [...waSent(), id].join(','));
+      keep('vicWaSent:' + currentOrderId, [...waSent(), id].join(','));
       showWaSteps();
     }));
 
@@ -1350,13 +1354,63 @@
       }[result];
     });
 
+    // ===== COMING BACK WITHOUT THE REDIRECT =====
+    // Some phones stay in GPay / PhonePe after paying, and the patient opens the site again by
+    // hand. This browser remembers the last orders; if one is paid and its appointment is not
+    // over, the same confirmation opens by itself.
+    function kept(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function keep(key, value) { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch (e) {} }
+    function myOrders() {
+      try { return JSON.parse(kept('vicOrders') || '[]').filter(x => x && /^vic_[A-Z2-9]{14}$/.test(x.orderId)); } catch (e) { return []; }
+    }
+    function rememberOrder(order) { keep('vicOrders', JSON.stringify([order, ...myOrders()].slice(0, 3))); }
+    function forgetOrder(orderId) {
+      keep('vicOrders', JSON.stringify(myOrders().filter(x => x.orderId !== orderId)));
+      keep('vicWaSent:' + orderId, null);
+    }
+    const shownOrders = new Set(); // opened once on this page: not again after the patient closes it
+    let lookingForPayment = false;
+    const canInterrupt = () => step3Panel.classList.contains('hidden') && checkPanel.classList.contains('hidden');
+    async function findMyPayment() {
+      if (lookingForPayment || !canInterrupt()) return;
+      lookingForPayment = true;
+      try {
+        // The bank can need a moment: keep looking for 2 minutes if the order is fresh
+        for (const stop = Date.now() + 120000; ;) {
+          let waiting = false;
+          for (const order of myOrders()) {
+            if (shownOrders.has(order.orderId)) return;
+            let status = 0, data = null;
+            try {
+              const res = await fetch('/api/verify?order_id=' + order.orderId, { cache: 'no-store' });
+              status = res.status;
+              data = await res.json();
+            } catch (e) {}
+            if (data && data.paid && !data.over) {
+              if (!canInterrupt()) return;
+              showConfirmed(data);
+              openBooking();
+              return;
+            }
+            const age = Date.now() - order.at;
+            if (status === 404 || (data && data.paid) || (status === 200 && age > 86400000)) forgetOrder(order.orderId);
+            else if (age < 20 * 60000) waiting = true;
+          }
+          if (!waiting || document.hidden || Date.now() > stop) return;
+          await new Promise(r => setTimeout(r, 4000));
+        }
+      } finally { lookingForPayment = false; }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) findMyPayment(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) findMyPayment(); });
+
     // Coming back from Cashfree: ?order_id=vic_... in the address
     const returnedOrderId = new URLSearchParams(location.search).get('order_id') || '';
     if (/^vic_[A-Z2-9]{14}$/.test(returnedOrderId)) {
       restoreDetails();
       checkPayment(returnedOrderId);
       openBooking();
-    }
+    } else setTimeout(findMyPayment, 0); // after the rest of the page is ready
 
     // Copy link — works on https and also when the page is opened as a local file
     function fallbackCopy(text) {

@@ -2,8 +2,16 @@
 // Only a PAID "vic_" order for its full fee in INR returns the video links.
 // It also sends the booking emails and saves the booking for the admin panel (each only once).
 
-const { slotText } = require('./_slots');
+const { slotText, endOf, MINUTE, OVERRUN_MINUTES } = require('./_slots');
 const { ORDER_RE, cashfree, isPaidConsultation, recordPaidBooking, sendJson } = require('./_lib');
+
+// Until when the home page opens this confirmation again by itself: until the room closes
+// after the appointment; a few days if there is no fixed time yet.
+function showUntil(order, booking, deleted) {
+  if (deleted) return 0;
+  if (booking.slot && !booking.slotLost) return endOf(booking.slot, booking.slotMin) + OVERRUN_MINUTES * MINUTE;
+  return (Date.parse(order.created_at) || Date.now()) + (booking.slotLost ? 7 : 2) * 86400000;
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' });
@@ -23,7 +31,7 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 200, { paid: false, status: order.order_status || 'UNKNOWN' });
   }
 
-  const { booking, emailed } = await recordPaidBooking(order);
+  const { booking, emailed, deleted } = await recordPaidBooking(order);
   return sendJson(res, 200, {
     paid: true,
     orderId: booking.orderId,
@@ -38,6 +46,8 @@ module.exports = async function handler(req, res) {
     // The appointment, if the booking has one: { ta, en }. slotLost: it was taken by someone else first.
     when: booking.slot ? slotText(booking.slot, booking.slotMin) : null,
     slotLost: Boolean(booking.slotLost),
+    lang: booking.lang === 'ta' ? 'ta' : 'en',
+    over: showUntil(order, booking, deleted) < Date.now(),
     emailed
   });
 };

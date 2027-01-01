@@ -214,6 +214,9 @@ ${button(b.doctorLink, 'Open doctor video link')}
   return { subject, html, text };
 }
 
+// The confirmation page shown after payment, for patients who never came back to it.
+const bookingPage = (b) => new URL(b.patientLink).origin + '/?order_id=' + b.orderId + '#booking';
+
 function patientEmail(b) {
   const ta = b.lang === 'ta';
   const when = slots.slotText(b.slot, b.slotMin)[ta ? 'ta' : 'en'];
@@ -235,6 +238,7 @@ ${row(ta ? 'பேமெண்ட் எண்' : 'Payment reference', escapeHtm
 ${lost ? `<p style="font-size:14px;background:#FEF3C7;border-radius:10px;padding:12px"><b>${ta ? LOST_TA : LOST_EN}</b></p>` : ''}
 ${button(b.patientLink, ta ? 'வீடியோ காலில் இணைய' : 'Join the video call')}
 <p style="font-size:13px;word-break:break-all;color:#374151">${escapeHtml(b.patientLink)}</p>
+<p style="margin:18px 0"><a href="${escapeHtml(bookingPage(b))}" style="display:inline-block;background:#ffffff;color:#0B4F3A;border:2px solid #0B4F3A;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:10px">${ta ? '🔔 என் பதிவுப் பக்கம் (WhatsApp, 5 நிமிட அறிவிப்பு)' : '🔔 My booking page (WhatsApp, 5-minute alert)'}</a></p>
 <div style="font-size:13px;background:#FBF9F4;border:1px solid #e8dcb0;border-radius:10px;padding:12px;margin-top:12px">${ta
     ? `ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து “Join” அழுத்தவும். டாக்டர் உங்களுடன் இணைவார். App எதுவும் தேவையில்லை. ${linkRule(b, 'ta')} உதவிக்கு WhatsApp: ${b.help}`
     : `At your consultation time, open the link, allow camera and microphone, and tap “Join”. The doctor will join you. No app is needed. ${linkRule(b, 'en')} For help, WhatsApp ${b.help}.`}</div>
@@ -242,8 +246,8 @@ ${button(b.patientLink, ta ? 'வீடியோ காலில் இணைய
     ? 'இந்த லிங்கை மற்றவர்களுடன் பகிர வேண்டாம். அவசர நிலைகளில் 108-ஐ அழைக்கவும்.'
     : 'Please do not share this link. For emergencies, call 108.'} <a href="https://vigneshhospitals.in/policy.html">${ta ? 'கொள்கைகள்' : 'Policies'}</a></p>`, b.help);
   const text = ta
-    ? `வணக்கம் ${b.name},\nஉங்கள் ஆன்லைன் ஆலோசனை உறுதிசெய்யப்பட்டது. Booking ID: ${b.bookingId}\n${lost ? LOST_TA + '\n' : when ? 'ஆலோசனை நேரம்: ' + when + '\n' : ''}கட்டணம்: ₹${b.amount}\nவீடியோ கால் லிங்க்: ${b.patientLink}\nஉதவிக்கு WhatsApp: ${b.help}`
-    : `Hello ${b.name},\nYour online consultation is confirmed. Booking ID: ${b.bookingId}\n${lost ? LOST_EN + '\n' : when ? 'Appointment: ' + when + '\n' : ''}Fee: ₹${b.amount}\nVideo call link: ${b.patientLink}\nHelp (WhatsApp): ${b.help}`;
+    ? `வணக்கம் ${b.name},\nஉங்கள் ஆன்லைன் ஆலோசனை உறுதிசெய்யப்பட்டது. Booking ID: ${b.bookingId}\n${lost ? LOST_TA + '\n' : when ? 'ஆலோசனை நேரம்: ' + when + '\n' : ''}கட்டணம்: ₹${b.amount}\nவீடியோ கால் லிங்க்: ${b.patientLink}\nஎன் பதிவுப் பக்கம்: ${bookingPage(b)}\nஉதவிக்கு WhatsApp: ${b.help}`
+    : `Hello ${b.name},\nYour online consultation is confirmed. Booking ID: ${b.bookingId}\n${lost ? LOST_EN + '\n' : when ? 'Appointment: ' + when + '\n' : ''}Fee: ₹${b.amount}\nVideo call link: ${b.patientLink}\nMy booking page: ${bookingPage(b)}\nHelp (WhatsApp): ${b.help}`;
   return { subject, html, text };
 }
 
@@ -388,7 +392,7 @@ async function recordPaidBooking(order) {
     store.saveBooking(booking).then((isNew) => isNew && tellNewBooking(booking)).catch((e) => console.error('Saving booking failed', booking.orderId, e.message)),
     booking.slot && !booking.slotLost && !saved.deleted && planReminder(booking.slot).catch((e) => console.error('Planning the reminder failed', booking.orderId, e.message))
   ]);
-  return { booking, emailed };
+  return { booking, emailed, deleted: Boolean(saved.deleted) };
 }
 
 function sendJson(res, status, data) {
