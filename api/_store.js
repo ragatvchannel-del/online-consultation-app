@@ -30,7 +30,8 @@ const KEYS = {
   bookingIndex: 'vic:bookings',            // sorted set: order id, scored by paid time
   booking: (orderId) => 'vic:booking:' + orderId,
   concern: (orderId) => 'vic:concern:' + orderId,
-  loginFails: (ip) => 'vic:admin:fail:' + ip
+  loginFails: (ip) => 'vic:admin:fail:' + ip,
+  findFails: (who) => 'vic:find:fail:' + who
 };
 
 function connection() {
@@ -155,6 +156,28 @@ async function listBookings(offset = 0) {
   };
 }
 
+// "My Booking" on the site: the booking with this number (the ABC123 of VIC-ABC123), if the
+// mobile number or the name matches too. Wrong tries are counted per visitor and per booking
+// number, so nobody can guess their way into someone else's booking.
+const FIND_TRIES = 10;
+const FIND_BLOCK_SECONDS = 15 * 60;
+const plainName = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+function isSamePatient(b, who) {
+  const digits = who.replace(/[\s+()-]/g, '');
+  if (/^\d{10,13}$/.test(digits)) return digits.slice(-10) === String(b.phone).slice(-10);
+  const given = plainName(who), name = plainName(b.name);
+  return given.length >= 3 && (given === name || given === name.split(' ')[0]);
+}
+async function findBooking(number, who, ip) {
+  const keys = [KEYS.findFails('ip:' + ip), KEYS.findFails('no:' + number)];
+  const [fails] = await redis([['MGET', ...keys]]);
+  if (fails.some((n) => Number(n || 0) >= FIND_TRIES)) return { blocked: true };
+  const [ids] = await redis([['ZREVRANGE', KEYS.bookingIndex, '0', '19999']]);
+  const booking = (await getBookings((ids || []).filter((id) => id.startsWith('vic_' + number)))).find((b) => isSamePatient(b, who));
+  if (!booking) await redis(keys.flatMap((k) => [['INCR', k], ['EXPIRE', k, String(FIND_BLOCK_SECONDS)]]));
+  return { booking };
+}
+
 // The patient's health concern normally travels in the Cashfree order. When Cashfree refuses
 // the text, it is kept here for 7 days so the paid booking and the emails still have it.
 async function saveConcern(orderId, concern) {
@@ -217,5 +240,5 @@ async function clearLoginFails(ip) {
 
 module.exports = {
   DEFAULT_SETTINGS, redis, lookUpBooking, getBookings, updateBooking, firstTime, storeReady, getSettings, saveSettings, validateSettings,
-  saveBooking, listBookings, getBooking, deleteBooking, saveConcern, readConcern, loginBlocked, recordLoginFail, clearLoginFails
+  saveBooking, findBooking, listBookings, getBooking, deleteBooking, saveConcern, readConcern, loginBlocked, recordLoginFail, clearLoginFails
 };

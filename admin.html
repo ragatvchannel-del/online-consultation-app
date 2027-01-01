@@ -425,7 +425,7 @@
     // WhatsApp chat with the patient, with a message that is ready to send: Tamil, then English
     function waText(b) {
       const message = (ta, en, link) => 'வணக்கம் / Hello ' + b.name + ',\nவிக்னேஷ் ஹாஸ்பிடல், சேலம் / Vignesh Hospital, Salem\nBooking ID: ' + b.bookingId
-        + '\n\n' + ta + '\n\n' + en + (link ? '\n\n🎥 ' + b.commonLink : '');
+        + '\n\n' + ta + '\n\n' + en + (link ? '\n\n🎥 ' + b.commonLink + '\n\n📋 என் பதிவு / My booking:\n' + new URL(b.commonLink).origin + '/?order_id=' + b.orderId + '#booking' : '');
       const ends = b.when && !b.slotLost ? slotEnd(b) : 0;
       const starts = ends - b.slotMin * 60000;
       if (ends && Date.now() < starts - 15 * 60000) { // the appointment is still to come

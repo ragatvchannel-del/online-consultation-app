@@ -363,6 +363,10 @@
     @keyframes bookingIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
     @media (prefers-reduced-motion: reduce) { #bookingModal[open] { animation: none; } }
 
+    /* Phone bottom bar: the price only where there is room beside the two buttons */
+    @media (max-width: 359px) { .bar-price { display: none; } }
+    @media (max-width: 479px) { html[lang="ta"] .bar-price { display: none; } }
+
     /* The two WhatsApp messages after payment: the next one to send is solid green */
     .wa-step { background: #fff; color: #166534; border: 2px solid #16a34a; }
     .wa-step .wa-num { background: #dcfce7; color: #166534; }
@@ -413,9 +417,10 @@
       <div class="flex items-center gap-2 shrink-0">
         <button id="installAppBtn" type="button" aria-label="Install app" class="hidden items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full text-xs font-bold bg-goldRoyal text-emeraldDeep shadow-md hover:opacity-95 transition whitespace-nowrap">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
-          <span class="sm:hidden">App</span><span class="hidden sm:inline" data-ta="App நிறுவு" data-en="Install App">Install App</span>
+          <span class="lg:hidden">App</span><span class="hidden lg:inline" data-ta="App நிறுவு" data-en="Install App">Install App</span>
         </button>
         <button id="langToggle" type="button" aria-label="Switch language" class="px-3 py-1.5 min-h-[36px] rounded-full text-xs font-semibold border border-goldRoyal/60 bg-white/10 hover:bg-white/20 transition text-goldSoft whitespace-nowrap">தமிழ்</button>
+        <a href="#booking" class="my-booking hidden md:inline-flex items-center px-3 py-1.5 min-h-[36px] rounded-full text-xs font-semibold border border-goldRoyal/60 bg-white/10 hover:bg-white/20 transition text-goldSoft whitespace-nowrap" data-ta="என் பதிவு" data-en="My Booking">My Booking</a>
         <a href="#booking" class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full gold-gradient text-emeraldDeep font-bold text-sm shadow-md hover:opacity-95 transition whitespace-nowrap">
           <span data-ta="₹199 ஆலோசனை பதிவு" data-en="Book ₹199 Consult">Book ₹199 Consult</span>
         </a>
@@ -681,6 +686,7 @@
     <p class="text-xs mt-2 max-w-2xl mx-auto text-emerald-100/80" data-ta="இந்த இணையதளத்தில் உள்ள தகவல்கள் பொதுவான புரிதலுக்கு மட்டுமே; நேரடி மருத்துவ ஆலோசனைக்கு மாற்றாகாது. எந்த நிலைக்கும் முழுமையான குணம் அல்லது உறுதியான பலன் வாக்களிக்கப்படுவதில்லை." data-en="Information on this website is for general understanding only and is not a substitute for in-person emergency medical care. Results vary from person to person.">Information on this website is for general understanding only and is not a substitute for in-person emergency medical care. Results vary from person to person.</p>
     <p class="text-xs mt-2 max-w-2xl mx-auto text-goldSoft font-semibold" data-ta="இந்த இணையதளத்தில் ஆன்லைன் பேமெண்ட் மருத்துவர் ஆலோசனைக் கட்டணத்திற்கு மட்டுமே. இந்த இணையதளத்தில் மருந்துகள் விற்கப்படுவதில்லை; மருந்துகளுக்குப் பணமும் பெறப்படுவதில்லை." data-en="Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.">Online payment on this site is only for the doctor consultation fee. Medicines are not sold or paid for on this website.</p>
     <nav class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold">
+      <a href="#booking" class="my-booking text-goldSoft underline hover:text-white" data-ta="என் பதிவு" data-en="My Booking">My Booking</a>
       <a href="policy.html#contact" class="text-goldSoft underline hover:text-white">Contact Us</a>
       <a href="policy.html#terms" class="text-goldSoft underline hover:text-white">Terms &amp; Conditions</a>
       <a href="policy.html#refund" class="text-goldSoft underline hover:text-white">Refunds &amp; Cancellations</a>
@@ -694,12 +700,13 @@
   </button>
 
   <!-- STICKY MOBILE BOTTOM BAR -->
-  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 emerald-gradient border-t border-goldRoyal/50 px-4 pt-3 safe-bottom flex items-center justify-between gap-3 shadow-2xl">
-    <div class="text-white min-w-0 overflow-hidden whitespace-nowrap [&>div]:truncate">
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 emerald-gradient border-t border-goldRoyal/50 px-4 pt-3 safe-bottom flex items-center justify-between gap-2 shadow-2xl">
+    <div class="bar-price text-white min-w-0 overflow-hidden whitespace-nowrap [&>div]:truncate">
       <div class="text-xs text-goldSoft font-bold" data-ta="₹199 மட்டும்" data-en="Only ₹199">Only ₹199</div>
       <div class="text-[11px] text-emerald-100" data-ta="வீடியோ ஆலோசனை" data-en="Video Consult">Video Consult</div>
     </div>
-    <a href="#booking" class="shrink-0 px-4 min-[360px]:px-5 py-2.5 rounded-full gold-gradient text-emeraldDeep font-extrabold text-[13px] min-[360px]:text-sm shadow whitespace-nowrap">
+    <a href="#booking" class="my-booking shrink-0 ml-auto inline-flex items-center px-3 min-h-[40px] rounded-full border border-goldRoyal/70 bg-white/10 text-goldSoft font-bold text-[12px] min-[360px]:text-[13px] whitespace-nowrap" data-ta="என் பதிவு" data-en="My Booking">My Booking</a>
+    <a href="#booking" class="shrink-0 px-3.5 min-[390px]:px-5 py-2.5 rounded-full gold-gradient text-emeraldDeep font-extrabold text-[13px] min-[360px]:text-sm shadow whitespace-nowrap">
       <span data-ta="இப்போதே பதிவு செய்" data-en="Book Now">Book Now</span>
     </a>
   </div>
@@ -713,7 +720,7 @@
           <button id="bookingClose" type="button" aria-label="Close" class="shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-goldRoyal/60 text-goldSoft text-lg font-bold flex items-center justify-center">✕</button>
         </div>
         <!-- Step Indicator -->
-        <div class="emerald-gradient text-white px-3 sm:px-6 py-3 shrink-0 border-t border-white/10 flex items-start justify-between text-[9.5px] min-[360px]:text-[11px] sm:text-xs font-bold">
+        <div id="stepBar" class="emerald-gradient text-white px-3 sm:px-6 py-3 shrink-0 border-t border-white/10 flex items-start justify-between text-[9.5px] min-[360px]:text-[11px] sm:text-xs font-bold">
           <div id="stepTab1" class="step-tab text-goldSoft flex flex-col items-center gap-1 text-center leading-tight shrink-0 max-w-[36%]">
             <span class="step-num w-6 h-6 shrink-0 rounded-full bg-goldRoyal text-emeraldDeep flex items-center justify-center">1</span>
             <span data-ta="விவரங்கள்" data-en="Details">Details</span>
@@ -747,6 +754,7 @@
             <div>
               <label class="block text-xs font-bold text-gray-700 mb-1" data-ta="மின்னஞ்சல் (Email - விருப்பத்தேர்வு)" data-en="Email (Optional)">Email (Optional)</label>
               <input id="patientEmail" type="email" autocomplete="email" placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-emeraldBrand focus:ring-2 focus:ring-emeraldBrand/20 outline-none text-base sm:text-sm" />
+              <p class="mt-1 text-[11px] text-gray-600 leading-snug" data-ta="கொடுத்தால் உங்கள் பதிவு மற்றும் வீடியோ லிங்க் மின்னஞ்சலிலும் தானாக வரும். மின்னஞ்சல் இல்லாமலும் பதிவு செய்யலாம்." data-en="If you enter it, your booking and video link also come by email automatically. No email? You can still book.">If you enter it, your booking and video link also come by email automatically. No email? You can still book.</p>
             </div>
             <div>
               <label class="block text-xs font-bold text-gray-700 mb-1" data-ta="உங்கள் முக்கிய உடல்நலப் பிரச்சனை *" data-en="Primary Health Concern *">Primary Health Concern *</label>
@@ -798,6 +806,27 @@
               <p class="text-[11px] text-emerald-700 font-semibold" data-ta="🛡️ பேமெண்ட் Cashfree Payments மூலம் பாதுகாப்பாக நடைபெறும். உங்கள் கார்டு விவரங்கள் அல்லது UPI PIN-ஐ நாங்கள் பார்ப்பதில்லை." data-en="🛡️ Payments are processed securely by Cashfree Payments. We never see your card details or UPI PIN.">🛡️ Payments are processed securely by Cashfree Payments. We never see your card details or UPI PIN.</p>
             </div>
           </div>
+
+          <!-- ===== MY BOOKING: open it again on any phone ===== -->
+          <form id="findPanel" class="hidden space-y-4" novalidate>
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-emeraldDeep" data-ta="என் பதிவு" data-en="My Booking">My Booking</h3>
+              <p class="text-xs sm:text-sm text-gray-600 mt-1" data-ta="உங்கள் பதிவு, நேரம் மற்றும் வீடியோ லிங்கைப் பார்க்கவும்." data-en="See your booking, time and video link.">See your booking, time and video link.</p>
+            </div>
+            <div>
+              <label for="findNumber" class="block text-xs font-bold text-gray-700 mb-1" data-ta="பதிவு எண் (Booking ID)" data-en="Booking ID">Booking ID</label>
+              <input id="findNumber" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="VIC-ABC234" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-emeraldBrand focus:ring-2 focus:ring-emeraldBrand/20 outline-none text-base sm:text-sm uppercase font-mono" />
+            </div>
+            <div>
+              <label for="findWho" class="block text-xs font-bold text-gray-700 mb-1" data-ta="மொபைல் எண் அல்லது பெயர்" data-en="Mobile number or name">Mobile number or name</label>
+              <input id="findWho" type="text" autocomplete="tel-national" maxlength="80" placeholder="9876543210" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-emeraldBrand focus:ring-2 focus:ring-emeraldBrand/20 outline-none text-base sm:text-sm" />
+              <p class="mt-1 text-[11px] text-gray-600" data-ta="பதிவு செய்தபோது கொடுத்தது." data-en="The one you gave while booking.">The one you gave while booking.</p>
+            </div>
+            <p id="findError" class="hidden text-xs sm:text-sm font-semibold text-red-600" role="alert"></p>
+            <button id="findBtn" type="submit" class="w-full py-3.5 px-4 rounded-xl gold-gradient text-emeraldDeep font-extrabold text-base shadow-lg hover:opacity-95 transition" data-ta="என் பதிவைக் காட்டு" data-en="Show My Booking">Show My Booking</button>
+            <p class="text-xs text-gray-600 text-center leading-relaxed" data-ta="Booking ID தெரியவில்லையா? உங்கள் பெயர் மற்றும் மொபைல் எண்ணை 98512 34547-க்கு WhatsApp செய்யவும்." data-en="Don't know your Booking ID? WhatsApp your name and mobile number to 98512 34547.">Don't know your Booking ID? WhatsApp your name and mobile number to 98512 34547.</p>
+            <button id="findBack" type="button" class="block mx-auto text-xs font-bold text-emeraldBrand underline" data-ta="+ புதிய ஆலோசனை பதிவு செய்க" data-en="+ Book a New Consultation">+ Book a New Consultation</button>
+          </form>
 
           <!-- ===== CHECKING THE PAYMENT (after coming back from Cashfree) ===== -->
           <div id="checkPanel" class="hidden py-6 sm:py-10 text-center space-y-4" aria-live="polite">
@@ -854,6 +883,8 @@
               </div>
             </div>
 
+            <p class="max-w-md mx-auto text-xs sm:text-sm font-semibold text-emeraldDeep text-center leading-snug" data-ta="📌 உங்கள் Booking ID-ஐக் குறித்து வைக்கவும். எந்த மொபைலிலும் “என் பதிவு” தட்டி, இந்த எண் + உங்கள் மொபைல் எண் மூலம் இந்தப் பக்கத்தைத் திறக்கலாம்." data-en="📌 Note your Booking ID. On any phone, tap “My Booking” and use this ID + your mobile number to open this page.">📌 Note your Booking ID. On any phone, tap “My Booking” and use this ID + your mobile number to open this page.</p>
+
             <div class="text-center space-y-2">
               <p class="text-[11px] sm:text-xs text-gray-600 max-w-md mx-auto" data-ta="✅ உங்கள் பதிவு மற்றும் வீடியோ கால் லிங்க் மருத்துவமனைக்குத் தானாக மின்னஞ்சலில் அனுப்பப்பட்டது. WhatsApp விருப்பத்திற்குரியது." data-en="✅ Your booking and video call link have been sent to the hospital automatically by email. WhatsApp is optional.">✅ Your booking and video call link have been sent to the hospital automatically by email. WhatsApp is optional.</p>
               <p id="patientEmailNote" class="hidden text-[11px] sm:text-xs text-emerald-700 font-semibold max-w-md mx-auto" data-ta="📧 உறுதிப்படுத்தல் மற்றும் லிங்க் உங்கள் மின்னஞ்சலுக்கும் அனுப்பப்பட்டது." data-en="📧 The confirmation and link were also emailed to you.">📧 The confirmation and link were also emailed to you.</p>
@@ -871,7 +902,10 @@
                   <li id="linkRule" data-ta="• லிங்க் பணம் செலுத்திய நாளிலிருந்து 30 நாட்கள் வேலை செய்யும்." data-en="• The link works for 30 days after payment.">• The link works for 30 days after payment.</li>
                 </ul>
                 <div class="text-xs bg-gray-50 p-2.5 rounded-lg border break-all font-mono text-gray-700" id="patientVideoLinkText"></div>
-                <div class="grid gap-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="copyText(bookingPage(), 'என் பதிவு லிங்க் காப்பி செய்யப்பட்டது!', 'My booking link copied!')" class="w-full py-2.5 px-2 rounded-xl border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-50">
+                    📋 <span data-ta="என் பதிவு லிங்க் காப்பி" data-en="Copy My Booking Link">Copy My Booking Link</span>
+                  </button>
                   <button type="button" onclick="copyVideoLink()" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-50">
                     📋 <span data-ta="லிங்க் காப்பி செய்" data-en="Copy Video Link">Copy Video Link</span>
                   </button>
@@ -958,6 +992,8 @@
     const step1Form = document.getElementById('step1Form');
     const step2Panel = document.getElementById('step2Panel');
     const step3Panel = document.getElementById('step3Panel');
+    const findPanel = document.getElementById('findPanel');
+    const findError = document.getElementById('findError');
 
     function setStepTab(step) {
       [1, 2, 3].forEach(n => {
@@ -1062,6 +1098,8 @@
     }
     document.querySelectorAll('a[href="#booking"]').forEach(a => a.addEventListener('click', () => {
       if (location.hash !== '#booking') openedByClick = true;
+      if (!findPanel.classList.contains('hidden')) showPanel(step1Form);
+      if (a.classList.contains('my-booking')) showMyBooking();
       openBooking();
     }));
     window.addEventListener('hashchange', () => {
@@ -1115,7 +1153,10 @@
     const field = id => document.getElementById(id);
 
     function showPanel(panel) {
-      [step1Form, step2Panel, checkPanel, step3Panel].forEach(p => p.classList.toggle('hidden', p !== panel));
+      const paused = document.getElementById('bookingsPaused'); // shown in place of the form
+      if (paused) { paused.classList.toggle('hidden', panel !== step1Form); if (panel === step1Form) panel = paused; }
+      [step1Form, step2Panel, findPanel, checkPanel, step3Panel].forEach(p => p.classList.toggle('hidden', p !== panel));
+      field('stepBar').classList.toggle('hidden', panel === findPanel);
     }
     function setPayBusy(busy) {
       payBtn.disabled = busy;
@@ -1326,8 +1367,8 @@
       const onlyThen = when ? '\n(இந்த லிங்க் அந்த நேரத்தில் மட்டும் வேலை செய்யும்)' : '';
       // The patient's own message is in the language of the page; the doctor's stays in Tamil
       const patientMsg = currentLang === 'en'
-        ? 'Hello ' + pName + '!\n\nThank you for booking. Your online consultation with Vignesh Hospital (Salem) is confirmed.\nBooking ID: ' + currentBookingId + (when ? '\n📅 Appointment: ' + when.en : '') + '\nFee: ₹199 (Payment: ' + currentOrderId + ')\nDoctor: Dr. R. Ragavendra Balaji\n\nJoin the video call here:\n' + currentCommonLink + (when ? '\n(This link works only at that time)' : '') + '\n\n⏰ At your appointment time, open the link, allow camera and microphone, and tap "Join". The doctor will join you.'
-        : 'வணக்கம் ' + pName + '!\n\nமுன்பதிவு செய்ததற்கு நன்றி. விக்னேஷ் ஹாஸ்பிடல் (சேலம்) ஆன்லைன் மருத்துவ ஆலோசனை பதிவு உறுதியானது.\nBooking ID: ' + currentBookingId + whenLine + '\nகட்டணம்: ₹199 (Payment: ' + currentOrderId + ')\nமருத்துவர்: டாக்டர் R. ராகவேந்திர பாலாஜி\n\nநேரடி வீடியோ காலில் இணைய:\n' + currentCommonLink + onlyThen + '\n\n⏰ ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து "Join" அழுத்தவும். டாக்டர் உங்களுடன் இணைவார்.';
+        ? 'Hello ' + pName + '!\n\nThank you for booking. Your online consultation with Vignesh Hospital (Salem) is confirmed.\nBooking ID: ' + currentBookingId + (when ? '\n📅 Appointment: ' + when.en : '') + '\nFee: ₹199 (Payment: ' + currentOrderId + ')\nDoctor: Dr. R. Ragavendra Balaji\n\nJoin the video call here:\n' + currentCommonLink + (when ? '\n(This link works only at that time)' : '') + '\n\n⏰ At your appointment time, open the link, allow camera and microphone, and tap "Join". The doctor will join you.\n\n📋 My booking page (open any time):\n' + bookingPage()
+        : 'வணக்கம் ' + pName + '!\n\nமுன்பதிவு செய்ததற்கு நன்றி. விக்னேஷ் ஹாஸ்பிடல் (சேலம்) ஆன்லைன் மருத்துவ ஆலோசனை பதிவு உறுதியானது.\nBooking ID: ' + currentBookingId + whenLine + '\nகட்டணம்: ₹199 (Payment: ' + currentOrderId + ')\nமருத்துவர்: டாக்டர் R. ராகவேந்திர பாலாஜி\n\nநேரடி வீடியோ காலில் இணைய:\n' + currentCommonLink + onlyThen + '\n\n⏰ ஆலோசனை நேரத்தில் லிங்கை திறந்து, கேமரா மற்றும் மைக்கை அனுமதித்து "Join" அழுத்தவும். டாக்டர் உங்களுடன் இணைவார்.\n\n📋 என் பதிவுப் பக்கம் (எப்போதும் திறக்கலாம்):\n' + bookingPage();
       field('sendPatientWaBtn').href = 'https://wa.me/91' + pPhone + '?text=' + encodeURIComponent(patientMsg);
 
       const doctorMsg = '🔔 New booking / புதிய ஆன்லைன் ஆலோசனை (' + currentBookingId + ')\n' + whenLine + '\nநோயாளி: ' + pName + '\nWhatsApp: +91 ' + pPhone + (issue ? '\nபிரச்சனை: ' + issue : '') + '\n\n💰 பேமெண்ட்: ₹199 ஆன்லைனில் செலுத்தப்பட்டது (Cashfree) ✅\nPayment: ' + currentOrderId + '\n\n🎥 வீடியோ காலில் இணைய (நோயாளி & டாக்டர்):\n' + currentCommonLink + onlyThen;
@@ -1404,6 +1445,48 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) findMyPayment(); });
     window.addEventListener('pageshow', (e) => { if (e.persisted) findMyPayment(); });
 
+    // "My Booking": what this browser remembers; otherwise by booking number and mobile number or name
+    function showMyBooking() {
+      // Already on the card, or a payment is being checked right now
+      if (!step3Panel.classList.contains('hidden') || (!canInterrupt() && !field('checkSpinner').classList.contains('hidden'))) return;
+      showPanel(findPanel);
+      findError.classList.add('hidden');
+      scrollToBooking();
+      shownOrders.clear();
+      findMyPayment();
+    }
+    function showFindError(ta, en) {
+      window.vicRerender = () => { findError.textContent = t(ta, en); };
+      window.vicRerender();
+      findError.classList.remove('hidden');
+    }
+    field('findBack').addEventListener('click', () => { showPanel(step1Form); scrollToBooking(); });
+    findPanel.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const number = field('findNumber').value.trim(), who = field('findWho').value.trim(), btn = field('findBtn');
+      if (!number || !who) return showFindError('பதிவு எண் மற்றும் மொபைல் எண் அல்லது பெயரை உள்ளிடவும்.', 'Please enter the Booking ID and the mobile number or name.');
+      findError.classList.add('hidden');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      try {
+        const res = await fetch('/api/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ number, who }) });
+        if (res.status === 404) return showFindError('பதிவு கிடைக்கவில்லை. பதிவு எண்ணையும், நீங்கள் கொடுத்த மொபைல் எண் அல்லது பெயரையும் சரிபார்க்கவும்.', 'No booking found. Please check the Booking ID and the mobile number or name you gave.');
+        if (res.status === 429) return showFindError('பல முறை தவறாக உள்ளிடப்பட்டது. 15 நிமிடம் கழித்து முயற்சிக்கவும் அல்லது WhatsApp 98512 34547.', 'Too many wrong tries. Please try again after 15 minutes, or WhatsApp 98512 34547.');
+        if (!res.ok) throw new Error('find');
+        const { orderId } = await res.json();
+        const data = await (await fetch('/api/verify?order_id=' + orderId, { cache: 'no-store' })).json();
+        if (!data.paid) throw new Error('find');
+        if (data.over) return showFindError('இந்த ஆலோசனை நேரம் முடிந்துவிட்டது' + (data.when ? ' (' + data.when.ta + ')' : '') + '. உதவிக்கு WhatsApp 98512 34547.', 'This appointment is over' + (data.when ? ' (' + data.when.en + ')' : '') + '. For help, WhatsApp 98512 34547.');
+        if (!myOrders().some(x => x.orderId === orderId)) rememberOrder({ orderId, at: Date.now() }); // opens by itself on this phone too
+        showConfirmed(data);
+      } catch (err) {
+        showFindError('இப்போது முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', 'It did not work just now. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    });
+
     // Coming back from Cashfree: ?order_id=vic_... in the address
     const returnedOrderId = new URLSearchParams(location.search).get('order_id') || '';
     if (/^vic_[A-Z2-9]{14}$/.test(returnedOrderId)) {
@@ -1428,10 +1511,12 @@
       holder.removeChild(ta);
       return ok;
     }
-    function copyVideoLink() {
-      const link = currentPatientLink;
+    const copyVideoLink = () => copyText(currentPatientLink, 'வீடியோ கால் லிங்க் காப்பி செய்யப்பட்டது!', 'Video call link copied!');
+    // This confirmation, for any phone
+    function bookingPage() { return new URL(currentPatientLink).origin + '/?order_id=' + currentOrderId + '#booking'; }
+    function copyText(link, ta, en) {
       if (!link) return;
-      const done = () => alert(currentLang === 'ta' ? 'வீடியோ கால் லிங்க் காப்பி செய்யப்பட்டது!' : 'Video call link copied!');
+      const done = () => alert(t(ta, en));
       const fail = () => {
         if (fallbackCopy(link)) done();
         else prompt(currentLang === 'ta' ? 'இந்த லிங்கை காப்பி செய்யவும்:' : 'Copy this link:', link);
