@@ -7,7 +7,8 @@
 const slots = require('./_slots');
 
 const TOPIC = 'vic-reminders';
-const REMIND_MINUTES = 10;            // reminders go out this long before the appointment
+const REMIND_MINUTES = 10;            // the doctor's reminder and the patient's email go out this long before
+const PATIENT_MINUTES = 5;            // the alert on the patient's phone: when the video link opens
 const MAX_DELAY = 6.5 * 86400;        // Vercel keeps a message for 7 days at most
 
 // Vercel gives every running function a short-lived token of its own.
@@ -37,12 +38,14 @@ const wakeIn = (seconds, key) => call(process.env.VERCEL_REGION || 'iad1', TOPIC
   'vqs-idempotency-key': key
 }, '{}');
 
-// Plans the reminder for a booked time. Later than MAX_DELAY: the daily check plans it.
+// Plans both reminders for a booked time. Later than MAX_DELAY: the daily check plans them.
 async function planReminder(slot) {
-  const seconds = Math.ceil((slots.startOf(slot) - Date.now()) / 1000) - REMIND_MINUTES * 60;
-  if (seconds < 0 || seconds > MAX_DELAY) return false;
-  await wakeIn(seconds, 'slot-' + slot);
-  return true;
+  const left = Math.ceil((slots.startOf(slot) - Date.now()) / 1000);
+  const plan = (minutes, key) => {
+    const seconds = left - minutes * 60;
+    return seconds >= 0 && seconds <= MAX_DELAY && wakeIn(seconds, key + slot);
+  };
+  await Promise.all([plan(REMIND_MINUTES, 'slot-'), plan(PATIENT_MINUTES, 'slot5-')]);
 }
 
 // Tells the queue that a delivered message is done, so it is not delivered again.
@@ -53,4 +56,4 @@ function done(headers) {
   return call(region, [h('queuename'), 'consumer', h('consumergroup'), 'lease', h('receipthandle')].map(encodeURIComponent).join('/'), 'DELETE', {});
 }
 
-module.exports = { REMIND_MINUTES, wakeIn, planReminder, done };
+module.exports = { REMIND_MINUTES, PATIENT_MINUTES, wakeIn, planReminder, done };
